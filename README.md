@@ -5,8 +5,13 @@ already know variables, `if`, loops, lists and `def`. One block, four parts, fou
 night scene, a starry night, snowfall, and a pinball table. The same course is also written
 with `pygame`, as a backup for a room where arcade will not install.
 
-Homepage: `arcade_course_hub.html` at the repo root (there is no `index.html`).
-Backup homepage: `pygame_course_hub.html`.
+## The website
+
+- arcade course: https://silvermanjonathan.github.io/arcade-beginner-course/arcade_course_hub.html
+- pygame backup: https://silvermanjonathan.github.io/arcade-beginner-course/pygame_course_hub.html
+
+Both homepages are at the repo root (`arcade_course_hub.html` and `pygame_course_hub.html`).
+There is no `index.html`, so the bare site address shows nothing; use one of the two links above.
 
 ## Pages
 
