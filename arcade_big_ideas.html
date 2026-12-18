@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big ideas | Python arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Lecture Light: built for a projector in a room with the lights on.
+   Light ground, near-black text, few accents, no hairlines. */
+:root{
+  --paper:#F4F0E6;
+  --card:#FFFDF7;
+  --ink:#17181B;
+  --ink-soft:#4A4D53;
+  --rule:#D3CBB8;
+  --teal:#0E4D52;
+  --teal-deep:#0A3A3E;
+  --clay:#9C2B22;
+  --ochre:#8A5A00;
+  --ochre-line:#D99B12;
+  --ochre-tint:#FBF2DC;
+  --green:#1D5B39;
+  --green-tint:#E8F1E9;
+  --green-ink:#122B1C;
+  --code-bg:#EDE7D9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'DM Sans',system-ui,sans-serif; font-size:18px; font-weight:500;
+  line-height:1.65;
+}
+header.top{
+  background:var(--teal); color:#FFFDF7;
+  border-bottom:6px solid var(--ochre-line); padding:30px 22px 26px;
+}
+.wrap{max-width:1080px; margin:0 auto}
+/* prose lines stay at reading length inside the wider column; code gets the width */
+p,li{max-width:72ch}
+.dates,.sessionlist li,.toolbar,.legend,.exits p,.card p,.stamp,.pill{max-width:none}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.14em;
+  text-transform:uppercase; color:#F2D89B; margin:0 0 10px; font-weight:700;
+}
+h1{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:800;
+  font-size:clamp(29px,4.8vw,44px); line-height:1.1; margin:0 0 10px;
+}
+h2{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:700;
+  font-size:25px; line-height:1.2; margin:0 0 12px; color:var(--teal-deep);
+}
+h3{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:700;
+  font-size:20px; margin:0 0 8px; color:var(--teal-deep);
+}
+header.top h1,header.top h2{color:#FFFDF7}
+.sub{color:#EAE3D2; margin:0 0 16px; font-size:19px; font-weight:400}
+.dates{
+  display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;
+  font-family:'JetBrains Mono',monospace; font-size:13.5px;
+}
+.pill{
+  border:2px solid rgba(255,253,247,.4); border-radius:999px; padding:5px 13px;
+  background:rgba(255,253,247,.08);
+}
+.pill b{color:#F2D89B; font-weight:700}
+main{padding:28px 22px 12px}
+section{
+  background:var(--card); border:2px solid var(--rule); border-radius:6px;
+  padding:22px 24px; margin:0 0 20px;
+}
+section.opener{border-left:8px solid var(--green)}
+.banner{margin:28px 0 18px; padding:22px 26px; border-radius:6px; color:#FFFDF7;
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:800;
+  font-size:clamp(26px,4.2vw,40px); line-height:1.15; text-align:center}
+.banner small{display:block; margin-top:6px; font-family:'DM Sans',sans-serif;
+  font-weight:600; font-size:clamp(16px,2.2vw,20px)}
+.banner.think{background:var(--teal-deep)}
+.banner.type{background:var(--green)}
+section.objectives p, section.objectives li{font-size:24px; line-height:1.45}
+section.objectives li{margin-bottom:10px}
+section.chunk{border-left:8px solid var(--ochre-line)}
+section.hinge{border-left:8px solid var(--clay)}
+section.brief{border-left:8px solid var(--teal)}
+section.extension{border-left:8px solid var(--clay)}
+.chunk-no{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ochre); margin:0 0 8px; font-weight:700;
+}
+/* the label above the first question of each part of a program written line by line */
+.chunk-no.part{margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin:0 0 8px}
+.sessionlist li{max-width:none}
+code,pre{
+  /* JetBrains Mono ligatures turn != into a slashed equals and <= into a single
+     glyph; students then type a character that does not exist. Keep every
+     operator as the keys that produce it. */
+  font-variant-ligatures:none; font-feature-settings:"liga" 0,"calt" 0,"dlig" 0;
+}
+code{
+  font-family:'JetBrains Mono',monospace; font-size:.9em; font-weight:700;
+  background:var(--code-bg); color:#1E2A2B;
+  padding:2px 6px; border-radius:3px;
+}
+pre{
+  /* 19px, a little over the 18px prose, so code reads from the back of the room */
+  font-family:'JetBrains Mono',monospace; font-size:19px; line-height:1.6;
+  background:var(--code-bg); color:var(--ink); border:2px solid var(--rule);
+  border-left:6px solid #B9AF96; border-radius:4px;
+  padding:16px 18px; overflow-x:auto; margin:0 0 16px; font-weight:500;
+}
+pre code{background:none; padding:0; border-radius:0; font-size:inherit; font-weight:inherit; color:inherit}
+/* Python code, colored the way VS Code's light theme colors it, on white. Each color
+   clears 7:1 on white (render.py checks), and the same colors print. Color only, never
+   bold or italic, so every character keeps its width. */
+pre.py{background:#FFFFFF; color:#1F1F1F}
+pre.py .hk{color:#8A00B0} pre.py .hs{color:#0000FF} pre.py .hf{color:#6A4E14} pre.py .hc{color:#135C70} pre.py .hv{color:#001080} pre.py .hn{color:#00579A} pre.py .hq{color:#A31515} pre.py .he{color:#B00000} pre.py .hd{color:#035F3E} pre.py .hm{color:#006400}
+/* Indent guides on every code block, the lines VS Code draws down each step of
+   indentation, so even a line shown on its own shows how far in it goes. Each
+   four-space step is one box with a thick dark bar down its left edge. The box holds
+   the step's four spaces, or on a blank line one space drawn by the CSS and not part
+   of the text, so it is exactly as tall as a line wherever it sits and the bars join
+   up from line to line. The spaces never wrap, even where the printed worksheets let
+   code wrap. A border rather than a shadow, so the bars print. */
+pre.py .ig{
+  display:inline-block; width:4ch; vertical-align:top; white-space:pre;
+  border-left:6px solid #595959;
+}
+pre.py .ig:empty::before{content:" "}
+pre.anatomy{background:#FFFDF7; border-left:6px solid var(--teal)}
+pre.anatomy .cond{background:#FBF2DC; border-bottom:3px solid var(--ochre-line); padding:1px 2px}
+pre.anatomy .blk{background:#E8F1E9; border-left:3px solid var(--green); padding:1px 2px}
+pre.anatomy .nm{background:#E3EDEE; border-bottom:3px solid var(--teal); padding:1px 2px}
+pre.anatomy .arg{background:#F7E4E1; border-bottom:3px solid var(--clay); padding:1px 2px}
+pre.anatomy .lbl{color:var(--ink-soft); font-weight:700}
+pre.anatomy .lbl-n{color:var(--teal)}
+pre.anatomy .lbl-a{color:var(--clay)}
+.legend i.n{background:#E3EDEE; border-bottom:3px solid var(--teal)}
+.legend i.a{background:#F7E4E1; border-bottom:3px solid var(--clay)}
+pre.anatomy .lbl-c{color:var(--ochre)}
+pre.anatomy .lbl-b{color:var(--green)}
+.legend{display:flex; flex-wrap:wrap; gap:10px 22px; font-size:16px; margin:0 0 16px}
+.legend span{display:inline-flex; align-items:center; gap:8px; margin-right:18px}
+.legend i{display:inline-block; width:22px; height:16px; border-radius:2px; margin-right:8px}
+.legend i.c{background:#FBF2DC; border-bottom:3px solid var(--ochre-line)}
+.legend i.b{background:#E8F1E9; border-left:3px solid var(--green)}
+pre.out{
+  background:var(--green-tint); border-color:#A9C6B2;
+  border-left:6px solid var(--green); color:var(--green-ink);
+}
+.outlabel{
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--green); margin:0 0 7px; font-weight:700;
+}
+.predict{
+  border:2px dashed var(--ochre); border-radius:5px;
+  padding:16px 18px; margin:0 0 16px; background:var(--ochre-tint);
+}
+.predict p{margin:0 0 12px}
+.predict .q{font-weight:700}
+button.rev{
+  font-family:'DM Sans',sans-serif; font-size:16px; font-weight:700;
+  background:var(--teal); color:#FFFDF7; border:0; border-radius:4px;
+  padding:10px 18px; cursor:pointer;
+}
+button.rev:hover{background:var(--teal-deep)}
+button.rev.hint{background:var(--card); color:var(--ochre); border:2px solid var(--ochre-line); margin:0 10px 10px 0}
+button.rev.hint:hover{background:var(--ochre-tint)}
+.hints .ans{margin:0 0 12px; padding-top:10px; border-top:2px solid var(--ochre-line)}
+.ladder .ans{margin:12px 0 0; padding-top:12px; border-top:2px solid var(--ochre-line)}
+.ladder .ans p{margin:0 0 12px}
+.ladder .ans pre{margin:0 0 12px}
+.ladder .q b{color:var(--clay)}
+/* a What goes next? question: the line with a blank, then one button for each choice */
+.choices button.rev{
+  display:block; width:100%; text-align:left; margin:0 0 10px;
+  background:var(--card); color:var(--ink); border:2px solid var(--teal);
+  font-size:18px; padding:12px 16px; white-space:pre-wrap;
+}
+.choices.code button.rev{font-family:'JetBrains Mono',monospace; font-variant-ligatures:none}
+.choices button.rev:hover{background:var(--ochre-tint)}
+.choices button.rev[aria-expanded="true"]{border-width:4px}
+.ladder .choices .ans{margin:0 0 14px; padding:10px 0 2px 14px; border-top:0}
+.ladder .choices .ans.yes{border-left:8px solid var(--green)}
+.ladder .choices .ans.no{border-left:8px solid var(--clay)}
+.sofar,.whole{margin:0 0 16px}
+.sofar .ans,.whole .ans{margin-top:12px; padding-top:0; border-top:0}
+.ans{display:none; margin-top:16px; padding-top:16px; border-top:2px solid var(--rule)}
+.ans.open{display:block}
+table{border-collapse:collapse; width:100%; margin:0 0 16px; font-size:16.5px}
+th,td{border:2px solid var(--rule); padding:9px 11px; text-align:left; vertical-align:top}
+th{background:#EFE9DA; font-weight:700; font-size:15px; color:var(--teal-deep)}
+td.fill{background:#FBF9F3; min-width:100px}
+.exits{display:grid; gap:14px; grid-template-columns:1fr}
+@media(min-width:760px){.exits{grid-template-columns:repeat(3,1fr)}}
+.exit{border:2px solid var(--rule); border-radius:5px; padding:16px}
+.exit .tag{
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.1em;
+  text-transform:uppercase; margin:0 0 8px; font-weight:700;
+}
+.exit.floor{border-top:6px solid var(--green)}
+.exit.floor .tag{color:var(--green)}
+.exit.middle{border-top:6px solid var(--ochre-line)}
+.exit.middle .tag{color:var(--ochre)}
+.exit.stretch{border-top:6px solid var(--clay)}
+.exit.stretch .tag{color:var(--clay)}
+details.teacher{
+  background:var(--card); border:2px solid var(--rule);
+  border-left:8px solid var(--clay); border-radius:6px;
+  padding:18px 22px; margin:0 0 20px;
+}
+details.teacher summary{
+  cursor:pointer; font-family:'Bricolage Grotesque','DM Sans',sans-serif;
+  font-weight:700; font-size:21px; color:var(--clay);
+}
+details.teacher[open] summary{margin-bottom:14px}
+.note{
+  font-size:16.5px; color:var(--ink-soft); border-left:4px solid var(--rule);
+  padding-left:14px; margin:0 0 14px;
+}
+.pager{
+  max-width:1080px; margin:0 auto; padding:8px 22px 34px;
+  display:flex; justify-content:space-between; gap:12px;
+  font-family:'JetBrains Mono',monospace; font-size:14px;
+}
+.pager a{
+  color:var(--teal); text-decoration:none; font-weight:700;
+  border:2px solid var(--rule); background:var(--card);
+  border-radius:4px; padding:10px 14px;
+}
+.pager a:hover{background:#EFE9DA}
+footer{
+  background:#EAE4D5; border-top:4px solid var(--teal); padding:22px 22px 36px;
+  font-size:15px; color:var(--ink-soft);
+}
+footer a{color:var(--teal); font-weight:700}
+a{color:var(--teal)}
+.toolbar{display:flex; gap:12px; flex-wrap:wrap; margin:0 0 20px}
+a.btn{
+  display:inline-block; font-family:'DM Sans',sans-serif; font-size:17px; font-weight:700;
+  background:var(--teal); color:#FFFDF7; text-decoration:none; border-radius:4px;
+  padding:12px 20px; border:2px solid var(--teal);
+}
+a.btn:hover{background:var(--teal-deep)}
+a.btn.quiet{background:var(--card); color:var(--teal)}
+a.btn.quiet:hover{background:#EFE9DA}
+.grid2{display:grid; gap:16px; grid-template-columns:1fr}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.card{border:2px solid var(--rule); border-radius:5px; padding:16px; background:#FFFDF7}
+.card h3{margin-bottom:8px}
+.sessionlist{list-style:none; padding:0; margin:0}
+.sessionlist li{
+  border:2px solid var(--rule); border-left:8px solid var(--teal);
+  border-radius:5px; margin:0 0 12px; padding:14px 16px;
+  display:flex; gap:16px; align-items:flex-start; background:#FFFDF7;
+}
+.sessionlist .n{
+  font-family:'JetBrains Mono',monospace; font-size:24px; font-weight:700;
+  color:var(--teal); min-width:38px;
+}
+.sessionlist a{font-weight:700; text-decoration:none; font-size:19px}
+.sessionlist .meta{
+  font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ink-soft);
+  display:block; margin-top:4px;
+}
+.bonus{border-left-color:var(--clay)}
+.bonus .n{color:var(--clay)}
+.flag{
+  background:#F7E4E1; border:2px solid var(--clay); border-left:8px solid var(--clay);
+  border-radius:5px; padding:14px 16px; margin:0 0 18px; font-size:16.5px;
+  color:#3A1512;
+}
+.stamp{
+  border:3px dashed #BFB49A; border-radius:5px; padding:14px;
+  font-size:15px; min-height:100px; background:#FFFDF7;
+}
+.stampgrid{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+@media(min-width:820px){.stampgrid{grid-template-columns:repeat(3,1fr)}}
+.stamp .no{
+  font-family:'JetBrains Mono',monospace; color:var(--ochre); font-size:12.5px;
+  letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:6px;
+  font-weight:700;
+}
+@media (max-width:760px){
+  pre{font-size:15px}
+  /* a wide table scrolls inside itself instead of widening the page */
+  table{display:block; overflow-x:auto; max-width:100%}
+  table tbody{display:table; width:100%}
+}
+@media print{
+  body{background:#fff; font-size:11pt}
+  header.top{background:#fff; color:#111; border-bottom:3px solid #111}
+  header.top h1,header.top .sub,header.top .eyebrow,.pill b{color:#111}
+  .pill{border-color:#666}
+  footer,.pager,details.teacher{background:#fff}
+  section,.stamp,.card{background:#fff; break-inside:avoid}
+  .noprint,.toolbar{display:none}
+  a{color:#111}
+  /* printed code keeps its old size, so printed pages and PDFs do not reflow */
+  pre{font-size:15.5px}
+  pre.py{background:#fff; border:1px solid #999}
+}
+</style>
+<style>
+img.shot{display:block; width:100%; height:auto; border:2px solid var(--rule); border-radius:4px; margin:0 0 16px}
+.figure{margin:0 0 16px; max-width:560px}
+.figure svg{display:block; width:100%; height:auto}
+.idea{border:2px solid var(--rule); border-left:8px solid var(--teal); border-radius:5px;
+  padding:14px 16px; margin:0 0 16px; background:#FFFDF7}
+.idea p:last-child{margin-bottom:0}
+ol.plan li{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><p class="eyebrow">Python arcade &middot; Beginner &middot; Big ideas</p><h1>Big ideas</h1><p class="sub">Seven patterns from today&#x27;s programs, and what else you can make with each one.</p><div class="dates"><span class="pill"><b>Patterns</b> 7</span><span class="pill"><b>Use it</b> after any part</span></div></div></header><main><div class="wrap"><section><h2>What a pattern is</h2><p>A <b>pattern</b> is a few lines of code that solve one small problem. Once you know a pattern, you can use it again in a program that looks nothing like the one you learned it in.</p><p>Today's four programs are built from seven patterns. Each one is shown here with the lines that make it, the places it appeared today, and something new you could make with it. The names in the code will change from program to program. The shape of the lines stays the same.</p></section><section class="chunk"><p class="chunk-no">Big idea 1 of 7</p><h2>A list of small lists</h2><p>When a program has many things of one kind, each thing is a small list of its numbers, and all the things go in one big list. One loop makes them. One loop changes them. One loop draws them. The program is the same length for 5 things as for 500.</p><p>Each position in the small list gets a name, so the code says <code>star[GLOW]</code> and not <code>star[3]</code>.</p><p class="outlabel">The pattern</p><pre class="py"><code><span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+<span class="hn">GLOW</span> = <span class="hd">3</span>
+<span class="hn">CHANGE</span> = <span class="hd">4</span>
+
+<span class="hv">stars</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">STAR_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">1</span>, <span class="hd">3</span>)
+<span class="ig">    </span><span class="hv">glow</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hn">DIMMEST</span>, <span class="hn">BRIGHTEST</span>)
+<span class="ig">    </span><span class="hv">change</span> = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hn">FADE</span>, <span class="hn">FADE</span>])
+<span class="ig">    </span><span class="hv">stars</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>, <span class="hv">glow</span>, <span class="hv">change</span>])</code></pre><h3>Where it appeared today</h3><ul><li>Part 1: each star is <code>[x, y]</code>.</li><li>Part 2: each star is <code>[x, y, size, glow, change]</code>.</li><li>Part 3: each snowflake is <code>[x, y, size]</code>.</li><li>Part 4: each bumper is <code>[x, y, radius]</code>. The ball is one list of four numbers, and <code>game</code> is a list of two.</li></ul><h3>Make something of your own</h3><p>Pick a thing that there could be many of: fireflies, fish, raindrops, cars, balloons. Write down the numbers one of them needs. A fish might need an x, a y, a size and a speed. Name the positions, then write the loop that makes 20 of them.</p></section><section class="chunk"><p class="chunk-no">Big idea 2 of 7</p><h2>Set up once, then update and draw</h2><p>Every moving program today has the same three places for code. The lines near the bottom of the file run one time and make the lists. <code>on_update</code> changes the numbers. <code>on_draw</code> draws the numbers as they are now.</p><p>arcade calls <code>on_update</code> and then <code>on_draw</code> about 60 times a second. Each call changes the picture a little, and 60 small changes a second look like smooth movement.</p><p class="outlabel">The pattern</p><pre class="py"><code><span class="hs">def</span> <span class="hf">on_update</span>(<span class="hv">delta_time</span>):
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hv">flake</span>[<span class="hn">Y</span>] - <span class="hv">flake</span>[<span class="hn">SIZE</span>]
+
+<span class="hs">def</span> <span class="hf">on_draw</span>():
+<span class="ig">    </span><span class="hv">window</span>.<span class="hf">clear</span>(<span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">MIDNIGHT_BLUE</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_filled</span>(<span class="hv">flake</span>[<span class="hn">X</span>], <span class="hv">flake</span>[<span class="hn">Y</span>], <span class="hv">flake</span>[<span class="hn">SIZE</span>], <span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">WHITE</span>)
+
+<span class="hv">window</span> = <span class="hc">arcade</span>.<span class="hf">open_window</span>(<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>, <span class="hq">"Snowfall"</span>)
+<span class="hv">window</span>.<span class="hv">on_update</span> = <span class="hf">on_update</span>
+<span class="hv">window</span>.<span class="hv">on_draw</span> = <span class="hf">on_draw</span>
+<span class="hc">arcade</span>.<span class="hf">run</span>()</code></pre><h3>Where it appeared today</h3><ul><li>Part 1 has only <code>on_draw</code>, because nothing changes.</li><li>Parts 2, 3 and 4 all have <code>on_update</code> and <code>on_draw</code>, and end with the same four lines.</li></ul><h3>Make something of your own</h3><p>When you plan a program, sort every line you think of into one of the three places. Does it happen one time at the start? Does it change a number? Does it draw? If a drawing line is in <code>on_update</code> or a line that changes a number is in <code>on_draw</code>, move it.</p></section><section class="chunk"><p class="chunk-no">Big idea 3 of 7</p><h2>Back and forth between two limits</h2><p>A number goes up until it passes a top limit and then down until it passes a bottom limit, again and again. A second number, the change, is added on every update. Two gates set the change: one at each limit.</p><p class="outlabel">The pattern</p><pre class="py"><code><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] + <span class="hv">star</span>[<span class="hn">CHANGE</span>]
+
+<span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &gt; <span class="hn">BRIGHTEST</span>:
+<span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = -<span class="hn">FADE</span>
+<span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &lt; <span class="hn">DIMMEST</span>:
+<span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = <span class="hn">FADE</span></code></pre><h3>Where it appeared today</h3><ul><li>Part 2: a star's glow goes between <code>DIMMEST</code> and <code>BRIGHTEST</code>.</li><li>Part 4: the ball's x goes between the left wall and the right wall. The gates there use <code>abs</code> to set the direction.</li></ul><h3>Make something of your own</h3><p>Use the pattern on a different number. On a size, a circle grows and shrinks like a balloon being blown up and let down. On an x, a guard walks back and forth along a wall. On the red number of a colour, a light fades from red to black and back.</p></section><section class="chunk"><p class="chunk-no">Big idea 4 of 7</p><h2>Wrap at an edge</h2><p>When a thing leaves the window through one edge, a gate puts it back at the opposite edge. The things never run out, and the program never has to make new ones.</p><p class="outlabel">The pattern</p><pre class="py"><code><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">Y</span>] &lt; <span class="hd">0</span>:
+<span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hn">HEIGHT</span>
+<span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">X</span>] &lt; <span class="hd">0</span>:
+<span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hn">WIDTH</span>
+<span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span>:
+<span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hd">0</span></code></pre><h3>Where it appeared today</h3><ul><li>Part 3: snow that leaves at the bottom comes back at the top, and snow that leaves at one side comes back at the other.</li></ul><h3>Make something of your own</h3><p>Turn the snow upside down. Bubbles rise, so their y gets bigger, and they wrap from the top edge back to the bottom. Or make cars that drive to the right and wrap from the right edge to the left.</p><button class="rev" data-target="arcade-idea4-ex" aria-controls="arcade-idea4-ex" aria-expanded="false" data-show="Show one way to do it" data-hide="Hide this example">Show one way to do it</button><div class="ans" id="arcade-idea4-ex"><p>Bubbles. The y gets bigger on every update, and the gate checks the top edge. A small bubble rises faster than a big one, because 60 is divided by the size.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">arcade</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">BUBBLE_COUNT</span> = <span class="hd">40</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+
+
+<span class="hs">def</span> <span class="hf">on_update</span>(<span class="hv">delta_time</span>):
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bubble</span> <span class="hs">in</span> <span class="hv">bubbles</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">bubble</span>[<span class="hn">Y</span>] = <span class="hv">bubble</span>[<span class="hn">Y</span>] + <span class="hd">60</span> / <span class="hv">bubble</span>[<span class="hn">SIZE</span>]
+<span class="ig"></span><span class="ig"></span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">bubble</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">bubble</span>[<span class="hn">Y</span>] = <span class="hd">0</span>
+
+
+<span class="hs">def</span> <span class="hf">on_draw</span>():
+<span class="ig">    </span><span class="hv">window</span>.<span class="hf">clear</span>(<span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">NAVY_BLUE</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bubble</span> <span class="hs">in</span> <span class="hv">bubbles</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_outline</span>(<span class="hv">bubble</span>[<span class="hn">X</span>], <span class="hv">bubble</span>[<span class="hn">Y</span>], <span class="hv">bubble</span>[<span class="hn">SIZE</span>], <span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">WHITE</span>, <span class="hd">2</span>)
+
+
+<span class="hv">bubbles</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">BUBBLE_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">5</span>, <span class="hd">25</span>)
+<span class="ig">    </span><span class="hv">bubbles</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>])
+
+<span class="hv">window</span> = <span class="hc">arcade</span>.<span class="hf">open_window</span>(<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>, <span class="hq">"Bubbles"</span>)
+<span class="hv">window</span>.<span class="hv">on_update</span> = <span class="hf">on_update</span>
+<span class="hv">window</span>.<span class="hv">on_draw</span> = <span class="hf">on_draw</span>
+<span class="hc">arcade</span>.<span class="hf">run</span>()</code></pre><p class="outlabel">After 60 updates, on one run</p><img class="shot" style="max-width:min(100%,640px)" alt="After 60 updates, on one run" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAJYCAYAAACadoJwAAAlDklEQVR4nO3d63LbOrIGUOpU3tv2k+v8yChbYShRJIFGA1iralfNOBYF60LiY+NyW5bv+wIAABDg/1o3AAAAmIcAAgAAhBFAAACAMAIIAMCE7vev5X7/at0MJnQzCR0AYB6vQsft9hPcEmalAgIAMInn8HG7/fwVOlRDiKICAgAwgUfAeFXp2Pt3KEUFBAAACCOAAAAAYQQQAAAgjAACAACEEUAAAIAwVsECAJjEehneVz+DmgQQAICJ2IiQ1gQQAIAJ2feDVgQQAAAgjEnoAABAGAEEAAAII4AAAABhBBAAACCMAAIAAIQRQAAAgDACCAAAEOZX6wYAAGSz3i3cZn1Qjo0IAYDprQPHHoEEzhNAAIBpvQoe64Dx6e8B+wQQAGBKz6HiaJC48liYnQACAEyl1PwO80TgHJPQAYApXQ0Mj8cfnT8Cs1MBAQCm8QgLpasVtY7bK9Uh3rEPCAAwhYhKxezVkPv9a/M1ePVz5mQIFgAwlRp342+3n6k72HsVj8e/qxSxLCogAMAEIjq+5oT8fg22XuNXP2dOAggAABBGAAEAAMIIIADAFCKGAM08zOiTv33m14f/CCAAwNBazMmYaR7Imb91pteHfwkgAABc9kmoEDxYFgEEAIALzgyrMhRrbgIIAACXfLIEsT1AeLARIVS2tzkTQAlHh7Y4F1HaYzPGd59FnzuWZVluy/J9b90IGNFeZ8BJGCjh6pj6Wc5FUXff3eV//Zmc+TXhbyogUNhexePx7y5SwBVXq6vORdTis8QeAQQqeXUC/mScLMArW+eOs5OAn48liABRTEIHgE5sVT2uBIatx496cyTi5o8QB58RQACgM1eDR+3jZVcjhIwa3KAGAQQq+ORCPtPFHrgu4u766ENEn1+7kn/j87Gc22GfAAIFnbmgjXqhB8qJHNozUwjp6dgwEgEEKvjkwj3qxR0oq8W8gllCSIm/z7wPOE4AgYLOrkQDsCVDAMjQhhqeQ8je5nlr68c4j8MxAggU9smdNRct4IgW54oZzk9bK4Dtnbuv7r8C2AcEqnisr//uQuaiBdDe1k2jT6ohzuFw3m1Zvu+tGwGjenURc+EC9mSplGZpR5S98DHL6wA1qYBARS5UAH1x3ob6zAEBAADCCCAAkEymYU+jL8kLxBNAAACAMAIIAAAQRgABAADCCCAAAEAYAQQAAAgjgAAAAGEEEABIJtPSt5mWBAbGIIAAAABhBBAAACCMAAIAibUchpVhCBgwHgEEABLKNOciU1uA/v1q3QCAZya8wr/u96/w74TqB7PY+6y7HpV3W5bve+tGAHNz8ofXWoVyNwMY1dVw7TtxnQACNLN1EXi3/KiTPrOKDgPCByN6FTz2PudnH8drhmABzW2dxJ9/ZigI/BYxFMv3jdGsP9NHv0Pr338cT1D/25FzhwoI0MTRE7cTPbN7vrjX+h5EPAdEuRo8Wh+/F2duWqiAAEAHbrefandedaQYTUSYXg8ZbrFYREtXzhuW4QWATtxuP8WHJ647ajN1oBhTdCVvtiHD9/vX9WFthmAB0c7evTUMC/5zZaEGizwwqpbDCGcYwliqWmoIFgB0aGvFuDN3X0ftKDGf1jepnr+Tow/Huvq3qYAATZiEDuV9GkB8jxhNpupDpraUVPI6rAICAIMYqbMDn8rW4V8vGJGhTVeVvgloEjoAAN3L1NHP1JaraoxAEECAJt7teL5m+BUAWzJfH45c57Kq1XZDsIDmtsrnPZ+wAWAkpQOeSehAc3thI+OdLQDaylz9eNZLO7fUarsKCNDc1iZOPZ6oAWAUNa/H5oAAqdiJGYA9Pd2sMrT4XwIIAAAQRgABAAD+qF1hEkAAAIAwAggAAN3oaf7Hg3kgfxNAAACAMAIIAAAQRgABAADCCCAAAEAYAQQAAPij9qR5AQQAAAgjgAAAAGEEEAAAutHjnho97l3yUON1FkAAAIC/1AxLAggAAPBS6SqIAAIAAPyjVhVEAAEAoCs9zQPpef7HstR5rX8VOxIAQOeOdrJ67VTCGff7V5HP/G1Zvu8F2gMA0K2rd3cFkTayVxeyt++I5+/I1b9HBQQAmNY6eBztWD0eP1JHE7bcbj/FPu8qIADAdK4Gj9rH43NZw1/WdpVwtRoigAAAUyk5lCTy2GzL+JpnbFNpW8MWP/1bBRAAYBoRHcMZOp/ZZHrNM7Ulwpn5U5bhBQCmENUxfD52D8vEjiBjRz9jm2q43X7+/PfxY1RAAIDRtRqPP/I8gIxaVh9mq3xcoQICAAytZQjoacO8EbSqPgkfxwggAMCwMnX8M7VlZNEhRPg4TgABAIbXsmOoUxpvHUJqBJH1cb3PnzMHBAAYUqbOYaa2zMaeL/kIIADAkLJNAM/Wntm8qoLsvR9nH8drAggAMJysnf2s7ZrJ1eFYEe/dXht7//z8at0AAACIsu68Z+jsHw1FvQ8DE0AAAJhWq877u9BxdFhYb3OMBBAAAAiyFTyOhoZ3VZwehvmZAwIADCV7Byx7+6in9tCpXoZm2QcEAAAqWw+TqhEO1sfNuvmlAAIAAJW02LAwYiPGKwQQAACoIKLq8UrmaogAAgAAhWVZmSpjCBFAAACgkgwTwTO04ZkAAgAABWVc6ezRlgxVEAEEAAAKydDB39O6jQIIADCUTHd61zLeGaecLPM+XskyH0QAAQCAgjKGj4cMbRNAAIBhZaqCZGoLtCSAAADDyXCX95XMbeO8nobXtR6mKIAAAABhBBAAYEit7/I+6+nuOMf1+P62/H4IIADA8FqGkAwBCDIRQACAYWW6I52pLdCSAAIADK3lUJMeh+ZAbQIIADC8FiFE+JhDz+9zq3D+K/TZAAAaq91hNOcD3lMBAQCmsA4cNYLC+pg93hWH2gQQAGAat9vPX6GgZAh5Ptb6eYD/GIIFAEzndvv5ExjWweGIrQAjeMB7AggAMKWtCbhXKiKCB3xGAAEApnZlSJbQAccJIAAA/yNQQH0moQMAAGEEEAAAOKnVZn4ltNpEUQABAADCCCAAAEAYAQQAAC7ocRhWq+FXyyKAAAAAgQQQAAAopIcqSOs2CiAAAHBRj3vItGqzAAIAAAX0MBek5dyPBwEEAAAKyxhCsrRJAAEAgEJ6GIrVuo0CCAAAVJCl4rAsudoigAAAQEHPFYYMHf/nNrSufiyLAAIAAMVlCSHZwseyCCAAAFBF6xCSMXwsy7LcluX73roRAAAwssgwkDV4PAggAAAQYF0FKR0Oah+/FAEEAAAClQ4KvQSPBwEEAACCvZsTshcgrjw2AwEEAAAaujpBvYfQ8UwAAQCARPYCSW+BY00AAYDOPTorvXdKgDkIIADQqVd3SQURIDMbEQJAh9br/Lfe8AzgUyogANCZvSFXhmQBmamAAAAAYQQQAAAgjAACAACEEUAAAIAwAggAABDGKlgA0KH1MryvfgaQjQACAJ2yESHQIwEEADpn3w+gJwIIAAAQxiR0AAAgjAACAACEEUAAAIAwAggAABBGAAEAAMIIIAAAQBgBBAAACCOAAAAAYQQQAAAgjAACAACEEUAAAIAwAggAABBGAAEAAML8at2AKPf71+bPb7ef4JYAAMC8bsvyfW/diBpeBY49AgkAANQzXAA5WulQGQEAgDjDBJB1kDgbIEodBwBow81FyG2IAPJ8oil1cqlxTACgjqNDr13boZ3uA8jjhFPrRFL7+ADAeVvB48iwa9d3iNd1AIkKB0IIAORzZbSCkQ7QTrf7gESGgsdznF1ZCwAo62qAeH6M6zvE6jKAtKhICCEAkEOp6oUQAm10F0BaDocSQgCgrdJDp4QQiNddAAEAKHkj0hwQiNVVAMkwGVwVBADaiLj2ur5DfV0FEACAGjciVUEgTjfL8GaofjzL1p49e3d0evk7AJhTxLK5luaFGL9aN4A6jpaQ17/vxAtARjWvT7fbjyFYEEAAGci7k+beCXv9WHeBAACoQQAZwFbwOBoa1r//fMzehpsBAJBXF5PQM3aAs6yGtTV0qtS66O9CCQAAnNFFAGHbephUrVVBbNIEAEApAkiH7vev8Dka6xAiiAAAcIYA0pmIqscrqiEAtBIx9DnjkG8YkQDSkSwrUwkhAACcJYB0KMOdmQxtAGAuNasgqh8Qp4sAkmXFqWfRJ6qMJ8aM7wsAALl1EUBm10MHv4c2AtC/Gje/Mt7kg5EJICuPFZ6yrPSUZd7HK+aDANBKieuOaxfEm34n9L0Tz9ZGfy1kDB8Pt9uPEzgAYZ6vO/f71+lrZPabfDCq27J831s34lOlS6RbneYju39HnKx6KQv30k44w+cbcjp7kzDLzUWY1bQB5Mxdj+gTVm+dnt7aC1uOVvN83qG9szcUfX+hja7mgJSaeHa25OpEBeN6N+/r3aafWeaLwcy2vp97czpd06Gdriogy3L9Lnupxz/UOoH1Wk3otd3M6+p32lAOyMl3E/LqqgKyLNeqICXDiz0woH8lOihH5o0BcR7X6ncVTKCN7gLIsrTZAM+dfRjLeijmle/2+vFCCAC81mUAWZbjIeRKgHj1WFUQ6FOtpTeFEADY120AWZaYANCi8tFztUUoI7va6/4LIQDwXtcBZFn+7vC+utifnS9yJAjoaEBfagb8Hm8eAECU7gPIsvx7x/HdUpp71o/fe4yOBvQjsrqoGggA2361bkAp64v90bkhr44HAACUM0wAeXh31/GTUCJ4wJhazK263X7+VFWdWwDgt+ECyMOnE0F1CgAAIM6wAeTZ4y7k43+X1POKVQAAEG2ISegA77S8UWAyOgD8TQABAADCTBdASt6FrHVHs+c7poakAQDwzjQBxKZjAADQ3jQBZFnKVhbc6QcAgOOmCiDProSQiKFRPQ7DEsoAANgzXQBZ7w9ypIO//n0dbehDhu9qhjYAQAbTBZBl+d0ROBJEtoJHZGeihypID22EFp9T3w0A+NsUGxG+sh7mtNdRiL6D+byBYi/c5QUA4J0pKyBrexWN6IrH+rmXJfddVHM/6Enkdynz9xYAWpm6ArKWvQN9v3+la6MOFr1oWVHM9r0FgJZUQDrQQ+elhzbCQ0QQEc4BYJsA0plMnZpMbYFPtAjKwjkA/E0A6cR61a7WLEdM72p+jzJ8RwEgq9uyfN9bN4LPZej4Z2gDXFVr8QSLMgDAewJIh1oGAOGDkZT8PPtuAMBnBJCORXZ4dK4YVYnPtu8HAHxOAOnceqx5reEktY4PGWzN2dj7rJ95DAAggAyjdFAQPJjR2cnjvh8A8DkBZCDvOk9n7uZ++lgY0V4Y8b0AgHMEkEFdXQZU5woAgBoEkEm4mwsAQAYCCAAAEMZO6AAAQBgBBAAACCOAAAAAYQQQAAAgjAACAACE+dW6AQBQ03oZcsuOA7RlGV4AhmT/I4CcBBAAhrJX8VARAWjLECwAhvQqWDx+vlchAaAOAQQAaOJVCFSVgrEJIABAiE+rTobJwdgEEACG80mH9Xb7MQwr0NZr/ep9Wv/u/f4lhMBATEIHYBiPjuunndWjv89xV6sZqiEwHhsRAtCF+/3r9BCes7/DNc+v8e32cyo8rB/nfYP+qYAAkMrZDuZ6dau9zq7qR13r8JH1mEA8AQSAFD7dOPCT39sLF8JHXTWDghAC/RNAAGjqyOTkI8fYo/NaT+2AJ0BC3wQQAJqoNbn4kzCi41pPVDgQQqBfluEFIFzNYTRbQ7V0UmO0mCBuiV7oj1WwAAgVFQysnNRORCAQOqBfAggAYaKrEkIIQD4CCAAhWg2JEkIAchFAAKiu9XwMIaS+FpPCP12aGchFAAEgTMtx++YMAOQggABQVablUt0xB2hPAAGgmswd/cxtAxiZAAJAdRmqHw+Z2gIwIwEEAAAII4AAUEWmuR9r5oKU1+I1zfwZA14TQAAAgDACCAAAEEYAAaC4noY29dTWXkS8pt436JcAAkA1mcfmZ25br1rvcg/0QQABAIqJmIxu8jn0TQABAKqoEUIMvYL+CSAAQFHPlYmSgeH5WKof0C8BBAAornQIET5gHAIIAFDFOoScCSLrxwkf0L9frRsAAIxrPSn9kzCxFVQEDxjHbVm+760bAcB4sq9UlL19Izo7FMt7BGNRAQEAQqyDxKtAInDA2AQQAKAJQQPmZBI6AAAQRgABoIqIHbHPMv8DoB0BBAAACCOAAFBNxiqI6gdAWwIIACEyhJAMbQCYnQACQFUZKw0Z2wQwCwEEgOoyDMUy9AogBwEEgFAtQoihVwB5CCAAhHiuPEQGgufnUv0AaE8AASBMdAgRPgDyuS3L9711IwCYT81wIHgA5CWAANDMugpyNSyUPh4A5QkgADS1NRTraHAocQwAYgggAKRxdV6I0AGQnwACQDpHg4jgAdAPAQQAAAhjGV4AACCMAAIAAIQRQAAAgDACCAAAEEYAAQAAwgggAABAGAEEAAAII4AAAABhBBAAACCMAAIAAIQRQGAw9/vXcr9/tW4GAMCm27J831s3AjjubMi43X4KtwQA4HMCCHRmL3g8AsanvwcAEEkAgU5sBYqjIaLEMQAArhBAILl1aCgVGGodFwDgHQEEEnsOCbUCQsRzAAA8WAULkooKBs/HtnoWAFCbAAIJRVclhBAAIIoAAsm0GhIlhAAAEQQQSKT1fAwhBACoTQCBhFpOBjcRHQCoSQCBJB4VhwwB4NPNDAEAjhJAIIHMHf3MbQMA+iOAQCIZqh8PmdoCwLzu9y83wwbzq3UDAABgL2S8+nc3zPpjJ3RoLNPcjy3Z2wdA3/aCx6fzEl2n+qECAgBAuK1A8S5EbP3b8zHcMOuHAAIAQJh18LgSGLb2rxJE8jMJHRrqaVJdT20FIKf1hrslQ8L6eK5beQkgkEDmuzSZ2wZAP9bhoxYhJD8BBACAqqLCx9ZzCCH5CCAAAFQTHT62nksIyUUAAQCgilbhY+s5hZA8BBAAAKpqOZ/QXMZ8BJBB3e9ff/0HABAp03K4n25mSAz7gAxi7wtVcs1tAIB3Mnf07/cv/aDGVEAG8Gon0ef/PnkM8Xq4I5PpDhYAfcl07cjUltmpgHTsyMSu9b8/D83yhQSAzxy9YeQaC/9SAenU1VUlrAoBAJ87O6dyxrmYmW9w9jDyYAYqIB0qtaTd7fbz51jGQwLAv67OoXy+zp55PIxIBaQzpdfTVglpL/PdGBdMYFbrysWrOZV71o+bsSICawJIp0p2CHUuAeA/JYLH2lYQGVFPf1dPbR2NANKRiC+KL2MbGasgqh/AjGrv3D1DCFmW3NeOzG2bhQDSodonRNrKcEHK0AaAaLXDx9axnW+ZkQACSWQMgRnbBFDDc9U34tz3/DxCCLO5Lcv3vXUj2Bc1HMawm/Zavwetnx/g4WzH/OxKVc671/Xyt/TSzlGpgEBSLe6IuQsHZHB1pagjj8903svUFqjJPiCQTKv9WaLGPgO8stUBP1vNeP7fnxyj5Xnv+bwPMxBAIKHoECJ8AC1d3ezv1WP3NgHM2Om3MTAzMAekE+aAzKtmOBA86EXUXADiRZyHXj1Htmtetvaclf3vyN6+GZgDAsnV2EF3a4dfyChyLgDxWi57m7ETalUsZmEIViceQ3JqlmYznoz5bT0++Ox7VWJ8NURoOReAGNE3QdZDW4F2BBDoxLs7eFeOBZm0mgtArFbvgwoD5GAIVodqnDidjPtydqOsqA224Iz1HfGSn9X18Zzz2skQAp0H68oc9DJ8/lAB6UrEMn2+kH3xfjGKyLkALZa55rcsHdL18LxMn4OIIdfQmgpIp0qexLNcEKKZnAo5tJgLsPXcxNGxHl/GKojqRx4CSGdKXzhnWwnpETrWd7+EEWjjuUMQeQ56fj7f/RgZO38+AzEyvL4Z2sB/BJAOlQohM4WPrYCx1eERRCBOhg6pDmiMHl7fHtrYm4x9i4xtmpEA0qmrIWSm8PHsETqe/+atnwF1ZezsZWzTaDKeZzO2aSQZQn6Gmx38zST0jj1/qfeWrpx5/4cjJx6T/yBWhu9ZxAIfQJsJ/77bOamADGDry/w8r2Hm8AHkk/FuZIa7tKPK+H6vef/rarXww6yjPXqgAjKIvYqHLx6QQQ8dPBVQKC96CWzhI7fbsnzfWzfiqh7urtDG2c+GzxTUkf27lb19Pcr6mq7blaWdWdpRU81wIHj0oesKyPpO2gxfWgDoRU/X5VdzAPeqdj38bdmsqyGPn11h5Edfuq2AbCVcqZctR09uPV0woSe9fLd6aWcPMr+We/2IM0p2ojO+ZqWVmKNqnmufuqyAvDqhrVeF8gEEALZ8uvrZXl9ivbHtJ4+5+pyj2Ko0nQ2Bs7xmo+gygAAAlHS2+vCqE61DfMzZKpTXuU9dDsHau8OQueRLG59+Jnx2oI7evlu9tTerHl7H0kN4zs5F6OG1glJUQJhKjTG/APBw5triOsRsbETIFG63n829UrbuVLn7BDCHmh3/M0HE9YdZqIAwla2xuk74APNZV8RrhpF3c0Jci5hRlxWQ9WpXD8//3xeZPaodAHVlHeoatdzt3n4i+izMqssAsiz/fqlnWzsbALjmXVWiVGjaeo6Sx4cedRtAluXfO9juaAMA7xypOpQOIa/mHsJshpgD4ssLAJSwHjZWa08PfRdm1nUFBIA+ZJ0LsMW4/Doyv/d7e4E8Khdn/gZVD/jXEBUQACCn2itMlbQOBlvB+erfInyACggAUFmWCthWdeuTitdjjumZ8LB+bOvXADJQAQEA+JAKBlynAgJAqMx3gDO3rXcZKwDm+0AbAggAIXrq5PXU1h5lCCEZ2gCzEkAACJPxLviDu+H17e0MHsXmxdCWAAIAhMkSQpZF+IBWBBAAQmWsgqh+xGr1Oj8/b3QbfMbgPwIIAM1kCCEZ2jCj5yAa8R5EPQ+wTwABIFyWYTjmArS1tdt4aYIH5COAANBE6xAifOSwfu1LfhbWx2q1IaDhV/A3GxEC0Mzt9tP87rROYXvrUHAlHG59nrzHkMttWb7vrRsBwNwiqxEqH/mVCqXv3t+oqoTqB/xLAAEgha3hMj0dP6NXHfme/vajYeTTvy0iiAq7sE0AASCNWiFhlvBxtnIw6uuxp2ZAED7gNQEEgHRKjOOfaS7A0UrHCJWRUmoEBeED3hNAAEgrYi5Az0pVdt4dZ4bqUcnAIHzAPgEEgC7UmgvQq9LB4EzYG+k1vlIxm6naBiUIIADQmai5C1vHH70iciRMCB5wjgACAB2JDB97zzHyErMqblCPAAIAnYhctemT5zLfATjj/1o3AADYF9XZfxz73UT0iHYA4xJAAKAjNTr9r4ZSffJcj98ptWIZMD4BBACSqznXYu/YnwQMIQQ4QgABAADCCCAAkFimqkKmtgD9EkAAoAMtJ3ybbA6UJIAAAABhBBAASCrTRn8mmgOlCCAAMLESwSJTUALyE0AAYHJXQojwARwlgAAAfxwJIYZjAWcIIADApQqG6gdwxK/WDQAAcrjdfpb7/euvysZWuNj7d4B3BBAA4I9HCHl4N8xK+ADOuC3L9711IwCAba0nea8DiNABXGUOCADw0u32I3QARQkgAABAGAEEAAAII4AAQGIldiq/qvU8FGAsAggAdKJFCLHZIFCaAAIAyWWoPGRoAzAGAQQAOhJZkVD9YHbrjTkpQwABgA60rECofjCbdfAQRMqyESEAdOS5E1QrGEQ8B2T0auNNG3KWJYAAQGdqBgThg1l98tn3/SjDECwA6Mxzx6fksBCdK3j/2fe9KONX6wYAAMfdbj9/AsOV4LAVYHSygJoEEADo1Nb49E83DRQ8gFbMAQGAQZwdjiV4MLtPg/vZ3+dvKiAAMIgjc0N0nIBWVEAAAOjWp5W/T4cllvo9XhNAAADoTo0hh3vhQvgowxAsAAC6cXZTwPWqcXtBZP3vdkIvRwUEAID0Su1Gvncc86fqE0AAAEitxiaZNt5sx07oAACkVSsoHFk1jrJUQAAASCmiSqES8jqA1Xo9BBAAANKJDAYzhpCjVZ+Sr4tVsAAASCsiENxuP1MPw9pbdrj486mAAADsa3nHeDat9tuYZZ+Po39n6ddFBQQA4IUrd4BnHNZDflc/0yU+yyogAAArW520ox2vEseYUesqROvnr+3s31fydbEMLwDA/9zvX5sb1Z3pdG09buv4EOVKiHg8psTn1xAsAIAldr+JUkNZoEcqIADA1NZViZrBYB1GVEP+lmH4U8k7/WwTQACAaa2DR9SSr3bhpoUr4cocEACAi1qvUiWEMCsBBACYTuvwsfXcQgizEEAAgKlkCR9bbRBCiHLks1b6cymAAABTyhA+HjK1hbEdDbw1ArsAAgBMI8MqS69YfYkon4aQaktT2wkdAJhBtqFXW3poY22tQ2Lr54/0adgt/VqogAAAU8ncsczcNsazt/R0raWp7YQOAAyvx2FNdksnSvTnTAUEAJhGDx36HtpYU8u5MDMNv2pJAAEAhtZj9eOh57bDKwIIADCFnu5q99TWmiIDmLAXRwABACCV6M0ZrT4WSwABACCdqBAifMQTQAAASCkyEAgfcWxECAAMq/dVjXpvfyk1qhQqH+2ogAAAkFrp4VjCR1sCCAAA6a1DyJkgsn6c8NGGndABAOjCepPCrRDyyUaGgkdbAggAAF15FzIEj/wEEAAAurQVKEzcz08AAQB4Y2+ugY5uLt6P/AQQAICVIxOcTWqGYwQQAGB49/vXx+FgHT72Hvf8+0ee52g7YBSW4QUAhnU0DKyrGZ88fv17pYODqgqjEUAAgOmV2B+ixD4VMAMBBACYwieB4NOqR63HPwgvjEwAAQCG9ukcjpJDnT7ZDO/IcWAkAggAABBGAAEAprGuSNTctO5sFcTwK0YngAAAw+txKFOPbYZPCCAAwBTWFYma1Y9Xz7knok3QmgACAEwn4zCnjG2CGgQQAGAaPVQWemgjXCGAAABTydjBN/SKmQggAMB0MnX0hQ9m86t1AwAAWmoVAJ7nfAgfzEQFBABgiZ0ELnwwMwEEAJjSVse/dAjZqq4IH8xOAAEAprcOCDWqIevjCh/M6rYs3/fWjQAAaGVdpdgKH2fCwqsQI3gwO5PQAQCebAWRdZh4FSLeVU4ED/hNBQQAmN7eSlhnh2QJHfAvc0AAAP7n3bCpx3/ANSogAAD/c2aS+F51RGiBvwkgAABPPgkhhmTBeQIIAMBKyYDx6QR2mIUAAgDwwqdB5JNQIYjAbwIIAMCOkhsI2oyQ2VkFCwDgjdKBYb3rOsxGAAEAeKFWtUIIYWYCCADAjhpDpQy/YlYCCADAhr3d0Ut4HFsVhJkIIAAAKy0CgRDCLAQQAIAXIoZJGYrFbAQQAAAgjAACAACEEUAAAJ5ETD5fMxmdmQggAABAGAEEAAAII4AAAABhBBAAACCMAAIA8KTFhPAWE9+hFQEEAAAII4AAAABhBBAAACCMAAIAsBI5D8T8D2YjgAAAvFEzhNj5nBkJIAAAGyIrEqofzEQAAQB4oeZQLEOvmJUAAgDwgZIhxNArZnZblu9760YAAGS2DgxnqxaljgM9E0AAAD70HCCOhocrj4WRCCAAAAe8Gz71yZwR4YPZCSAAACccnccheMBvAggAQCFWtoJ9AggAABDGMrwAAEAYAQQAAAgjgAAAAGEEEABI4H7/sjs2MAWT0AGgoVehwypKwKhUQACgkfXO2M+hQzUEGJUKCAA0sLdfhP0kgFGpgAAAAGEEEAAAIIwAAgAAhBFAAACAMAIIAAAQxipYANDIehneVz8DGIkAAgAN2YgQmI0AAgAJ2PcDmIUAAgAAhDEJHQAACCOAAAAAYQQQAAAgjAACAACEEUAAAIAwAggAABBGAAEAAMIIIAAAQBgBBAAACCOAAAAAYQQQAAAgjAACAACEEUAAAIAwAggAABBGAAEAAMIIIADA8O73r+V+/2rdDGBZltuyfN9bNwIAoLS9wHG7/QS1BHgmgAAAQ9kKHo+w8e7fgBi/WjcAAKCGrWDx/DNDsojy+KwJu7+pgAAAwzja0dMxpLSjwXbGz54KCAAAXPQueLwbAjhjCBZAAADggudg8S5IbP3b47H3+9c0IcQQLABgCGfvJM94B5oy1hWNs5+hUsfphX1AAADgoHXV40poWD9+9AUSBBAAYAjvxtm/ovrBVSU/O7N8DgUQAAA4oGZwPROkeyOAAADAhyKDwaghRAABAIZx5O6x4VdcUfNzM/pn0ipYAMBQtsLHu2AyemePcqJD66gh2T4gAMBQtsKG4AF5CCAAwJC2ljUVOqA9AQTo1mwbNwHnOT9AHuaAAF35dEUQnQ0ASmpVRRuxeqcCAnRjr+KxHu890skaAEYhgABd+OQO0Hq8txACAPnYBwRI78pGTKNu4gQAvRJAgG4cqWaofABATgIIkNqVyXdHdkQGgHdaXFNGnIC+LAIIkFiJE68QAgC5CCAAAEAYAQQAAA6IqKqPXLkXQAAA4AMt5mKMNv9jWQQQAAD4WMTcwlEnnz8IIAAAcEKNEDLy0KsHAQRIq8RdptHvIgEQ7/maUjIwPB9r5OuWAAKkdiWECB8A1FI6hMwSPpZFAAE6cuQEP0MJG4C21iHk7M2ymcLHsizLbVm+760bAbDnaDVD9QOASOvwsXf9Ofr7IxFAgG7snaxnPpkD0N7Z6vts1ysBBOjKpyf32U7mAOSyd72a+TolgADdUvEAgP4IIAAAQBirYAEAAGH+H+BPOU5o97dDAAAAAElFTkSuQmCC"></div></section><section class="chunk"><p class="chunk-no">Big idea 5 of 7</p><h2>Speed and gravity</h2><p>A thing that moves has a speed: how far it goes on one update. The speed is added to the position on every update.</p><p>Gravity is a small amount subtracted from the speed up or down on every update. The thing falls faster and faster, the way a real ball does. A thing thrown upward slows down, stops, and comes back down.</p><p class="outlabel">The pattern</p><pre class="py"><code><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] - <span class="hn">GRAVITY</span>
+<span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hv">ball</span>[<span class="hn">X</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_X</span>]
+<span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hv">ball</span>[<span class="hn">Y</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>]</code></pre><h3>Where it appeared today</h3><ul><li>Part 4: the pinball. The bumpers and the flippers work by setting the ball's two speeds.</li></ul><h3>Make something of your own</h3><p>Make a fountain: a list of drops that each start at the bottom with a random speed up and a small random speed across, and are sent back to the start when they fall out. Or make a character jump: when the up arrow key is down and the character is on the ground, set its speed up to 10.</p></section><section class="chunk"><p class="chunk-no">Big idea 6 of 7</p><h2>Touching is a distance</h2><p>Two circles are touching when the distance between their centres is less than their two radii added together. The function <code>distance</code> works out the distance, and one gate does the comparison.</p><p>What happens inside the gate is up to you: a bounce, a point, a sound, the end of the game.</p><p class="outlabel">The pattern</p><pre class="py"><code><span class="hs">def</span> <span class="hf">distance</span>(<span class="hv">ax</span>, <span class="hv">ay</span>, <span class="hv">bx</span>, <span class="hv">by</span>):
+<span class="ig">    </span><span class="hk">return</span> ((<span class="hv">ax</span> - <span class="hv">bx</span>) ** <span class="hd">2</span> + (<span class="hv">ay</span> - <span class="hv">by</span>) ** <span class="hd">2</span>) ** <span class="hd">0.5</span>
+
+<span class="hv">gap</span> = <span class="hf">distance</span>(<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>], <span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>])
+<span class="hk">if</span> <span class="hv">gap</span> &lt; <span class="hn">BALL_R</span> + <span class="hv">bumper</span>[<span class="hn">RADIUS</span>]:</code></pre><h3>Where it appeared today</h3><ul><li>Part 4: the ball and each bumper.</li></ul><h3>Make something of your own</h3><p>Make a catching game. Gold drops fall like snow. You move a cup along the bottom with the arrow keys. When a drop touches the cup, you get a point and the drop goes back to the top.</p><button class="rev" data-target="arcade-idea6-ex" aria-controls="arcade-idea6-ex" aria-expanded="false" data-show="Show one way to do it" data-hide="Hide this example">Show one way to do it</button><div class="ans" id="arcade-idea6-ex"><p>Catch. This one program uses five of today's patterns: a list of small lists, update and draw, wrapping, the arrow keys, and touching.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">arcade</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">DROP_COUNT</span> = <span class="hd">8</span>
+<span class="hn">CUP_R</span> = <span class="hd">30</span>
+<span class="hn">CUP_SPEED</span> = <span class="hd">6</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+<span class="hn">CAUGHT</span> = <span class="hd">0</span>
+
+
+<span class="hs">def</span> <span class="hf">distance</span>(<span class="hv">ax</span>, <span class="hv">ay</span>, <span class="hv">bx</span>, <span class="hv">by</span>):
+<span class="ig">    </span><span class="hk">return</span> ((<span class="hv">ax</span> - <span class="hv">bx</span>) ** <span class="hd">2</span> + (<span class="hv">ay</span> - <span class="hv">by</span>) ** <span class="hd">2</span>) ** <span class="hd">0.5</span>
+
+
+<span class="hs">def</span> <span class="hf">on_update</span>(<span class="hv">delta_time</span>):
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">window</span>.<span class="hv">keyboard</span>[<span class="hc">arcade</span>.<span class="hc">key</span>.<span class="hn">LEFT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">cup</span>[<span class="hn">X</span>] = <span class="hv">cup</span>[<span class="hn">X</span>] - <span class="hn">CUP_SPEED</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">window</span>.<span class="hv">keyboard</span>[<span class="hc">arcade</span>.<span class="hc">key</span>.<span class="hn">RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">cup</span>[<span class="hn">X</span>] = <span class="hv">cup</span>[<span class="hn">X</span>] + <span class="hn">CUP_SPEED</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">drop</span> <span class="hs">in</span> <span class="hv">drops</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">drop</span>[<span class="hn">Y</span>] = <span class="hv">drop</span>[<span class="hn">Y</span>] - <span class="hv">drop</span>[<span class="hn">SIZE</span>]
+<span class="ig">    </span><span class="ig">    </span><span class="hv">gap</span> = <span class="hf">distance</span>(<span class="hv">drop</span>[<span class="hn">X</span>], <span class="hv">drop</span>[<span class="hn">Y</span>], <span class="hv">cup</span>[<span class="hn">X</span>], <span class="hv">cup</span>[<span class="hn">Y</span>])
+<span class="ig"></span><span class="ig"></span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">gap</span> &lt; <span class="hn">CUP_R</span> + <span class="hv">drop</span>[<span class="hn">SIZE</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">game</span>[<span class="hn">CAUGHT</span>] = <span class="hv">game</span>[<span class="hn">CAUGHT</span>] + <span class="hd">1</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">drop</span>[<span class="hn">Y</span>] = <span class="hn">HEIGHT</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">drop</span>[<span class="hn">X</span>] = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">drop</span>[<span class="hn">Y</span>] &lt; <span class="hd">0</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">drop</span>[<span class="hn">Y</span>] = <span class="hn">HEIGHT</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">drop</span>[<span class="hn">X</span>] = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+
+
+<span class="hs">def</span> <span class="hf">on_draw</span>():
+<span class="ig">    </span><span class="hv">window</span>.<span class="hf">clear</span>(<span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">MIDNIGHT_BLUE</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">drop</span> <span class="hs">in</span> <span class="hv">drops</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_filled</span>(<span class="hv">drop</span>[<span class="hn">X</span>], <span class="hv">drop</span>[<span class="hn">Y</span>], <span class="hv">drop</span>[<span class="hn">SIZE</span>], <span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">GOLD</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_filled</span>(<span class="hv">cup</span>[<span class="hn">X</span>], <span class="hv">cup</span>[<span class="hn">Y</span>], <span class="hn">CUP_R</span>, <span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">SILVER</span>)
+<span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_text</span>(<span class="hs">f</span><span class="hq">"Caught: </span><span class="hs">{</span><span class="hv">game</span>[<span class="hn">CAUGHT</span>]<span class="hs">}</span><span class="hq">"</span>, <span class="hd">20</span>, <span class="hn">HEIGHT</span> - <span class="hd">40</span>, <span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">WHITE</span>, <span class="hd">18</span>)
+
+
+<span class="hv">drops</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">DROP_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">3</span>, <span class="hd">6</span>)
+<span class="ig">    </span><span class="hv">drops</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>])
+
+<span class="hv">cup</span> = [<span class="hd">400</span>, <span class="hd">40</span>]
+<span class="hv">game</span> = [<span class="hd">0</span>]
+
+<span class="hv">window</span> = <span class="hc">arcade</span>.<span class="hf">open_window</span>(<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>, <span class="hq">"Catch"</span>)
+<span class="hv">window</span>.<span class="hv">on_update</span> = <span class="hf">on_update</span>
+<span class="hv">window</span>.<span class="hv">on_draw</span> = <span class="hf">on_draw</span>
+<span class="hc">arcade</span>.<span class="hf">run</span>()</code></pre><p class="outlabel">After 240 updates with the arrow keys used, on one run</p><img class="shot" style="max-width:min(100%,640px)" alt="After 240 updates with the arrow keys used, on one run" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAJYCAYAAACadoJwAAAaNklEQVR4nO3de5DfdX3v8dcvmyUhCTHcs8utXBK5g1jupI2BgGBlsEUJBmNpLFI9Z1joiCKh3AYdwYGAiggtl6FIodysKAIaR1KsWMRwGgSBw9WsJAGChNzJ7vkjk8yBzYZAdt+bDY/HDDPZ/f72+/v88keSJ5/Lt9HS0tYZAACAAgP6egAAAMD7hwABAADKCBAAAKCMAAEAAMoIEAAAoIwAAQAAyggQAACgjAABAADKCBAAAKCMAAEAAMoIEAAAoIwAAQAAyggQAACgjAABAADKCBAAAKCMAAEAAMoIEAAAoIwAAQAAyggQAACgjAABAADKCBAAAKDMwIo32WqrTTJp0qE54ojds/32m6epaUCefnpOnniiPddc80CeeOKPFcPoNTvvvFWmTz8rCxYsyahRX+nr4bzF/vvvmFNP/Uh2260lW2yxSZ588qX86lf/N5dffn/mz1/c18MDAOB9ptHS0tbZm29wwgkH5MIL/zrDhg1a7fWOjs7ceuuv8+Uv/3uWLVvem0PpNesSIFtsMSwDBzZl3rwFWbLkzR4d1znnHJtTTx2bRqORJFm2bHmam5uSJLNnv56TTro6jz02q0ffEwAA1qRXl2CdeOJBueyyEzNs2KA8+eRLOeus23L00Zdm//0vyAknfDd33vlIkmTChANzySUn9OZQ1ls33nhKHnnkvIwdu2uP3veYY/bOP/zDR7J06fKce+5d2X33s7PTTmfmyCO/mV/+8ulsvfXwXHnlZzJ4cHOPvi8AAKxJrwXIiBFDcs45H0+S3H77wzn66Mtyww0P5tFHX8ysWfMyffqT+eIXb8zkydfmzTc78qlP7Z8TTjigt4bzvnPGGUclSS655J5cc80v8tprC7N8eUdmzpyVSZOuyQsvvJJRo7bO4Yfv3scjBQDg/aTXAuQf//GojBgxJE89NTttbTdn0aKlq33dvffOzFVX/TxJcuKJB/bWcN5XNtpoYEaN2jpJcscdv+lyfeHCpfnZzx5Pkuy773alYwMA4P2tVzahDx++cT772cOSJBdddHeWL+9Y4+tvvPGX2W+/HdLZueJnX3990Vuu7733dvnbvz00hx02OltttUneeGNJHntsVm666b/yH/8x4y2vXZv9GD/8YVs+/OEd8vd/f31+9KNH33JtwIBGPve5v8i4cbtln322y4IFS/Pww8/m4ovvyeDBzfnpT7+U5557OYccclG3n+eoo/bMF784Lrvt1pr58xdn5sxZ+cY3fvyW/RZ33fW/c8ABO636+rrrJq/6dWvr6at+vd9+O+SYY/bObbc9vNab9RuNZOLEq5MkL730p9W+prNzxdafpqamtbonAAD0hF4JkAMP3CkDBw7IggVLct99M9/x9S+++GqOP/47q7128sljcv75x2XgwAHp7OzM3LlvZPjwwRkzZnTGjBmdnXbaKlOn3tcj495006H53vcm5bDDRidJ3nyzI4MGNefYYz+UsWN3zTnn3PmO95g48eBccsmn0tnZmUWLlmXkyA9k5MgPZOzYXfPpT38v//mfTyZJnn325QwdOig777xVBg9uzgsvvNLlVKrm5qbccMPnsvnmw3LUUXtmzJivr9XnWLLkzVXvszqNRiNjxqz4jDNn/mGt7gkAAD2hVwJk9OiRSZLnnnt5ne6z777b54ILjktT04BcffUvcvnl92fevAVpNBo57rgP5YorJubMM4/OAw/8Po888vw6j3vKlL/KYYeNzrx5C3LGGf+WBx54MsuWvZl99tk+U6eemG9+c80b5QcNas5ZZ30sZ599R2655aEsXLg0u+/emssv/3T22GObXHTRX2fs2G+ks7Mzp59+c5LknnvOyD77bJdzz70r99771ljr6OhcdTLWwoWrX8L2XkyYcGBGjdo6c+fOz913P/rOPwAAAD2kV/aAbLrpkCTJM8/MXaf7tLfPy7nn3pWvfe3unHfeXZk3b0GSFcuH7rzzkVX/eB43brd1G3CSXXdtyQknHJjOzs5MmHBV7r13ZhYtWpo33+zIb37zXI499oosXrxsjfcYOHBAvvOdn+W666avCobf/a49n//8Deno6MyoUVuntXXEWo9p+fKOHH/8dzJlyh357Gf/eV0+3iq77tqSCy/8RJLkq1+9PUuX9uzRvwAAsCa9EiArnzvRuY5PGJkzZ36uvXZ6vv3tn632+sr9DSNHfmDd3ijJ4YfvngEDGpk27Yn8z/90XZY0b96CfP/7v3rH+9x++8NdvvfMM3Pzhz+8mmTFHpV347nnXs61107vdi/Hu7H11sPzr/96SoYM2Sg33/yrLvtfAACgt/XKEqxXX10xU7HTTlv22D1bWkZk111HZscdt8w222ya0aNH5i//8oNJkqamde+oXXZZEQaPPPJct6959NEX13iPxYuXZc6c+au99vLLb2T77TfPJpsMfs9jXBebbDI4N930+bS2jsiDDz6dr3zltj4ZBwAA72+9EiBPPz07SbLjjlus872OOmrPnHba+Oy77/arvrdo0dL8/vcvZcaM5/Pnf77jOr9Hkmy77WZJVjwhvDtz5nR/LckaT/ta19mgdbHRRgNz3XWTs/vurXnqqdmZPPnafvvUeQAA+rdeCZCHHnomHR2dGTp0UMaP3yP33//YGl+/zTab5tJLJyRJTjnlhvzpTwuTJMce+6FceeVnsmzZ8lx//YP5+c8fz29/+3xefvmNJMlpp43vNkBWLgNbnQEDul576aXXkiRbbrlJtz+3pmvrqwEDGvnWtybmkEN2SXv7aznxxKu6HHMMAABVemUPyGuvLcw99/yfJMnZZ//VOy6ROumkgzNmzOgMGbLRqvhIkokTD8qAAY2cffbt+epXb8v99z+2Kj6SZPPNh3W51xtvrDjKduONm7Pxxhut9v22226zLt976qkVszb77bdDt+Pca69t1/g51kcXXviJfPzj+2bevAWZMOG7aW9/ra+HBADA+1ivPQn9ssvuy7JlyzN69MhceumEbmPg8MN3yxe+MC5JcvPND73l2sp9Gas7znfo0EE58sg9unx/9uzXs2DBkjQajRx22Kgu1w85ZJdssUXXcHnggSfT2dmZI47YPXvv3fXp4JtvPiyf+cwhq/0M66KjY8XarO5+f5Jk+PD3tm/ktNPG5+STx2TBgiU56aSr8/TTc97TfQAAoKf0WoD87nftOf/8HyRJPvnJ/fPjH5+ek046OHvttW1aW0fk0EN3yeWXfzrXX/+5NDc35Y47ftPllKmVm76/9KWjs/fe26WpaUAajUb22GOb3HTTKav2bbzdAw+seAjf179+fA4+eOc0Go0MHDgg48fvkW9/+6TMnt31RKkZM17Ibbc9nEajkVtv/UImTDgwra0jstlmQzN+/B750Y/aVj2Toyc9//yKuProR/fM4MHNXa5/97uT8vjjX8sFF3ziXd33xBMPype/fEyWLVueyZOvy29/+0KPjBcAANZFr+wBWenaa6dnyZI3c/75x+WDHxyZiy/+VJfXdHR05pZbfp0zz7y1y7ULL/xhDjpo5xx44E75yU/OyPz5i9PUNCBDhmyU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RoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAj0sfZpU9M+bWpfDwMAoESjpaWts68HAe9H3UVH67i20nEAAFQyAwJ9YE0zHmZDAIANmQABAADKCBAAAKCMAAEAAMoIEAAAoIwAAQAAyggQ6ANrOmrXMbwAwIbMc0Cgj608dld4AADvBwIEAAAoYwkWAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQRoAAAABlBAgAAFBGgAAAAGUECAAAUEaAAAAAZQQIAABQ5v8BYYxrqsAer6gAAAAASUVORK5CYII="></div></section><section class="chunk"><p class="chunk-no">Big idea 7 of 7</p><h2>Is the key down right now?</h2><p><code>window.keyboard[arcade.key.LEFT]</code> is True while the left arrow key is held down. A gate in <code>on_update</code> checks it on every update, so the thing keeps moving for as long as the key is held.</p><p class="outlabel">The pattern</p><pre class="py"><code><span class="hk">if</span> <span class="hv">window</span>.<span class="hv">keyboard</span>[<span class="hc">arcade</span>.<span class="hc">key</span>.<span class="hn">LEFT</span>]:
+<span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hv">flake</span>[<span class="hn">X</span>] - <span class="hn">WIND</span>
+<span class="hk">if</span> <span class="hv">window</span>.<span class="hv">keyboard</span>[<span class="hc">arcade</span>.<span class="hc">key</span>.<span class="hn">RIGHT</span>]:
+<span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hv">flake</span>[<span class="hn">X</span>] + <span class="hn">WIND</span></code></pre><h3>Where it appeared today</h3><ul><li>Part 3: the wind on the snow.</li><li>Part 4: the two flippers.</li></ul><h3>Make something of your own</h3><p>Move one thing with four keys. <code>arcade.key.UP</code> and <code>arcade.key.DOWN</code> are the other two arrow keys, and <code>arcade.key.SPACE</code> is the space bar. Put a circle in a list <code>[x, y]</code> and write four gates, one for each arrow key.</p></section><section class="brief"><h2>Plan your own program</h2><p>Before you type a program of your own, answer these five questions on paper. Each answer tells you which pattern to use.</p><ol class="plan"><li><b>What things are in the window?</b> One kind of thing that there are many of is a list of small lists (big idea 1).</li><li><b>What numbers does one thing need?</b> Write them in order and give each position a name, such as <code>X</code>, <code>Y</code> and <code>SIZE</code>.</li><li><b>What changes on every update?</b> Those lines go in <code>on_update</code> (big ideas 2 and 5).</li><li><b>What happens at an edge?</b> The thing can turn round (big idea 3) or wrap (big idea 4).</li><li><b>What does the player do, and what happens when two things touch?</b> Keys are big idea 7 and touching is big idea 6.</li></ol><p>Then type the program in the same order as every file today: the names at the top, the functions, the lines that make the lists, and the last lines that open the window.</p></section></div></main><nav class="pager"><span></span><a href="arcade_course_hub.html?v=1">Course home</a><span></span></nav><footer><div class="wrap"><p>Python arcade. A three-hour beginner course in four parts. Every program on these pages was run with arcade 3.3.3 when the pages were built, and each picture is what that run drew.</p></div></footer>
+<script>
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button.rev');
+  if(!b) return;
+  var t = document.getElementById(b.getAttribute('data-target'));
+  if(!t) return;
+  var open = t.classList.toggle('open');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = open ? b.getAttribute('data-hide') : b.getAttribute('data-show');
+  var group = b.closest('.choices');
+  if(!group || !open) return;
+  group.querySelectorAll('button.rev').forEach(function(o){
+    if(o === b) return;
+    var ot = document.getElementById(o.getAttribute('data-target'));
+    if(ot){ ot.classList.remove('open'); }
+    o.setAttribute('aria-expanded', 'false');
+  });
+});
+</script>
+</body>
+</html>

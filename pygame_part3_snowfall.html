@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowfall | Python pygame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Lecture Light: built for a projector in a room with the lights on.
+   Light ground, near-black text, few accents, no hairlines. */
+:root{
+  --paper:#F4F0E6;
+  --card:#FFFDF7;
+  --ink:#17181B;
+  --ink-soft:#4A4D53;
+  --rule:#D3CBB8;
+  --teal:#0E4D52;
+  --teal-deep:#0A3A3E;
+  --clay:#9C2B22;
+  --ochre:#8A5A00;
+  --ochre-line:#D99B12;
+  --ochre-tint:#FBF2DC;
+  --green:#1D5B39;
+  --green-tint:#E8F1E9;
+  --green-ink:#122B1C;
+  --code-bg:#EDE7D9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'DM Sans',system-ui,sans-serif; font-size:18px; font-weight:500;
+  line-height:1.65;
+}
+header.top{
+  background:var(--teal); color:#FFFDF7;
+  border-bottom:6px solid var(--ochre-line); padding:30px 22px 26px;
+}
+.wrap{max-width:1080px; margin:0 auto}
+/* prose lines stay at reading length inside the wider column; code gets the width */
+p,li{max-width:72ch}
+.dates,.sessionlist li,.toolbar,.legend,.exits p,.card p,.stamp,.pill{max-width:none}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.14em;
+  text-transform:uppercase; color:#F2D89B; margin:0 0 10px; font-weight:700;
+}
+h1{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:800;
+  font-size:clamp(29px,4.8vw,44px); line-height:1.1; margin:0 0 10px;
+}
+h2{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:700;
+  font-size:25px; line-height:1.2; margin:0 0 12px; color:var(--teal-deep);
+}
+h3{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:700;
+  font-size:20px; margin:0 0 8px; color:var(--teal-deep);
+}
+header.top h1,header.top h2{color:#FFFDF7}
+.sub{color:#EAE3D2; margin:0 0 16px; font-size:19px; font-weight:400}
+.dates{
+  display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;
+  font-family:'JetBrains Mono',monospace; font-size:13.5px;
+}
+.pill{
+  border:2px solid rgba(255,253,247,.4); border-radius:999px; padding:5px 13px;
+  background:rgba(255,253,247,.08);
+}
+.pill b{color:#F2D89B; font-weight:700}
+main{padding:28px 22px 12px}
+section{
+  background:var(--card); border:2px solid var(--rule); border-radius:6px;
+  padding:22px 24px; margin:0 0 20px;
+}
+section.opener{border-left:8px solid var(--green)}
+.banner{margin:28px 0 18px; padding:22px 26px; border-radius:6px; color:#FFFDF7;
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:800;
+  font-size:clamp(26px,4.2vw,40px); line-height:1.15; text-align:center}
+.banner small{display:block; margin-top:6px; font-family:'DM Sans',sans-serif;
+  font-weight:600; font-size:clamp(16px,2.2vw,20px)}
+.banner.think{background:var(--teal-deep)}
+.banner.type{background:var(--green)}
+section.objectives p, section.objectives li{font-size:24px; line-height:1.45}
+section.objectives li{margin-bottom:10px}
+section.chunk{border-left:8px solid var(--ochre-line)}
+section.hinge{border-left:8px solid var(--clay)}
+section.brief{border-left:8px solid var(--teal)}
+section.extension{border-left:8px solid var(--clay)}
+.chunk-no{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ochre); margin:0 0 8px; font-weight:700;
+}
+/* the label above the first question of each part of a program written line by line */
+.chunk-no.part{margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin:0 0 8px}
+.sessionlist li{max-width:none}
+code,pre{
+  /* JetBrains Mono ligatures turn != into a slashed equals and <= into a single
+     glyph; students then type a character that does not exist. Keep every
+     operator as the keys that produce it. */
+  font-variant-ligatures:none; font-feature-settings:"liga" 0,"calt" 0,"dlig" 0;
+}
+code{
+  font-family:'JetBrains Mono',monospace; font-size:.9em; font-weight:700;
+  background:var(--code-bg); color:#1E2A2B;
+  padding:2px 6px; border-radius:3px;
+}
+pre{
+  /* 19px, a little over the 18px prose, so code reads from the back of the room */
+  font-family:'JetBrains Mono',monospace; font-size:19px; line-height:1.6;
+  background:var(--code-bg); color:var(--ink); border:2px solid var(--rule);
+  border-left:6px solid #B9AF96; border-radius:4px;
+  padding:16px 18px; overflow-x:auto; margin:0 0 16px; font-weight:500;
+}
+pre code{background:none; padding:0; border-radius:0; font-size:inherit; font-weight:inherit; color:inherit}
+/* Python code, colored the way VS Code's light theme colors it, on white. Each color
+   clears 7:1 on white (render.py checks), and the same colors print. Color only, never
+   bold or italic, so every character keeps its width. */
+pre.py{background:#FFFFFF; color:#1F1F1F}
+pre.py .hk{color:#8A00B0} pre.py .hs{color:#0000FF} pre.py .hf{color:#6A4E14} pre.py .hc{color:#135C70} pre.py .hv{color:#001080} pre.py .hn{color:#00579A} pre.py .hq{color:#A31515} pre.py .he{color:#B00000} pre.py .hd{color:#035F3E} pre.py .hm{color:#006400}
+/* Indent guides on every code block, the lines VS Code draws down each step of
+   indentation, so even a line shown on its own shows how far in it goes. Each
+   four-space step is one box with a thick dark bar down its left edge. The box holds
+   the step's four spaces, or on a blank line one space drawn by the CSS and not part
+   of the text, so it is exactly as tall as a line wherever it sits and the bars join
+   up from line to line. The spaces never wrap, even where the printed worksheets let
+   code wrap. A border rather than a shadow, so the bars print. */
+pre.py .ig{
+  display:inline-block; width:4ch; vertical-align:top; white-space:pre;
+  border-left:6px solid #595959;
+}
+pre.py .ig:empty::before{content:" "}
+pre.anatomy{background:#FFFDF7; border-left:6px solid var(--teal)}
+pre.anatomy .cond{background:#FBF2DC; border-bottom:3px solid var(--ochre-line); padding:1px 2px}
+pre.anatomy .blk{background:#E8F1E9; border-left:3px solid var(--green); padding:1px 2px}
+pre.anatomy .nm{background:#E3EDEE; border-bottom:3px solid var(--teal); padding:1px 2px}
+pre.anatomy .arg{background:#F7E4E1; border-bottom:3px solid var(--clay); padding:1px 2px}
+pre.anatomy .lbl{color:var(--ink-soft); font-weight:700}
+pre.anatomy .lbl-n{color:var(--teal)}
+pre.anatomy .lbl-a{color:var(--clay)}
+.legend i.n{background:#E3EDEE; border-bottom:3px solid var(--teal)}
+.legend i.a{background:#F7E4E1; border-bottom:3px solid var(--clay)}
+pre.anatomy .lbl-c{color:var(--ochre)}
+pre.anatomy .lbl-b{color:var(--green)}
+.legend{display:flex; flex-wrap:wrap; gap:10px 22px; font-size:16px; margin:0 0 16px}
+.legend span{display:inline-flex; align-items:center; gap:8px; margin-right:18px}
+.legend i{display:inline-block; width:22px; height:16px; border-radius:2px; margin-right:8px}
+.legend i.c{background:#FBF2DC; border-bottom:3px solid var(--ochre-line)}
+.legend i.b{background:#E8F1E9; border-left:3px solid var(--green)}
+pre.out{
+  background:var(--green-tint); border-color:#A9C6B2;
+  border-left:6px solid var(--green); color:var(--green-ink);
+}
+.outlabel{
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--green); margin:0 0 7px; font-weight:700;
+}
+.predict{
+  border:2px dashed var(--ochre); border-radius:5px;
+  padding:16px 18px; margin:0 0 16px; background:var(--ochre-tint);
+}
+.predict p{margin:0 0 12px}
+.predict .q{font-weight:700}
+button.rev{
+  font-family:'DM Sans',sans-serif; font-size:16px; font-weight:700;
+  background:var(--teal); color:#FFFDF7; border:0; border-radius:4px;
+  padding:10px 18px; cursor:pointer;
+}
+button.rev:hover{background:var(--teal-deep)}
+button.rev.hint{background:var(--card); color:var(--ochre); border:2px solid var(--ochre-line); margin:0 10px 10px 0}
+button.rev.hint:hover{background:var(--ochre-tint)}
+.hints .ans{margin:0 0 12px; padding-top:10px; border-top:2px solid var(--ochre-line)}
+.ladder .ans{margin:12px 0 0; padding-top:12px; border-top:2px solid var(--ochre-line)}
+.ladder .ans p{margin:0 0 12px}
+.ladder .ans pre{margin:0 0 12px}
+.ladder .q b{color:var(--clay)}
+/* a What goes next? question: the line with a blank, then one button for each choice */
+.choices button.rev{
+  display:block; width:100%; text-align:left; margin:0 0 10px;
+  background:var(--card); color:var(--ink); border:2px solid var(--teal);
+  font-size:18px; padding:12px 16px; white-space:pre-wrap;
+}
+.choices.code button.rev{font-family:'JetBrains Mono',monospace; font-variant-ligatures:none}
+.choices button.rev:hover{background:var(--ochre-tint)}
+.choices button.rev[aria-expanded="true"]{border-width:4px}
+.ladder .choices .ans{margin:0 0 14px; padding:10px 0 2px 14px; border-top:0}
+.ladder .choices .ans.yes{border-left:8px solid var(--green)}
+.ladder .choices .ans.no{border-left:8px solid var(--clay)}
+.sofar,.whole{margin:0 0 16px}
+.sofar .ans,.whole .ans{margin-top:12px; padding-top:0; border-top:0}
+.ans{display:none; margin-top:16px; padding-top:16px; border-top:2px solid var(--rule)}
+.ans.open{display:block}
+table{border-collapse:collapse; width:100%; margin:0 0 16px; font-size:16.5px}
+th,td{border:2px solid var(--rule); padding:9px 11px; text-align:left; vertical-align:top}
+th{background:#EFE9DA; font-weight:700; font-size:15px; color:var(--teal-deep)}
+td.fill{background:#FBF9F3; min-width:100px}
+.exits{display:grid; gap:14px; grid-template-columns:1fr}
+@media(min-width:760px){.exits{grid-template-columns:repeat(3,1fr)}}
+.exit{border:2px solid var(--rule); border-radius:5px; padding:16px}
+.exit .tag{
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.1em;
+  text-transform:uppercase; margin:0 0 8px; font-weight:700;
+}
+.exit.floor{border-top:6px solid var(--green)}
+.exit.floor .tag{color:var(--green)}
+.exit.middle{border-top:6px solid var(--ochre-line)}
+.exit.middle .tag{color:var(--ochre)}
+.exit.stretch{border-top:6px solid var(--clay)}
+.exit.stretch .tag{color:var(--clay)}
+details.teacher{
+  background:var(--card); border:2px solid var(--rule);
+  border-left:8px solid var(--clay); border-radius:6px;
+  padding:18px 22px; margin:0 0 20px;
+}
+details.teacher summary{
+  cursor:pointer; font-family:'Bricolage Grotesque','DM Sans',sans-serif;
+  font-weight:700; font-size:21px; color:var(--clay);
+}
+details.teacher[open] summary{margin-bottom:14px}
+.note{
+  font-size:16.5px; color:var(--ink-soft); border-left:4px solid var(--rule);
+  padding-left:14px; margin:0 0 14px;
+}
+.pager{
+  max-width:1080px; margin:0 auto; padding:8px 22px 34px;
+  display:flex; justify-content:space-between; gap:12px;
+  font-family:'JetBrains Mono',monospace; font-size:14px;
+}
+.pager a{
+  color:var(--teal); text-decoration:none; font-weight:700;
+  border:2px solid var(--rule); background:var(--card);
+  border-radius:4px; padding:10px 14px;
+}
+.pager a:hover{background:#EFE9DA}
+footer{
+  background:#EAE4D5; border-top:4px solid var(--teal); padding:22px 22px 36px;
+  font-size:15px; color:var(--ink-soft);
+}
+footer a{color:var(--teal); font-weight:700}
+a{color:var(--teal)}
+.toolbar{display:flex; gap:12px; flex-wrap:wrap; margin:0 0 20px}
+a.btn{
+  display:inline-block; font-family:'DM Sans',sans-serif; font-size:17px; font-weight:700;
+  background:var(--teal); color:#FFFDF7; text-decoration:none; border-radius:4px;
+  padding:12px 20px; border:2px solid var(--teal);
+}
+a.btn:hover{background:var(--teal-deep)}
+a.btn.quiet{background:var(--card); color:var(--teal)}
+a.btn.quiet:hover{background:#EFE9DA}
+.grid2{display:grid; gap:16px; grid-template-columns:1fr}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.card{border:2px solid var(--rule); border-radius:5px; padding:16px; background:#FFFDF7}
+.card h3{margin-bottom:8px}
+.sessionlist{list-style:none; padding:0; margin:0}
+.sessionlist li{
+  border:2px solid var(--rule); border-left:8px solid var(--teal);
+  border-radius:5px; margin:0 0 12px; padding:14px 16px;
+  display:flex; gap:16px; align-items:flex-start; background:#FFFDF7;
+}
+.sessionlist .n{
+  font-family:'JetBrains Mono',monospace; font-size:24px; font-weight:700;
+  color:var(--teal); min-width:38px;
+}
+.sessionlist a{font-weight:700; text-decoration:none; font-size:19px}
+.sessionlist .meta{
+  font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ink-soft);
+  display:block; margin-top:4px;
+}
+.bonus{border-left-color:var(--clay)}
+.bonus .n{color:var(--clay)}
+.flag{
+  background:#F7E4E1; border:2px solid var(--clay); border-left:8px solid var(--clay);
+  border-radius:5px; padding:14px 16px; margin:0 0 18px; font-size:16.5px;
+  color:#3A1512;
+}
+.stamp{
+  border:3px dashed #BFB49A; border-radius:5px; padding:14px;
+  font-size:15px; min-height:100px; background:#FFFDF7;
+}
+.stampgrid{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+@media(min-width:820px){.stampgrid{grid-template-columns:repeat(3,1fr)}}
+.stamp .no{
+  font-family:'JetBrains Mono',monospace; color:var(--ochre); font-size:12.5px;
+  letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:6px;
+  font-weight:700;
+}
+@media (max-width:760px){
+  pre{font-size:15px}
+  /* a wide table scrolls inside itself instead of widening the page */
+  table{display:block; overflow-x:auto; max-width:100%}
+  table tbody{display:table; width:100%}
+}
+@media print{
+  body{background:#fff; font-size:11pt}
+  header.top{background:#fff; color:#111; border-bottom:3px solid #111}
+  header.top h1,header.top .sub,header.top .eyebrow,.pill b{color:#111}
+  .pill{border-color:#666}
+  footer,.pager,details.teacher{background:#fff}
+  section,.stamp,.card{background:#fff; break-inside:avoid}
+  .noprint,.toolbar{display:none}
+  a{color:#111}
+  /* printed code keeps its old size, so printed pages and PDFs do not reflow */
+  pre{font-size:15.5px}
+  pre.py{background:#fff; border:1px solid #999}
+}
+</style>
+<style>
+img.shot{display:block; width:100%; height:auto; border:2px solid var(--rule); border-radius:4px; margin:0 0 16px}
+.figure{margin:0 0 16px; max-width:560px}
+.figure svg{display:block; width:100%; height:auto}
+.idea{border:2px solid var(--rule); border-left:8px solid var(--teal); border-radius:5px;
+  padding:14px 16px; margin:0 0 16px; background:#FFFDF7}
+.idea p:last-child{margin-bottom:0}
+ol.plan li{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><p class="eyebrow">Python pygame &middot; Beginner &middot; Part 3 of 4</p><h1>Snowfall</h1><p class="sub">Make 200 snowflakes fall, wrap them at the edges, and blow them with the arrow keys.</p><div class="dates"><span class="pill"><b>Length</b> 30 minutes</span><span class="pill"><b>New</b> 3 items</span><span class="pill"><b>Your file</b> <code>Jonathan_snow.py</code></span></div></div></header><main><div class="wrap"><section><h2>What is new in this part</h2><p>moving a shape, wrapping at an edge, <code>pygame.key.get_pressed</code> and the arrow keys.</p><p><b>Used again from earlier today:</b> a list of lists, the update part and the draw part of the frame loop, gates.</p></section><section class="opener"><p class="chunk-no">Quick check &middot; 3 minutes</p><h2>Two questions about part 2</h2><p>Answer with a neighbour before you pick.</p><div class="predict ladder"><p class="q"><b>Check 1.</b> The frame loop has an update part and a draw part. What does each one do?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p3-ck1-a" aria-controls="pygame-p3-ck1-a" aria-expanded="false" data-show="A.  The update part runs one time, before the loop" data-hide="A.  The update part runs one time, before the loop">A.  The update part runs one time, before the loop</button><div class="ans no" id="pygame-p3-ck1-a"><p><b>Not this one.</b> Both parts are inside the frame loop, so both run in every frame.</p></div><button class="rev" data-target="pygame-p3-ck1-b" aria-controls="pygame-p3-ck1-b" aria-expanded="false" data-show="B.  The update part changes the numbers and the draw part draws them" data-hide="B.  The update part changes the numbers and the draw part draws them">B.  The update part changes the numbers and the draw part draws them</button><div class="ans yes" id="pygame-p3-ck1-b"><p><b>Yes.</b></p><p>Every frame changes the numbers first and then draws whatever the numbers are now.</p></div><button class="rev" data-target="pygame-p3-ck1-c" aria-controls="pygame-p3-ck1-c" aria-expanded="false" data-show="C.  The draw part changes the numbers and the update part draws them" data-hide="C.  The draw part changes the numbers and the update part draws them">C.  The draw part changes the numbers and the update part draws them</button><div class="ans no" id="pygame-p3-ck1-c"><p><b>Not this one.</b> It is the other way round. The draw part is the one that holds the drawing lines.</p></div></div></div><div class="predict ladder"><p class="q"><b>Check 2.</b> A circle is drawn with the colour <code>(40, 40, 40)</code>. What does it look like?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p3-ck2-a" aria-controls="pygame-p3-ck2-a" aria-expanded="false" data-show="A.  A dark grey, close to black" data-hide="A.  A dark grey, close to black">A.  A dark grey, close to black</button><div class="ans yes" id="pygame-p3-ck2-a"><p><b>Yes.</b></p><p>Three equal numbers make a grey, and 40 is close to 0, which is black.</p></div><button class="rev" data-target="pygame-p3-ck2-b" aria-controls="pygame-p3-ck2-b" aria-expanded="false" data-show="B.  Bright white" data-hide="B.  Bright white">B.  Bright white</button><div class="ans no" id="pygame-p3-ck2-b"><p><b>Not this one.</b> White is (255, 255, 255). 40 is close to 0.</p></div><button class="rev" data-target="pygame-p3-ck2-c" aria-controls="pygame-p3-ck2-c" aria-expanded="false" data-show="C.  A circle 40 wide" data-hide="C.  A circle 40 wide">C.  A circle 40 wide</button><div class="ans no" id="pygame-p3-ck2-c"><p><b>Not this one.</b> The size of a circle is its radius, which is a separate value given to pygame.draw.circle.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 1 of 3</p><h2>Moving is changing y a little in every frame</h2><p>A snowflake is a list of three numbers: its x, its y and its size. To make a flake fall, the update part adds to its y. y is counted from the top edge, so a bigger y is lower in the window.</p><p>The amount added is the flake's own size, <code>flake[SIZE]</code>. A flake of size 4 moves down 4 in every frame and a flake of size 1 moves down 1, so the big flakes fall faster than the small ones.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">WHITE</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>)
+<span class="hn">FLAKE_COUNT</span> = <span class="hd">200</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Snowfall"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">flakes</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">FLAKE_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">1</span>, <span class="hd">4</span>)
+<span class="ig">    </span><span class="hv">flakes</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>])
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hv">flake</span>[<span class="hn">Y</span>] + <span class="hv">flake</span>[<span class="hn">SIZE</span>]
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hv">flake</span>[<span class="hn">X</span>], <span class="hv">flake</span>[<span class="hn">Y</span>]), <span class="hv">flake</span>[<span class="hn">SIZE</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> Every flake moves down in every frame, and nothing in the program moves a flake back up. What will the window show after 700 frames, which is about 12 seconds?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p3-c1-a" aria-controls="pygame-p3-c1-a" aria-expanded="false" data-show="A.  An empty dark blue sky" data-hide="A.  An empty dark blue sky">A.  An empty dark blue sky</button><div class="ans yes" id="pygame-p3-c1-a"><p><b>Yes.</b></p><p>The window is 600 tall and even the slowest flake moves down 1 in every frame, so after 700 frames every flake has a y of more than 600. The flakes are still in the list, but they are below the bottom edge where you cannot see them.</p><p class="outlabel">The window after 60 frames, on one run</p><img class="shot" style="max-width:min(100%,640px)" alt="The window after 60 frames, on one run" src="data:image/png;base64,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"><p class="outlabel">The window after 700 frames, on one run</p><img class="shot" style="max-width:min(100%,640px)" alt="The window after 700 frames, on one run" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAJYCAIAAAAVFBUnAAAKrElEQVR4nO3WQQkAIADAQLWFLe3/ssRAkLsEe27ufQYAAJ31OgAA4DcGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIGCwAgZrAAAGIX9JYFUuThjiMAAAAASUVORK5CYII="></div><button class="rev" data-target="pygame-p3-c1-b" aria-controls="pygame-p3-c1-b" aria-expanded="false" data-show="B.  Snow piled up along the bottom edge" data-hide="B.  Snow piled up along the bottom edge">B.  Snow piled up along the bottom edge</button><div class="ans no" id="pygame-p3-c1-b"><p><b>Not this one.</b> Nothing in the program stops a flake at the bottom edge. Its y keeps getting bigger and it leaves the window.</p></div><button class="rev" data-target="pygame-p3-c1-c" aria-controls="pygame-p3-c1-c" aria-expanded="false" data-show="C.  Snow still falling, the same as at the start" data-hide="C.  Snow still falling, the same as at the start">C.  Snow still falling, the same as at the start</button><div class="ans no" id="pygame-p3-c1-c"><p><b>Not this one.</b> No line makes new flakes or moves a flake back to the top, so the 200 flakes fall out of the window one by one.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 2 of 3</p><h2>Wrap: leave at the bottom, come back at the top</h2><p>One gate keeps the snow falling for as long as the program runs. When a flake's y is more than <code>HEIGHT</code>, the flake has left through the bottom edge, and the gate sets its y to 0, the top edge. The flake then falls through the window again.</p><p>Sending something that leaves at one edge back in at the opposite edge is called <b>wrapping</b>.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">WHITE</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>)
+<span class="hn">FLAKE_COUNT</span> = <span class="hd">200</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Snowfall"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">flakes</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">FLAKE_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">1</span>, <span class="hd">4</span>)
+<span class="ig">    </span><span class="hv">flakes</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>])
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hv">flake</span>[<span class="hn">Y</span>] + <span class="hv">flake</span>[<span class="hn">SIZE</span>]
+<span class="ig"></span><span class="ig"></span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hv">flake</span>[<span class="hn">X</span>], <span class="hv">flake</span>[<span class="hn">Y</span>]), <span class="hv">flake</span>[<span class="hn">SIZE</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> A flake has y = 598 and size 4. What is its y at the end of the next frame?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p3-c2-a" aria-controls="pygame-p3-c2-a" aria-expanded="false" data-show="A.  602" data-hide="A.  602">A.  602</button><div class="ans no" id="pygame-p3-c2-a"><p><b>Not this one.</b> That is the y after the first line. The gate comes next in the same frame, and 602 is more than 600.</p></div><button class="rev" data-target="pygame-p3-c2-b" aria-controls="pygame-p3-c2-b" aria-expanded="false" data-show="B.  600" data-hide="B.  600">B.  600</button><div class="ans no" id="pygame-p3-c2-b"><p><b>Not this one.</b> The gate sets y to 0, the top edge, not to HEIGHT.</p></div><button class="rev" data-target="pygame-p3-c2-c" aria-controls="pygame-p3-c2-c" aria-expanded="false" data-show="C.  0" data-hide="C.  0">C.  0</button><div class="ans yes" id="pygame-p3-c2-c"><p><b>Yes.</b></p><p>The first line makes y = 598 + 4 = 602. Then the gate <code>if flake[Y] &gt; HEIGHT:</code> is True, because 602 is more than 600, so y is set to 0. Both lines run in the same frame.</p><p class="outlabel">The window after 700 frames, on one run</p><img class="shot" style="max-width:min(100%,640px)" alt="The window after 700 frames, on one run" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAJYCAIAAAAVFBUnAAAXxUlEQVR4nO3dXZbbNhIGUDmnN2GtMr0S71LbcB7kw8gUJfGnQBSAe598JjMTdpsiP1UVgB8/f/57AQAgzj+1LwAAoDcCFt263X7dbr9qXwUAIxKw6NMUrWQsAM4nYAEABBOw6NP1+j37A63T8wUa8lX7AqAU0QqAWn7YpgEAIJYWIQBAMAELACCYgAUAEEzAAgAIJmABAAQTsADYz/5ksEjAAgAIZh8sAIBgKlgAAMEELACAYAIWAEAwAQuA/awihEUCFgDLhCfYzSpCABY8Rqvr9bvilUCLVLAAAIIJWAAsmKpWylewQ88twnt9O/OjIf8VMhQ3JECUPitYj4OZhjRhjcePTN0rAejAV+0LGJpSAQB0qcMK1uL3b1/K4T0DNwCBVLCAP0QrgCgdVrAWXxLeHADAaToMWAAAddmmAQAgWM8Bqy3iIAB0Q8Cq73mFo5gFAE0zgwUAEEzAqsyuXQCU4ziTWgSsPdyvAMAbZrA2e4xWIcNSZrAAoDMqWNvMwpA6FgDwzFE59d3rVbZpAIBuaBFuFt4iBIA8fOEPIWDt4eYDoD9mggNpEe7hhgOAczRa1DDkDgAk3ZdxuoDqV7KVgEU1thMD4I2mV+4LWNTR7pcSgC4t9uCaa8zlIWABABnN4l1bac8qQqppdG4RoG/ZHs7ZrmclAQvO1ujDAoD1tAjhVIbPAEYgYAEABBOw4FRTZ1CLEKBjZrBe6mNQpo+fAgDaImAtaOgwpjf5qaGfAgA6o0UIABBMBWvu1dqutso/ffwUANAoFSwAgGAC1lwfhzH18VMAQKMELACAYGawXupjg4M+fgoAaIuABQAc4sv8MwELANjJnouvZJnBut1+OfsWAOhDioA1RSsZCwBasfjW9iq/SxGwAAB6kiJgTf1ajVsAaIU9F9/4qn0Bf/j7AAC6YRUhAHCIbRqeCVj9cH8DQBIpZrA4zkpMAMhDwAIACCZgdcJKTADIwwwWAEAwFSwAgGACFu1xciUAyY0esLyqm2O9JAD5tRewAiORVzUAUEJ7ASvKLFTJWK2wXhKA/LKcRbie1yruATiTUyJgh3ErWLOHhWcHwDOjFLDPuAHrotkEAJRho1EoToeFprmBYQcBC8p6bKx4RQEMYugWIZRmsSrAmAQsAPo0+FbSg//41WkRQllahHC+52Ax2qfPk6c6FSwoy2JV4GSGEzIQsKC46/VbuoLTLOYJIYOTfQ5YmrgA0BA7aWfwIWDZwxeAtizmidFChuGE6to7ixBgYg9MeMXnoq7Pqwg9v4CcrJPiPe8vKvpcwXJrAtAi7y8qsoqQNlhswTNTJkBaZrCAholWQE52cgcACKZFCAC0J/noiAoW0DyLxWAoTZw1qYIFAKSTvED1kQoWAJDLm13uXqWubEUsFSwAgEOe620qWABAOm9mK1PNYL26GPtgAQDpZGv5baWCBTA6yzBpUYb79s1AmAoWANCe5F8JVLAAAHZ6NYNlFSEAQDAVLACAQ54HwgQsAIBgWoQAAMH2BKzWjwcCALqRM5ZsDljTz5DwhwEAMgsPQ2ljyaEWYc7MCAAklDYMlbA5YE0T8sk3+AIA8piFqqiMlTaWWEXYsAynBADAGqlOaD6BVYStGqrQCkDrZnGq73R1EbAaVajQCgDlpG3nleCwZwDgJCNEqzsVrCaNVmgFgLYIWK0aqtAKAG358fv374uXNABAnD8B607MAgA4TosQACDYXwHLan8AgOM+VLCcNggAm3h1cpntg/U4g/V4cziSBQBgPRuNAtCY5F/7014YZ/rTIrxev1+Vr97/h8DItEIAFn0J2gRK/rUS6IOHDPn9+Pnz38V/8PyttNcbWiZ4Y/0vZ5wbBgA+sg8WL02ZSQ8IADZ5WcG6U90Z1qaK1KsE5s4BYEwfVhF6QQIAbKVFyLJZtn4ftRf/qXQOwLAELF6aEpKoBHTJPiOU82EGCzZpa2ivrasFYj1GK88BwtnJnUgeUq0TOgFCqGABl4udzBiSbxSUo4IFNMPrkFjuJcox5A60cfyonW+BhghYQANmoUrGApITsAA7mQEEE7CABmza+RagOqsIgf8lnyJPfnkAEwELWCDKAByhRQjMWa8HcJCABfzFej2A4wQsAGibU6sTErCAv1ivB2+IMqxkyB1YYMgdZpzXySbOIgQWeHMwAl8kKEeLEIARbVot28R5naQiYAEwHKtlKU3AAoAPnNfJVgJWtyx1AXjFallKs4qwT4/RyoMDYNGOIXdz8axkFSEAg9qRk0QrVtIi7NP0CPAsAIDzaRECAAQLqGAZpgYAeHQ0YG3aqA0AYASHApaN2gAAnhlyBwAIdihg2agNoGNGbGG3oxUs2wEAABO5/C5go1HRCqBLHu+wm32wAACCGXIHAAgmYEE8IwgAgxOwIJjdd3lP/oYRCFgQye67AFxCVhG26/7ys0wGOJNnTse8VtI6/69m3FWEj6UFHwYCubVgNM+1ap/9VKo8lgdtEerjUI7ddwGvlTxqvfEHDVhQ1PX6LV3BOHzeeTZowHKKIgCBvFbSqvVXM2jAuujjABDKayWtKn814w65AwAUMm4FCwCgEAELACCYgAUAEEzAAgAIJmABAAQTsAAAgglYl8vlcrv9cqwBtMiHF8hp9H2wnNAJjfLhBTJTwQIACDZ0wFrsLGg3QH4+vEByQwesI0x+AACvDB2wFic21oxxTNFKxoIqdn94Ac4xdMACADbRwFlp9FWEd/d7ZdPX3x3/EyCcTyKc6TFa+dy9J2ABAKsIWOtpEQIAq0yhSrr6SAVrD10JAOANFazNLCEEAN4TsAAAgglYm+lAwxHWeAMj+Kp9AU0SrQCANwy5AwAE0yIEAAgmYAEABBOwAACCCVgAAMEELACAYAIWrbKdEgBpCVgAAIc8f+e30Sitst0rAGnZaBQAIJgWIQBAMAELACCYgAUAEEzAAgAIJmABAAQTsACgDhsmd0zAAoAKpmglY3VJwILh+NIMUJqABWPxpRmSmI6jcC5Fl+zkDgN5DlWe7AAlqGABAAQTsGAgs3qV8hVwsnFmQLUIYTj3p5t0BZxptBGFr9oXAJyt74caQAZahABAWYttwb57hQIWAEAwAYuzjTPhCMDd4mRCwnGFwDeUgMWp7HIJQE6xbyirCDnPaEtIAJhJu4o5/A1lFSGXS+I7HoCejPOi0SLkPHa5BCCn8DeUFiFna71a1vr1A/BK4BNei5CziSYA5BT4hlLBAgAIZgYLACCYgAUAEEzAAgAIJmCNy5E1AFCIIfcR2VEdAIpSwQIACCZgDWexLahXCACBBCwAgGAC1nAWx63MYAFAIAELACCYVYTjcmgxABQiYAEABNMiBIZmx12gBAELysrz/s5zJQDdE7BgCFO0krFmrtdvk4hAODNY0D+HIwGcTAUL4B2tVWAHAQv6N6tXbS1fjZwwtFaBfQQsGMIUqnakq9kfxjH7kQf8DQC7fdW+AOhN2h1cE14SQK9UsCBSf/We3aWvDhxsrQIjE7CAD0beyGDkfNmxkccKOY1tGiBY2hYhcPm7uuxzSjlmsCCYRzacw5cZMtMiBKA9u+cdtX05hwoWAGMRrTiBChYA7VGIIjlD7gAAwVSwAACCCVgAAMEELID22CoTkhOwAOAokZcZQ+4AH9jQkvfsDs8zFSxgXKoOHDe7hdxR3AlYwKDWbwU+8nHXwD4CFkAiimrNmYVvWZw7M1jAuFINVz3nqiQXxhqp7iUycBYhMC6vQ6K4l5jRIgSob7EtqFcI7RKw9jMqAQAsMoO1h1EJIJwHC/REBQsAIJgK1mav2oK+awLHWYwGfbCKECAR0Qr6oEW42eLjzzMRAJgIWP2wqhEAkjCDtV+qUQlnuQNAHmaw9pNjIJVU33mAwWkRdmJ6qXi7MKapiKtRDmSggtUP0WooqjUAmalgQXtUa54p4gKpqGABnRCtYKLIXZ1VhNAkT88k/EWQjUMtk1DBgs8SvkRTXQwAMypY8IE9xoBWOC03D0PuAADBBCz4wPI0oBVOy83DDBZ85vEEwCZmsACgNwmX5oxGwAIACNbwDNbt9ss21gBAQg0HLACAnLQIAQCCqWABAAQTsAAAgglYAADBBCwAgGACFgBAMAELACCYgAUAEEzAAgAIJmABAPV1dgKendwBgJqec9X1+l3lSgKpYAEABBOwAIBqFtuCHfQKBSzK6qynDjAgT/IdzGBRSpc9dYChnPMk7/J9oYIFABBMBYsiXhWTO/hSAjCIk5/k939dN6+Jr9oXALBNZ09h4K6zD7UWIUUsfk46+/BQxfSV2sgtlOZJfoSARTCLTShndmu504C0tAgp5f4tRzcHoF2e5LsZcgda8li18rgH0tIiBFoyhSrpCshMBQsAIJgKFgBAMAELYBQW+cJptAgB+tflWW+QmQoWQC7qTNCBEQOWhxcwlMUnnscgFJVxo1EbmlGC+4pW1L1LfVIgRMYZrNM+3p4j47A7JYNbM4NlTgsCZWwRXq/fPtUEcoAdACfLWMGCWL6Xw92bsv2rLx4+LLBPxgoWWxnbf2/2hvDCYFiz/oBHB5SjgtU2tZn1jNzBo+fBRM8TCJRxFSGU4FUBwGlUsBpmZgI4YrGsq9YLIVSwAAa1mKJEKwhhyL1hHo4AkJOABQAQzAxWD8xMAEAqAhYsyJNZ81wJAOsZcoe/PK7NFG4A2EfAgtTEO4AWGXKH/y1uLeYsEQC2ErDmHM4FABxkyP1/zuHi4jYAIIIKFgABlP/hkYD1h+Eb7q7X76lk9fhnAFjPKkJYMGCusicFB7l54JEZrP8ZvmFM7nyAcFqEAADBVLDmNEoYyqtBQx8B4AgvUzNYcyPfDcAJvHigM4sfahUsGJ0ZrNP4VUN/Hj/Xj59oM1gAAMFUsHLRO6AW915pxt12c3OSnBZhdq/KjEAHBKx9PBhplBZhFrOHr03koTOL4UBieM+DkXYJWAAAwbQIE1EJhxGYKNrEg5FGCVi5ePICzHgw0iIBCwAgmBksAIBgAhYAQLC1Aet2+2V9LADAGqsC1hStZCwAgI8+Byz7vAEAbGIGC+AvJiKA4z4HrNnWI3YiATpmIgIIsaqCNYUq6QromIkIIMrXyv+eaNUBuyEDwDnMYAH8YSICiOKoHIC/9FHr7eOngHatbRECDEIoYRBSeFEqWAAwnMc1HDJWCWawAGAsFsyeQMACAAgmYAHAWCyYPYGABQDDsYV4aYbcAQCCqWDBKg4AJpY76jR+1VRhHyyAUz2+7G1EVJRfNRVtDljuUcbkngdgvW0twunbgHIrwA6LD09P1BL8qqlrQ8CyLxkAwBqG3AHOs9hr1oAuoctftYH9hmwIWPYlA4BaTOm0ZfM+WIbcAY7zLD1NH7/q51DV+k/UPRuNAlBWHxEn0I5fiIDVHAELgIIek4FMcCQn+U22xZA7fGCqFHaz/DyQ0wPbImABwBmOb811vX5LV60QsOADTzTYzfJzhiVgAVCQxtaky625eMVhzwCUJUMwIKsIAeBU9q0YgYAFABDMDBYAxdnuhNEIWACU5RA9BiRgAVCQvUYZk4AFABBMwAKgIHuNMiYBC4Cy7DXKgGzTAAAQTAUL4JCmNyBo+uIhMxUsgJ2eo0lbLbDH62/ryiE/FSwAgGACFsAei521ttptZs+hnK/aFwBANaIVFKKCBbDHYjSRV4A7AQsAIJhVhACH3Oeu1K6ARwIWAEAwLUIAgGACFgBAMAELACCYgAUAEEzAAgAIJmABAAQTsAAAgglYAADBBCwAgGACFgBAMAELACCYgAUAEEzAAgAIJmABQDq326/b7Vftq2A/AQsAcpmilYzVLgELOMT3bGiRT25pAhYA5HK9fs/+EEuF7ARftS8AaFuhFwA8uueAoW62oX7YLqlgAZCacku40hUyLpfLj58//619DQCw7DlUyQQ0QQULACCYgAVAXrN6lfIVrRCwAEjNwBAtMoPVjwFX2QCQ2cgvJhWsTlhlAwB52AcLAChizNrVnQpWJ8woAEAeZrAAAIKpYAEABBOwAACCCVgAAMEELACAYAIWAEAwAQsAIJiABQAQTMACAAgmYAEABBOwIt1uv5y1DAAIWBXIYQDQN2cRnu0xWjmYmWf3O8S9AdA0FaxTzQpX6ljMTLeEewOgaQIWAPTA/EkqAtapZn0fbSBmplvCvQHQNDNYFRiyAYC+CViwk6AMwCtahO3RZQeA5FSwGmOXBwDITwULACCYgNUYq8wAID8tQgCAYCpYAADBBCwAgGACFgBAMAELACCYgAUAEEzAAgAIJmABAAQTsAAAgglYGTnOGQCadnbAEh0AgO6dd1TOc65ymh4A0CUtQgCAYCcFrMW2oF4hANAlFSwAIKl2R7dPCliL41ZmsACALn3VvgAAgGVt1WLuxbb7NZ+3ivD53w0A0IfHVub1+n12wAIA6MzzoJghdwCAYAIWAFm0u2SMwc1mn67XbwELgBSmaCVj0aIpY93/UHkVoZl3AKAPj3mm2pC7owkBmPGtm27YBwuALEQrulFnBsvRhNRlkBaAogy5MxyDtACUVidgOZqQWmahSsYCoAQVLACAYJWPyrFghPPNjouqeCUA9MpZhIxIsqcoNxggYAGEscMfcGcGCwAgmIAFEMMOf8BEwAIACCZgAcSwwx8wEbAAAIJZRcgqlp3Dej4vgIDFZ3bmBIBNtAj5wOF9ALCVgAUAEEzA4oNZT1CLEAA+ErAquN1+5Wm0rbmYKVRJVwCwhiH3U6U6pyzVxQBAT1SwAACCCVjnSXVOWaqLAYDOCFjwWaqxOYBNPMGqMIN1qlRjT6kuJi2/JaBdnmAVqWABQDXKS73quYKV9jiwVBeW6mLO9/7Hf/XUG/bXBcQqehCZJ1hd3Vawphsr4TeD6/U7z/2d6mJOlvkmAaBpfQYsx+fx0ZqbZDF6DptHgXBFt3H2BKvrq/YFAJBCHwMDzf0UDV0qm3Q7g1W0sU0f1t8kzT2yYas+npl9/BThPMGq6LNFeHF8Hiusv0lGnlQDWucJ9lGJtZztVbAkcYAS+ni69vFTcJpyW4U1FrCUfwGAKOUCVkstQmsDAYAoRY/lbSlgAdnYhBpgUUsBa1a10yKEuuzUCjSt6FZhLQWsi7WBkIaWPcAb7W00KloBACHuoaLE4tPGVhECeVjVC/BKYy1CIA8te4BXVLAAAIKpYAEABBOwsrPPENAEDyvWGOc+aW8VIQCpPL4vHQXIK6PdJwJWdn3ffwDQJS1CAPYrepob3RjwPhGwAAKMM1kCrCFgARyV7VjGM9Ne0dPc6MaA94mABQAQzEajAAFGWBX1nt8Aa4xznwhYAADBtAgBAIIJWACDsvIRyhGwAEaUbeUjdEbAgm6pT/DK7MZwn0A4R+VAh0Y78wtK8zliKxUsgOHMgoLc8J52KjsIWNCbAc/8YocpVElX72mnso8WIcCgRCsoRwULejPgmV9QjnYq+whYAPCOdio7OCoHumXdE1u5ZyCKgEXDvAwg0OP4to8VA4p9p2gR0ioLpyGQtXIMLvydImABQCLOYOiDgEWrjJ1CIGvlklCbryX8nWIGC4A/zDXW9Ryq/F20y0ajAPzhdQ5RtAgBIAWN2p4IWACQhenSbpjBAgAIpoIFABBMwAIACCZgAQAEE7AAAIIJWAAAwf4ELCcfAQBE+efi5CMAgFA/fv/+PfuPbG5GBs5EG4G/ZaBXZrDISFUVgKb94+QjoJbr9dszB+jSPxcnH5GPexKApjmLEAAgmBksAIZgQyLOJGABAATTIgQACKaCBQAQTMACAAgmYAGwljlxWEnAAmAVRyzAegIWAEAwAQuAVRyxAOvZpgEAIJgKFgBAMAELACCYgAUAEEzAAgAIJmABAAQTsKjDftAAdEzAogL7QQPQNwGrJao+ANAEAYsK7AcNQN/s5A4AfHDvn4R/Ky70f5uBgAUAvPM4nRIVhp4nXjqLWVqEAADBBCwA4J3wwdnFBVudreL6qn0BALBKx/M6+fm1b2UGC4Dsup/XGVD3f6dahAAAwVSwAEjt1WhOZwWPMXXc9jWDBfT8jAMy6/ixo4IFQ+t+DII+uFFpjhksAIBgKlgwLqMttEUvm4aYwQKgDaIVDdEihHEtvq68wwCOE7AAAIKZwQKMtgAE+w+Y6X5wn0B9WwAAAABJRU5ErkJggg=="><p class="outlabel">The smallest and the largest flake y after 700 frames</p><pre class="out">frame 700: (4, 596)</pre></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 3 of 3</p><h2>Arrow keys: is the key down right now?</h2><p><code>keys = pygame.key.get_pressed()</code> asks pygame which keys are down in this frame. Then <code>keys[pygame.K_LEFT]</code> is True while the left arrow key is held down and False when it is not. <code>pygame.K_RIGHT</code> is the right arrow key. A gate can use this value like any other True or False.</p><p>While an arrow key is down, every flake's x changes by <code>WIND</code> in every frame, so the snow blows sideways. Two more gates wrap the flakes at the left edge and the right edge.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">WHITE</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>)
+<span class="hn">FLAKE_COUNT</span> = <span class="hd">200</span>
+<span class="hn">WIND</span> = <span class="hd">3</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Snowfall"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">flakes</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">FLAKE_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">1</span>, <span class="hd">4</span>)
+<span class="ig">    </span><span class="hv">flakes</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>])
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">keys</span> = <span class="hc">pygame</span>.<span class="hc">key</span>.<span class="hf">get_pressed</span>()
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hv">flake</span>[<span class="hn">Y</span>] + <span class="hv">flake</span>[<span class="hn">SIZE</span>]
+<span class="ig"></span><span class="ig"></span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hv">flake</span>[<span class="hn">X</span>] - <span class="hn">WIND</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hv">flake</span>[<span class="hn">X</span>] + <span class="hn">WIND</span>
+<span class="ig"></span><span class="ig"></span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hd">0</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">X</span>] &lt; <span class="hd">0</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hn">WIDTH</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hv">flake</span>[<span class="hn">X</span>], <span class="hv">flake</span>[<span class="hn">Y</span>]), <span class="hv">flake</span>[<span class="hn">SIZE</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> You hold the right arrow key down. What do the flakes do?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p3-c3-a" aria-controls="pygame-p3-c3-a" aria-expanded="false" data-show="A.  They move left as they fall" data-hide="A.  They move left as they fall">A.  They move left as they fall</button><div class="ans no" id="pygame-p3-c3-a"><p><b>Not this one.</b> The gate for pygame.K_RIGHT adds WIND to x, and a bigger x is further right.</p></div><button class="rev" data-target="pygame-p3-c3-b" aria-controls="pygame-p3-c3-b" aria-expanded="false" data-show="B.  They move right as they fall, and a flake that passes the right edge comes back at the left edge" data-hide="B.  They move right as they fall, and a flake that passes the right edge comes back at the left edge">B.  They move right as they fall, and a flake that passes the right edge comes back at the left edge</button><div class="ans yes" id="pygame-p3-c3-b"><p><b>Yes.</b></p><p>While the key is down, <code>flake[X] = flake[X] + WIND</code> runs in every frame, so x grows by 3 each time. When x is more than <code>WIDTH</code>, the last gate sets x to 0, the left edge.</p><p class="outlabel">The window after 60 frames with the right arrow key held, on one run</p><img class="shot" style="max-width:min(100%,640px)" alt="The window after 60 frames with the right arrow key held, on one run" src="data:image/png;base64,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"><p class="outlabel">The x of the first flake after each of the first 5 frames, with the right arrow key held</p><pre class="out">frame 1: 334
+frame 2: 337
+frame 3: 340
+frame 4: 343
+frame 5: 346</pre></div><button class="rev" data-target="pygame-p3-c3-c" aria-controls="pygame-p3-c3-c" aria-expanded="false" data-show="C.  They move right and pile up at the right edge" data-hide="C.  They move right and pile up at the right edge">C.  They move right and pile up at the right edge</button><div class="ans no" id="pygame-p3-c3-c"><p><b>Not this one.</b> The gate if flake[X] > WIDTH: sends a flake that passes the right edge back to x = 0.</p></div></div></div></section><section class="hinge"><p class="chunk-no">Before you build</p><h2>One question for the room</h2><div class="predict ladder"><p class="q"><b>Question.</b> You want every flake to fall twice as fast. Which one change does that?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p3-hinge-a" aria-controls="pygame-p3-hinge-a" aria-expanded="false" data-show="A.  Change the first line of the loop to flake[Y] = flake[Y] + flake[SIZE] * 2" data-hide="A.  Change the first line of the loop to flake[Y] = flake[Y] + flake[SIZE] * 2">A.  Change the first line of the loop to flake[Y] = flake[Y] + flake[SIZE] * 2</button><div class="ans yes" id="pygame-p3-hinge-a"><p><b>Yes.</b></p><p>That line is the one that moves a flake down. Adding twice as much in every frame makes every flake fall twice as fast.</p></div><button class="rev" data-target="pygame-p3-hinge-b" aria-controls="pygame-p3-hinge-b" aria-expanded="false" data-show="B.  Change FLAKE_COUNT from 200 to 400" data-hide="B.  Change FLAKE_COUNT from 200 to 400">B.  Change FLAKE_COUNT from 200 to 400</button><div class="ans no" id="pygame-p3-hinge-b"><p><b>Not this one.</b> That makes twice as many flakes. Each flake still moves down by its size in every frame.</p></div><button class="rev" data-target="pygame-p3-hinge-c" aria-controls="pygame-p3-hinge-c" aria-expanded="false" data-show="C.  Change clock.tick(60) to clock.tick(30)" data-hide="C.  Change clock.tick(60) to clock.tick(30)">C.  Change clock.tick(60) to clock.tick(30)</button><div class="ans no" id="pygame-p3-hinge-c"><p><b>Not this one.</b> That runs half as many frames in a second, so everything would move at half the speed.</p></div></div></div></section><section class="brief"><p class="chunk-no">Build &middot; 12 minutes</p><h2>Snowfall</h2><p>You are making snow that falls past a window for as long as the program runs. The big flakes look close and fall fast. The small flakes look far away and fall slowly. The left and right arrow keys are the wind.</p><p>This file has the same shape as your starry night: names at the top, the lines that open the window, a loop that makes a list of small lists, and a frame loop with an update part and a draw part.</p><p>Make a new file called <code>Jonathan_snow.py</code>. Type the program from the top line to the last line. Some lines are shown for you to type as they are. Each other line is a question: the line is shown with a blank, and you pick what goes in the blank before you type the line.</p><p class="note">Lines 1 to 24, new. Type these lines as they are.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">WHITE</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>)
+<span class="hn">FLAKE_COUNT</span> = <span class="hd">200</span>
+<span class="hn">WIND</span> = <span class="hd">3</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Snowfall"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">flakes</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">FLAKE_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">1</span>, <span class="hd">4</span>)</code></pre><div class="predict ladder"><p class="q"><b>Line 25. What goes next?</b> This line puts the new flake, a small list of three numbers, at the end of <code>flakes</code>.</p><pre class="py"><code><span class="ig">    </span><span class="hv">flakes</span>.<span class="hf">append</span>(<span class="hv">____</span>)</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p3-b1-l1-a" aria-controls="pygame-p3-b1-l1-a" aria-expanded="false" data-show="A.  [x, y, size]" data-hide="A.  [x, y, size]">A.  [x, y, size]</button><div class="ans yes" id="pygame-p3-b1-l1-a"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="hv">flakes</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>])</code></pre><p>The square brackets make one small list, and <code>append</code> adds that one item to <code>flakes</code>.</p></div><button class="rev" data-target="pygame-p3-b1-l1-b" aria-controls="pygame-p3-b1-l1-b" aria-expanded="false" data-show="B.  x, y, size" data-hide="B.  x, y, size">B.  x, y, size</button><div class="ans no" id="pygame-p3-b1-l1-b"><p><b>Not this one.</b> append takes one item. With three values Python stops with an error.</p></div><button class="rev" data-target="pygame-p3-b1-l1-c" aria-controls="pygame-p3-b1-l1-c" aria-expanded="false" data-show="C.  (x, y, size)" data-hide="C.  (x, y, size)">C.  (x, y, size)</button><div class="ans no" id="pygame-p3-b1-l1-c"><p><b>Not this one.</b> Round brackets make a group of values that cannot be changed, so the line flake[Y] = ... would stop with an error.</p></div></div></div><p class="note">Lines 27 to 35, new. Type these lines as they are.</p><pre class="py"><code><span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">keys</span> = <span class="hc">pygame</span>.<span class="hc">key</span>.<span class="hf">get_pressed</span>()
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:</code></pre><div class="predict ladder"><p class="q"><b>Line 36. What goes next?</b> This line moves the flake down by its own size.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hv">flake</span>[<span class="hn">Y</span>] <span class="hv">____</span> <span class="hv">flake</span>[<span class="hn">SIZE</span>]</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p3-b1-l2-a" aria-controls="pygame-p3-b1-l2-a" aria-expanded="false" data-show="A.  -" data-hide="A.  -">A.  -</button><div class="ans no" id="pygame-p3-b1-l2-a"><p><b>Not this one.</b> Subtracting from y moves the flake up, because y is counted from the top edge.</p></div><button class="rev" data-target="pygame-p3-b1-l2-b" aria-controls="pygame-p3-b1-l2-b" aria-expanded="false" data-show="B.  *" data-hide="B.  *">B.  *</button><div class="ans no" id="pygame-p3-b1-l2-b"><p><b>Not this one.</b> A flake of size 1 would never move, and the other flakes would jump off the bottom of the window.</p></div><button class="rev" data-target="pygame-p3-b1-l2-c" aria-controls="pygame-p3-b1-l2-c" aria-expanded="false" data-show="C.  +" data-hide="C.  +">C.  +</button><div class="ans yes" id="pygame-p3-b1-l2-c"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hv">flake</span>[<span class="hn">Y</span>] + <span class="hv">flake</span>[<span class="hn">SIZE</span>]</code></pre><p>y is counted from the top edge, so adding to y moves the flake down.</p></div></div></div><div class="predict ladder"><p class="q"><b>Line 38. What goes next?</b> This gate is True while the left arrow key is held down. The line under it moves the flake left.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hv">____</span>]:</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p3-b1-l3-a" aria-controls="pygame-p3-b1-l3-a" aria-expanded="false" data-show="A.  K_DOWN" data-hide="A.  K_DOWN">A.  K_DOWN</button><div class="ans no" id="pygame-p3-b1-l3-a"><p><b>Not this one.</b> That is the down arrow key. The wind is on the left and right arrow keys.</p></div><button class="rev" data-target="pygame-p3-b1-l3-b" aria-controls="pygame-p3-b1-l3-b" aria-expanded="false" data-show="B.  K_LEFT" data-hide="B.  K_LEFT">B.  K_LEFT</button><div class="ans yes" id="pygame-p3-b1-l3-b"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:</code></pre><p>The line under this gate subtracts <code>WIND</code> from x, which moves the flake left, so it belongs to the left arrow key.</p></div><button class="rev" data-target="pygame-p3-b1-l3-c" aria-controls="pygame-p3-b1-l3-c" aria-expanded="false" data-show="C.  K_RIGHT" data-hide="C.  K_RIGHT">C.  K_RIGHT</button><div class="ans no" id="pygame-p3-b1-l3-c"><p><b>Not this one.</b> The line under this gate moves the flake left, so the right arrow key would blow the snow the wrong way.</p></div></div></div><p class="note">Lines 39 to 41, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hv">flake</span>[<span class="hn">X</span>] - <span class="hn">WIND</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hv">flake</span>[<span class="hn">X</span>] + <span class="hn">WIND</span></code></pre><div class="predict ladder"><p class="q"><b>Line 43. What goes next?</b> This gate is True when the flake has left through the bottom edge.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">Y</span>] &gt; <span class="hv">____</span>:</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p3-b1-l4-a" aria-controls="pygame-p3-b1-l4-a" aria-expanded="false" data-show="A.  HEIGHT" data-hide="A.  HEIGHT">A.  HEIGHT</button><div class="ans yes" id="pygame-p3-b1-l4-a"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span>:</code></pre><p>The bottom edge is y = <code>HEIGHT</code>, so a y of more than <code>HEIGHT</code> is out of the window.</p></div><button class="rev" data-target="pygame-p3-b1-l4-b" aria-controls="pygame-p3-b1-l4-b" aria-expanded="false" data-show="B.  0" data-hide="B.  0">B.  0</button><div class="ans no" id="pygame-p3-b1-l4-b"><p><b>Not this one.</b> Every flake in the window has a y of more than 0, so every flake would be sent to the top in every frame and no snow would fall.</p></div><button class="rev" data-target="pygame-p3-b1-l4-c" aria-controls="pygame-p3-b1-l4-c" aria-expanded="false" data-show="C.  1200" data-hide="C.  1200">C.  1200</button><div class="ans no" id="pygame-p3-b1-l4-c"><p><b>Not this one.</b> The flake would fall a whole window's height out of sight before it came back.</p></div></div></div><div class="predict ladder"><p class="q"><b>Line 44. What goes next?</b> The flake has left through the bottom edge. Send it back to the top edge.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hv">____</span></code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p3-b1-l5-a" aria-controls="pygame-p3-b1-l5-a" aria-expanded="false" data-show="A.  HEIGHT" data-hide="A.  HEIGHT">A.  HEIGHT</button><div class="ans no" id="pygame-p3-b1-l5-a"><p><b>Not this one.</b> y = HEIGHT is the bottom edge. In the next frame the flake would be past it again, so it would stay at the bottom.</p></div><button class="rev" data-target="pygame-p3-b1-l5-b" aria-controls="pygame-p3-b1-l5-b" aria-expanded="false" data-show="B.  -200" data-hide="B.  -200">B.  -200</button><div class="ans no" id="pygame-p3-b1-l5-b"><p><b>Not this one.</b> The flake would start 200 above the window, so it would be out of sight for a while.</p></div><button class="rev" data-target="pygame-p3-b1-l5-c" aria-controls="pygame-p3-b1-l5-c" aria-expanded="false" data-show="C.  0" data-hide="C.  0">C.  0</button><div class="ans yes" id="pygame-p3-b1-l5-c"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hd">0</span></code></pre><p>y = 0 is the top edge.</p></div></div></div><p class="note">Lines 45 to 46, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">X</span>] &lt; <span class="hd">0</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hn">WIDTH</span></code></pre><div class="predict ladder"><p class="q"><b>Line 47. What goes next?</b> This gate is True when the flake has left through the right edge.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">X</span>] <span class="hv">____</span> <span class="hn">WIDTH</span>:</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p3-b1-l6-a" aria-controls="pygame-p3-b1-l6-a" aria-expanded="false" data-show="A.  ==" data-hide="A.  ==">A.  ==</button><div class="ans no" id="pygame-p3-b1-l6-a"><p><b>Not this one.</b> x changes 3 at a time, so it can go from 799 to 802 and never be equal to 800.</p></div><button class="rev" data-target="pygame-p3-b1-l6-b" aria-controls="pygame-p3-b1-l6-b" aria-expanded="false" data-show="B.  &gt;" data-hide="B.  &gt;">B.  &gt;</button><div class="ans yes" id="pygame-p3-b1-l6-b"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span>:</code></pre><p>The right edge is x = <code>WIDTH</code>, so an x more than <code>WIDTH</code> is out of the window.</p></div><button class="rev" data-target="pygame-p3-b1-l6-c" aria-controls="pygame-p3-b1-l6-c" aria-expanded="false" data-show="C.  &lt;" data-hide="C.  &lt;">C.  &lt;</button><div class="ans no" id="pygame-p3-b1-l6-c"><p><b>Not this one.</b> That is True for every flake in the window, so every flake would be sent to x = 0 in every frame.</p></div></div></div><p class="note">Lines 48 to 58, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hv">flake</span>[<span class="hn">X</span>], <span class="hv">flake</span>[<span class="hn">Y</span>]), <span class="hv">flake</span>[<span class="hn">SIZE</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="whole"><button class="rev" data-target="pygame-p3-b1-whole" aria-controls="pygame-p3-b1-whole" aria-expanded="false" data-show="Show the whole program" data-hide="Hide the whole program">Show the whole program</button><div class="ans" id="pygame-p3-b1-whole"><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">WHITE</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>)
+<span class="hn">FLAKE_COUNT</span> = <span class="hd">200</span>
+<span class="hn">WIND</span> = <span class="hd">3</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Snowfall"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">flakes</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">FLAKE_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">1</span>, <span class="hd">4</span>)
+<span class="ig">    </span><span class="hv">flakes</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>])
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">keys</span> = <span class="hc">pygame</span>.<span class="hc">key</span>.<span class="hf">get_pressed</span>()
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hv">flake</span>[<span class="hn">Y</span>] + <span class="hv">flake</span>[<span class="hn">SIZE</span>]
+<span class="ig"></span><span class="ig"></span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hv">flake</span>[<span class="hn">X</span>] - <span class="hn">WIND</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hv">flake</span>[<span class="hn">X</span>] + <span class="hn">WIND</span>
+<span class="ig"></span><span class="ig"></span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">Y</span>] = <span class="hd">0</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">X</span>] &lt; <span class="hd">0</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hn">WIDTH</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">flake</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">flake</span>[<span class="hn">X</span>] = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">flake</span> <span class="hs">in</span> <span class="hv">flakes</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hv">flake</span>[<span class="hn">X</span>], <span class="hv">flake</span>[<span class="hn">Y</span>]), <span class="hv">flake</span>[<span class="hn">SIZE</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre></div></div><h3>Check your run</h3><p>Fill in the Got column after you run your file.</p><table><tr><th>What to check</th><th>Expected</th><th>Got</th></tr><tr><td>No keys held</td><td>Snow falls straight down and never runs out</td><td class="fill"></td></tr><tr><td>Big flakes and small flakes</td><td>The big flakes fall faster</td><td class="fill"></td></tr><tr><td>Left arrow key held</td><td>The snow moves left as it falls</td><td class="fill"></td></tr><tr><td>A flake at the left edge</td><td>Comes back at the right edge</td><td class="fill"></td></tr></table><button class="rev" data-target="pygame-p3-b-shot" aria-controls="pygame-p3-b-shot" aria-expanded="false" data-show="Show the finished window" data-hide="Hide the finished window">Show the finished window</button><div class="ans" id="pygame-p3-b-shot"><p class="outlabel">After 120 frames, with the left arrow key held for the last 60, on one run</p><img class="shot" style="max-width:min(100%,640px)" alt="After 120 frames, with the left arrow key held for the last 60, on one run" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAJYCAIAAAAVFBUnAAAXoklEQVR4nO3dYbbiNhIGUDrnbaJZZVhJ7/JtI/ODOT60MTwDZamkuvdXkpmkjTHSZ6kk/fr9+99TSd/ffzb/+fl8aXwlcITrE+55npUWDJL7p/cFdLPZDGmbmMPS+z7qhhmdFgyS6xOwvr//aPfhIKsfl98awKl59vhq9ictbt+t+75vXf90MylQ3KCNgBYMMvvVvgbrNj9qFOAIfmX7uVfTk0HpokPAOnnc4Xh+ZXvczxe4YzPx/dJRhynCk0ccjudXBtBR3VWEAKsYKpXOZLOc2ZoPmhGwgNKWUCVdAYH61GAB7anKoho1WHRkBAtKsPUoQEtGsGB+3uOpzNgtXfRZRQgkpB9qwE1uz92mC1OEML89a+XMITbgJkMdAhaUYK1cd86IhFIELKjifL48SVcSGEAgRe7Az1QOhZj+3EPPCSwELOAZKxBjzRpBPCewYhUhQDtiBxShBgt4yGlu7OE5gXsCFgBAMAELeGhzPsskFyueE7h3SMD6/v5jcBgAKCt+FeH065ChoFnXvhHLcwILqwiBn+ky2aPscyJZci9+itB+0ADU4YhJNtlolBS8/0FHfoBvs8Mqj1hFCFCaARg4goA1qsmWaj4/hxggp1XDpR1jYYpwPEakgVimCD/kBnLPKkKA6iSDD7mB3DNFOBhnfgFAfgIWAEAwAWswzvwCgPwELOChyRarAjSjyH081/Eqi1YAIC3bNAAABDNFCAAQTMACAAgmYAEABBOwgIesIgR4j4AFABDMKkIAgGBGsAAAgglYAADBBCwAYCRDrL8ZNWANcXMBgJqGLHK/jVYO4wMAshl1BAsAIK0hA9YyamX4CgBIaMgpQgCAzIYcwQIAyEzAAgAIJmABAAQTsAAAgglYAADBBCyAUTnTAtISsAAAgtkHCwAgmBEsAIBgAhYAQDABCwAgmIAFABBMwAIACCZgQVG2UAI4joAFFS3RSsYCOIKABQAQTMCCis7ny+ovAAhkJ/cqrjNBelMAaMAIVgkKbgCgJQELACCYgFWCghsAaEkNFgBAMCNYAADBBCwAoKJDD7QQsAAAgqnBAuAQtt+jMgELgGD30y5iFtWYIgQACCZgARBps2rYMRJUI2ABKRy6nAegMTVYQGfqdebjOwUjWAAAwYxgAT09mhY04DEB2zRQ2VfvC+Bw2jigC80OlRnBmpkyCIbgQQXmowYLACCYEaxpKW1hLOaygZkcVYOlrQReorkAZnLIFOEydmLbwI42uyt9GAA0oAYLACDYUTVYpgjz8F0AQGOK3INJMwCAKcJIis8AgJOABQAQTsCKtMwMmiIEgMrUYAEABDOCBQBVfH//USXchoAFABDMFCEAQDAjWAAAwQQsAIBgAhYAQDABCwAgmIAFABBMwAIAWii1C5eABQADGyW1LBc5xNV+TsACgFGNklpWl5f8akMIWAAAwQQsABjV+XxZ/UVOq8tLfrUhHJUDALRwnRmskK5OAhYAHZXqcSnFFCEAfYxSoM30jliJKWAB0EHBZWXkdFDQTxGwRtnDAwBgjxQBC4BqCi4rI6eDVmIqcgegG0XuzErAAgAIlm6KUD0WKx4JAIaTK2BZsgsATOCr9wXADxRnALSkMC5Euhos3ysAdHE/faQ7flu6ESzfJbTklQbgCLlqsICWVD0Ci812QOPwNgELJmcZJkB7AhbUddD+xcCINtsBjcPb0tVgAbGet49aT4AjpFtFCAB0ZO1LCAELABhbwlAoYAEAo0q7d5cidwCAYAIWADCkzHt3CVgAcBQb0ZUlYAHAIZ4fliB7fS7z3l0CFnlpfQAYlFWEJHUbrZK8jgC8KuH2AVNKeJ/t5A5QSMJ+aG5udRsJ77MRLPLSE0CgtNsFwZSMYJGX1h+AQSlyB5hf5u2CYEoCFgBAMAELYH6ZtwuCKQlYALRmlzumZxUhQCEZFufa5Y4KrCIEKESgIUSGpJ6cKUKAF5jb+tzSK+ueB/X8jEWuBCwAWjufL9LVoFahSsZ6xBQhkEvyqYe0FwakYgSLh0yFALCyese4f+WYo+/4/FNYRchDyQcSAOhls4OY47zLqE9hivBTE6eQKT8UAJ9bOoiJO8EPmSL8iJUUAHCa5bzLwE8hYL3PSgoAirMg9BEBC2A8c9QRM5M5zrsM/BQC1vt+XEkBcIRSxQnzRcn5PhGbrCL8lPo+oKU5FmrtNN+phfN9ontzdIuff4ppVxE2+4JHf4YAnpujv6SZOR6Vzz+FKUKAkbQsTridzOoysTXfqYXzfSIeMUUIMJ42o0qlpiMhloAFwIZH41UyFuxhihAAIJiABcCGObY1gl4ELACAYGqwAHjGNg3wBgELACCYKUIAgGACFgBAMAELACCYgAWQWpczaoAPCVgAAMGsIgQACGYECwAgmIAFABBMwAIACCZgAQAEE7AAAIIJWAAAwQQsAIBgAhYwJxugAx0JWMCElmglYwFdCFjAkAxQJeRLgYWjcoDB3Hfh5/Pl0f9t83/iCLffi9sORrCAOZ3PF918M6vUaxwLBCxgJJs9t+4c2K/NXLaABUUplyHQarDQ2CFpNVsBI2ABI9nsuXXnzTzJ5cu34OsgrZZz2V/H/aeBzPSChPNQwcIqQmBIFgkCb2i23FXAAgAKafN6JmABAART5A6RLM0D4CRgAQCEM0UIQDoWMTA6AQvgGT19YzvPmoTkTBECAAQzggVAFj9uEw+jMIIFAM9YHcwbjGABkEiqGqxUF8NYjGABAPzlw2HL7+8/RrAASCfD4k0FYWV9eF7h9V//irwiAIggxDCoJZyZIgSADZshT/KrYPmWP/m6BSwAgL+cz5f30tXyb6nBAoBnMhSEMRZF7gAA8UwRAgAEE7AAAIIJWGThMAoApiFgkcISrWQsACYgYNHfKlTJWACMTsACAAgmYNHfancZm80AMDoBixRCziUAgCRsNFqRXYkB4FBGsMqxXg8AjiZg1WK9HgA0IGABwDtsj8wTarDKuW0OlGEBvOE+V2lOWTGCVc6h6/W8zwHAScCq6Xy+eNlieuI+B9l8rjxsrAhYRBLdSMJqWfqS71GDBcxGfQxHe/KMefy4MoIFABDMCBYwIatlaeD+VIxH04IewoJeGMEyowyMwumWNKDqlCd2jWCZUQaAPfSYXCWtwTJaBgCM6+eAZcMPACp76Z3/dt7QHGJlX70vYJsnEoBx7enF7mvkmYkaLABozULX6SWtwQKAWa2GLVTdTGnXFOE1XBvMBADYw0ajhYjIAEkUnyKs0B8JWCWoogPIpkLI2FQkXCZdRQhAe2W7/C7c57kpcp+fncyAPZZmQfvAoYqcZGUECwBoau5odWUE62XDHeOz+RxXeLiBlxQZV4A2BKzXGEIHJuZoFw413AjFJ6wifMHoa/GUrwLQS5HFgws1WIVUeKDhOF5R0vLVtOee/8gU4QtWT5IHC+pQHpCWr6a99+55tSI/U4QvE9uhmtHLAybmq2nPPd/JFOHLPEkAwHOmCAH+79ESJ+UBaflq2nPPdzJFCLBr1kN5QFq+mvbc8x8JWADKSoBgpgiB6pzXCYQTsAAAgglYQHXO6wQ+sbk+RsACAAimyP0vlkVAZVoAIIqNRgH+T7QCohjBAgAIpgYLACCYgAUAEEzAAgAIJmABHOLR0dFABQIWQLwlWslYUJOABQAQTMACiLdsqWVvLajJPlgAAMGMYAEABBOwAACCCVgAAMEELACAYAIWM7PTIwBdCFgf0X8DAPe+el8AHMgWRAB0YR8sAIBgpggBAIIJWAAAwQQsAIBgAhYAQDABCwAgmIAFABBMwAIACCZgAQAEE7AAAIIJWAAAwQQs8nKWNkByGupHnEVIRvc/V8c2A6SioX7OCBYAQDABi3Q2R5sNQQPkoaH+kYAF6ahpABidgDWbCfrmzVl8U/sAeWiofyRgTWWJVqNnrJYSRtLz+aKdAhiaVYTzmG9Bx/UTHf0p2vwpAFPShD4iYM1jvoAFAIMyRTiPVZySrgCgFwFrKkuokq4AoCNThAAAwYxgAQAEE7CqS7hJAQCMLjhg6a3HYt8soA49FC1FBiy9NQA56aFoLCxgrR7ZWZ/gyV6ArDoEKijSQ5GKGqwXTPkC5FQWJjPZWxAwqLCAZZdLoLsp34L4nB6K9iJHsKafb5r+A0IeBqKIpQGnMRuNAuncRqtXu0NHzwIZfPW+AIBIohWQgSJ3IB2zOcDoTBECAAQzggUAEEzAAgAIJmDBQ3YKAOA9AhYAQDBF7gAAwYxgMS0TfAD0ImAxJ2fSAdCRgAUAEEzAYk62AgegI0XuAADBjGABQDmWAR1NwJqEnwoA5GGKcAa30UrJEdDLtS3SCsFJwJrA/cCV1g1oTEMEK6YIKc3UKgBHELCGt3pN9Na4n81IIcTmL8jPiuIErBnY8+kNq9ZfZwBAIAFrEufzRboCuthsfLRIFCdgUZSpVQCujqjHtYqQ0qwqh0B+UIzooK2OvqL+Q3CogxpuPQEE8oOChSnCjOwdsGK5HwAHOWihmICVjjABAC0dsVBMwGIA9qEAYCyK3DNSKAoAQxOwpBkAIFj1KUIFTwBAuOoBCwAgXPWApXoaANhv51ZKarAAfqBSEzhtVRM9aRaqj2ABPKdSE3jDawHLDuNAKasWTwMIZW3+/J+0CUawAACCqcECeOb2DVUZFlSmBgsgjLXGwBuMYAEA7LVzWbGABQAQzBQhAEAwAQsAIJiABU3ZTA6gAgELANjFK+J+X70vAGqx1B84iEMzUxGwAIBdlvQmzP1IwAKAGYg7qdgHCwAgmCJ3AIBgAhYAQDABCwAgmIAFABBMwAIACCZgAQAEE7AAAIIJWAAAwQSsnpyaCQBTErAAAII5KgcAIJgRLACAYAIWAEAwAQsAIJiABfzMileAlwhY0I6YAlCEVYTQwn2uOp8vXa4EgAaMYAEABBOw4HCb04LmCgEmJmAB8BrVhHyowiMkYMHhNsut1GABBd1Gq7lj1lfvCwBgMF4P4EdWEUI713e1Np1Tyz8LYI9H41VTtlSmCKGd8/nSMl2dlNIDdCJgAQAtlCpIFbBgQkuDNWvLBZCcGiwAoKkKRaICFgBAMFOEAADBBCwAgGACFgBAMAGLXOY+OQFC+JlAforcSeS2z5h7dQm85z5X+aVATkawyGLVc3hBB2BcAhbAGDbfOryKQE4CFlmsZjpMfAAwLgGLRBzwAk+UOscNRvfV+wLgL3oLACZgFSHAYCqc4wbZvPq7M4IFMBjRCvIzggXjMYABkJwidwCAYEawAOAhA8a8Z5IRLCdzARBu6Vl0MbxqhoDlBwAApDJ8wHKAHQAHsfsxb7NNAwA8JFrxnuFHsBxgBwBkM3zAOkUM4aqRBwACTTJFaOAKAMjDPlgAAMFmmCIEIDmVGFRjBAuAA93nKkUdVGAECwAgmIAFwFE2pwXNFVLBRwHLnDrA6LTkcIQ3a7DMqQOMrk1Lrr+gJlOEAADB3hnBejSYPOJLyfWzjHjlAJ9o3JJrbKlmkp3cAchMtKIaNVgARWnJ4ThqsAAAgn20k7s5dYDRacnhCI7KAQAIZooQACCYgAUAEEzAAgAIJmDBJJwoB5CHIncYnt2MALIxggUAEEzAgrFtTguaKwRKSVgjIWBBIQnboISXBIxlaUNSNSZqsGB4e2qwctZp3V5VhusBhpOzcTsZwQJ6WTWLqV49AT4kYMHwzufL8sZ2+9cLdVrArFYtXpLhq5OABdPYjFaZpW0WgbHcvmG+9C8eWgOqBgtKSFumcL2wJBcDFNGgSfyK/c8BvES0AqZkBAsKMVwE8GhaMLZtNIIFhYhWAG0ocgeAo9hKN6HNV83w908BCwAOkXOHcdpQg0UtipCANtIu3WVxaI9QcQTLgG1Z3iYBWBy6fWCtESzvE5X59oHGnLZZWcURLABo4O0dxplAoRGsNvtekJm3SQDaMIJFId4mqUOxKY155FYKjWCdVOEANRispSV96yYjWABTWfV2BhWgi1oB63ZB5qGLMwGggs0EL9afqgWsq4LRytQ41LFq36o1d5BErRqsgkyNQ00OLaAZHc2mr94XAEA8PRz0ZQRrZrb+Ks4YBtCMBmelYg0WHCdPuZuDF4GWCtY3PydgzWzzWX/pB5AnLuR3e6/cN4DiBCyYk23rATpSg1WCqfGjKXcDntMOV2MEqwRT4wAdqYksSMCCAJ+XuwGzcnhRTQIWQArWRsBM1GBBJGUWvOc2Wnl+5uP7LUjAAujMSSMVePuqxlE5wEd0G2X56l/iRlWjBgt4n7VRIVZdr54YJmCKEHiTia1YBoRgJqYIAVIQrWAmpgiBN5nYAnhEwALe58RDgE1qsAAAghnBAj5lC3KAFQEL+IidGgDuCVjA+5xiC7BJwAIACCZgAe+zUwPAJgEL+IidGgDu2aYBoDWn4sD0jGABNNVg3aWNMxjOfA+tgAUwFRtnQAYCFkBTqtbg3vl8mewXoQYLYDZqvKA7AQtgADITjMUUIcSbr1ozLbcayMkIFkS67+wNORzErQYyM4K1zWsxAPA2AQvCbIZySf0IbjUQ6IhRFQFr23zrRQGAewdtHSdgQZjNUC6pHyHzrVZgAJwELIAot9FKzIJRHLT3r1WEEM+WRc2kutUWNgILAQsgwKPxKhkLajJFCAAQTMACCJC57h5oT8ACAAimBgsgUqq6e6AXAQsAIJgpQgCAYAIWAEAwAQsAmESeQxQELACAYIrcAQCCGcECAAgmYDWVZ24YADiOgNXOEq1kLLjlxaMsXz0TE7DgGR3A0bx4AFNS5N6UMzQGct/f++LCucnArL56X0AtOg8AqMAUIWzYnK4yhxVu9crhDQQ4TuOSDwEL6GkJVdIVcJz25Z4CFmzY7OwlgIOczxf3FpiMgAUATK79YLlVhPCMhZ8AvEHAAgAIZooQACCYgAUAEEzAAgAIJmABAAQTsAAAgglYAADBBCwAgGACFgBAMAELACCYgAUAEEzAAgAIJmABAAQTsACAAXx///n+/tP7KvYSsACA7JZoNUrGErAAgNRWoWqIjCVgAQAEE7AAgNTO58uTv81JwAIAsltC1RDp6nQ6/fr9+9/e1wAAMBUjWEAjYy2xBviEgAW0MNwSa4BPCFgAAMEELKCF4QpUAT6hyB0AIJgRLACAYAIWAEAwAQsAIJiABQAQTMACAAgmYAEABBOwAACCCVgAAMEELACAYAIWAEAwAQsAIJiABQAQTMACAAgmYAEABBOwAACCCVgA8LPv7z/f3396XwXDELAA4AdLtJKx2EnAAoBnVqFKxmIPAQsAmE33KV0BCwCeOZ8vT/4WNv36/fvf3tcAANldh0OkK3YSsAAAgpkiBAAIJmDBYLpXbrKfLwvKErAADmHnJKjsq/cFxFOHyNw82wD5zTaC5ZURNs0xVzXWp1iisEwMBU21ivC+5dWuwenvn8a4P4o5PgVQxGwjWAAA3U0VsGy2C5vmmKua41MARUw1RXilyB0A6GvCgAUA0NdUU4QAABkIWAAAwQQsAIBgAhYAQLB/TqNtjgwAkNyv//77b/kbWxsAQEJ2IBrOXwHr5MsDgEycAjcoNVgAAMH+ClhCMQDksVkhrWx6CP843gsAIJajcgAgLzVYg1KDBQAQzAgW/MwCaaAvrdBwBCz4we34vNYNgD1MEQIABJs5YDkCiBBW2gKl6D1DTDtFaFoHAF6l94wy5wjWKnpL4gBM5ohxJr1noK/eFwAAvOA291hdmNacI1irR82TBwA/0nsGmjNgnRQmAzCjo08n1HtGmXmK0MMBALf2TCnqPUNMO4JFdxb6AoTbTD87I9HSJmucGxCwAGB+Vgg2NvMUIX0ZZAY4wrV1tX4wuWk3GoWDaNSAQdlEtCUBi4ckiZX7EXU3BxiLhr0ZNVhsUwvJWCyqgD3O54t01YaAxQa1kPeO3nsGgJnkLXI3jAnsp63gOX0KjSUdwTI/1ZfTEu59svcM0Jc+hfaSBiy6c1oCALwt7ypCw7nk5MmEEfnl0ljegAUAMChThAAAwQQsAGAAY213Z4oQAEgt50Eazwv78u6DBQCQ0G3gexSzTBECAHkNepCGgAUAsNfOwCdgAQB5DXqQxv8Alo6jTfC6DFwAAAAASUVORK5CYII="></div></section><section><h2>Where you can stop</h2><p>All three are real places to stop. Nobody is behind for finishing at the floor.</p><div class="exits"><div class="exit floor"><p class="tag">Floor</p><p>Your file runs with no error, and the snow falls and never runs out.</p></div><div class="exit middle"><p class="tag">Middle</p><p>The left and right arrow keys blow the snow sideways, and it wraps at both side edges.</p></div><div class="exit stretch"><p class="tag">Stretch</p><p>Make a flake come back at a new place: in the gate for the bottom edge, also set <code>flake[X]</code> to <code>random.randint(0, WIDTH)</code>. Then make the up arrow key slow the snow down, by subtracting 1 from every flake's y while <code>pygame.K_UP</code> is held.</p></div></div></section><section><h2>Big ideas in this part</h2><div class="idea"><p><b>Moving is a small change in every frame.</b> A shape moves when the update part adds to or subtracts from its x or its y. The amount is its speed.</p></div><div class="idea"><p><b>Wrap at an edge.</b> When a thing leaves through one edge, a gate puts it back at the opposite edge.</p></div><div class="idea"><p><b>Is the key down right now?.</b> <code>keys[pygame.K_LEFT]</code> is True or False, so a gate can use it.</p></div><p><a class="btn quiet" href="pygame_big_ideas.html?v=1">All the big ideas, and what else you can make with them</a></p></section><details class="teacher"><summary>Teacher panel</summary><h3>Timing, 30 minutes</h3><ul><li>0:00 Quick check, 3 min</li><li>0:03 Chunk 1, falling, 4 min</li><li>0:07 Chunk 2, wrapping, 4 min</li><li>0:11 Chunk 3, arrow keys, 5 min</li><li>0:16 Hinge question, 2 min</li><li>0:18 Build, 12 min</li></ul><p class="note">Pacing: stopping at an exit is a finish. This is the shortest part and the one to cut if the block is running late.</p><h3>What you will see, and what to do</h3><table><tr><th>In the room</th><th>Redirect</th></tr><tr><td>The snow falls once and the sky empties.</td><td>The gate for the bottom edge is missing, or it is outside the <code>for</code> loop.</td></tr><tr><td>The arrow keys do nothing.</td><td>The window has to be the front window. Click on it once, then hold the key. Then check that the <code>keys = ...</code> line is inside the frame loop.</td></tr><tr><td>All the flakes sit on the left edge.</td><td>The last gate has <code>&lt;</code> where it needs <code>&gt;</code>.</td></tr><tr><td><code>TypeError: 'tuple' object does not support item assignment</code></td><td>The <code>append</code> line has round brackets inside it. A flake is a list, in square brackets.</td></tr></table><h3>If time runs out</h3><p>Do chunks 1 and 2 on the projector, skip the build, and move to part 4. Part 4 teaches the arrow keys again when it reaches the flippers.</p><h3>Files</h3><p>Finished program: <a href="pygame_snowfall.py">pygame_snowfall.py</a>.</p></details></div></main><nav class="pager"><a href="pygame_part2_starry_night.html?v=1">&larr; Starry night</a><a href="pygame_course_hub.html?v=1">Course home</a><a href="pygame_part4_pinball.html?v=1">Pinball &rarr;</a></nav><footer><div class="wrap"><p>Python pygame. A three-hour beginner course in four parts. Every program on these pages was run with pygame 2.6.1 when the pages were built, and each picture is what that run drew.</p></div></footer>
+<script>
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button.rev');
+  if(!b) return;
+  var t = document.getElementById(b.getAttribute('data-target'));
+  if(!t) return;
+  var open = t.classList.toggle('open');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = open ? b.getAttribute('data-hide') : b.getAttribute('data-show');
+  var group = b.closest('.choices');
+  if(!group || !open) return;
+  group.querySelectorAll('button.rev').forEach(function(o){
+    if(o === b) return;
+    var ot = document.getElementById(o.getAttribute('data-target'));
+    if(ot){ ot.classList.remove('open'); }
+    o.setAttribute('aria-expanded', 'false');
+  });
+});
+</script>
+</body>
+</html>

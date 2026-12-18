@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starry night | Python pygame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Lecture Light: built for a projector in a room with the lights on.
+   Light ground, near-black text, few accents, no hairlines. */
+:root{
+  --paper:#F4F0E6;
+  --card:#FFFDF7;
+  --ink:#17181B;
+  --ink-soft:#4A4D53;
+  --rule:#D3CBB8;
+  --teal:#0E4D52;
+  --teal-deep:#0A3A3E;
+  --clay:#9C2B22;
+  --ochre:#8A5A00;
+  --ochre-line:#D99B12;
+  --ochre-tint:#FBF2DC;
+  --green:#1D5B39;
+  --green-tint:#E8F1E9;
+  --green-ink:#122B1C;
+  --code-bg:#EDE7D9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'DM Sans',system-ui,sans-serif; font-size:18px; font-weight:500;
+  line-height:1.65;
+}
+header.top{
+  background:var(--teal); color:#FFFDF7;
+  border-bottom:6px solid var(--ochre-line); padding:30px 22px 26px;
+}
+.wrap{max-width:1080px; margin:0 auto}
+/* prose lines stay at reading length inside the wider column; code gets the width */
+p,li{max-width:72ch}
+.dates,.sessionlist li,.toolbar,.legend,.exits p,.card p,.stamp,.pill{max-width:none}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.14em;
+  text-transform:uppercase; color:#F2D89B; margin:0 0 10px; font-weight:700;
+}
+h1{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:800;
+  font-size:clamp(29px,4.8vw,44px); line-height:1.1; margin:0 0 10px;
+}
+h2{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:700;
+  font-size:25px; line-height:1.2; margin:0 0 12px; color:var(--teal-deep);
+}
+h3{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:700;
+  font-size:20px; margin:0 0 8px; color:var(--teal-deep);
+}
+header.top h1,header.top h2{color:#FFFDF7}
+.sub{color:#EAE3D2; margin:0 0 16px; font-size:19px; font-weight:400}
+.dates{
+  display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;
+  font-family:'JetBrains Mono',monospace; font-size:13.5px;
+}
+.pill{
+  border:2px solid rgba(255,253,247,.4); border-radius:999px; padding:5px 13px;
+  background:rgba(255,253,247,.08);
+}
+.pill b{color:#F2D89B; font-weight:700}
+main{padding:28px 22px 12px}
+section{
+  background:var(--card); border:2px solid var(--rule); border-radius:6px;
+  padding:22px 24px; margin:0 0 20px;
+}
+section.opener{border-left:8px solid var(--green)}
+.banner{margin:28px 0 18px; padding:22px 26px; border-radius:6px; color:#FFFDF7;
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:800;
+  font-size:clamp(26px,4.2vw,40px); line-height:1.15; text-align:center}
+.banner small{display:block; margin-top:6px; font-family:'DM Sans',sans-serif;
+  font-weight:600; font-size:clamp(16px,2.2vw,20px)}
+.banner.think{background:var(--teal-deep)}
+.banner.type{background:var(--green)}
+section.objectives p, section.objectives li{font-size:24px; line-height:1.45}
+section.objectives li{margin-bottom:10px}
+section.chunk{border-left:8px solid var(--ochre-line)}
+section.hinge{border-left:8px solid var(--clay)}
+section.brief{border-left:8px solid var(--teal)}
+section.extension{border-left:8px solid var(--clay)}
+.chunk-no{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ochre); margin:0 0 8px; font-weight:700;
+}
+/* the label above the first question of each part of a program written line by line */
+.chunk-no.part{margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin:0 0 8px}
+.sessionlist li{max-width:none}
+code,pre{
+  /* JetBrains Mono ligatures turn != into a slashed equals and <= into a single
+     glyph; students then type a character that does not exist. Keep every
+     operator as the keys that produce it. */
+  font-variant-ligatures:none; font-feature-settings:"liga" 0,"calt" 0,"dlig" 0;
+}
+code{
+  font-family:'JetBrains Mono',monospace; font-size:.9em; font-weight:700;
+  background:var(--code-bg); color:#1E2A2B;
+  padding:2px 6px; border-radius:3px;
+}
+pre{
+  /* 19px, a little over the 18px prose, so code reads from the back of the room */
+  font-family:'JetBrains Mono',monospace; font-size:19px; line-height:1.6;
+  background:var(--code-bg); color:var(--ink); border:2px solid var(--rule);
+  border-left:6px solid #B9AF96; border-radius:4px;
+  padding:16px 18px; overflow-x:auto; margin:0 0 16px; font-weight:500;
+}
+pre code{background:none; padding:0; border-radius:0; font-size:inherit; font-weight:inherit; color:inherit}
+/* Python code, colored the way VS Code's light theme colors it, on white. Each color
+   clears 7:1 on white (render.py checks), and the same colors print. Color only, never
+   bold or italic, so every character keeps its width. */
+pre.py{background:#FFFFFF; color:#1F1F1F}
+pre.py .hk{color:#8A00B0} pre.py .hs{color:#0000FF} pre.py .hf{color:#6A4E14} pre.py .hc{color:#135C70} pre.py .hv{color:#001080} pre.py .hn{color:#00579A} pre.py .hq{color:#A31515} pre.py .he{color:#B00000} pre.py .hd{color:#035F3E} pre.py .hm{color:#006400}
+/* Indent guides on every code block, the lines VS Code draws down each step of
+   indentation, so even a line shown on its own shows how far in it goes. Each
+   four-space step is one box with a thick dark bar down its left edge. The box holds
+   the step's four spaces, or on a blank line one space drawn by the CSS and not part
+   of the text, so it is exactly as tall as a line wherever it sits and the bars join
+   up from line to line. The spaces never wrap, even where the printed worksheets let
+   code wrap. A border rather than a shadow, so the bars print. */
+pre.py .ig{
+  display:inline-block; width:4ch; vertical-align:top; white-space:pre;
+  border-left:6px solid #595959;
+}
+pre.py .ig:empty::before{content:" "}
+pre.anatomy{background:#FFFDF7; border-left:6px solid var(--teal)}
+pre.anatomy .cond{background:#FBF2DC; border-bottom:3px solid var(--ochre-line); padding:1px 2px}
+pre.anatomy .blk{background:#E8F1E9; border-left:3px solid var(--green); padding:1px 2px}
+pre.anatomy .nm{background:#E3EDEE; border-bottom:3px solid var(--teal); padding:1px 2px}
+pre.anatomy .arg{background:#F7E4E1; border-bottom:3px solid var(--clay); padding:1px 2px}
+pre.anatomy .lbl{color:var(--ink-soft); font-weight:700}
+pre.anatomy .lbl-n{color:var(--teal)}
+pre.anatomy .lbl-a{color:var(--clay)}
+.legend i.n{background:#E3EDEE; border-bottom:3px solid var(--teal)}
+.legend i.a{background:#F7E4E1; border-bottom:3px solid var(--clay)}
+pre.anatomy .lbl-c{color:var(--ochre)}
+pre.anatomy .lbl-b{color:var(--green)}
+.legend{display:flex; flex-wrap:wrap; gap:10px 22px; font-size:16px; margin:0 0 16px}
+.legend span{display:inline-flex; align-items:center; gap:8px; margin-right:18px}
+.legend i{display:inline-block; width:22px; height:16px; border-radius:2px; margin-right:8px}
+.legend i.c{background:#FBF2DC; border-bottom:3px solid var(--ochre-line)}
+.legend i.b{background:#E8F1E9; border-left:3px solid var(--green)}
+pre.out{
+  background:var(--green-tint); border-color:#A9C6B2;
+  border-left:6px solid var(--green); color:var(--green-ink);
+}
+.outlabel{
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--green); margin:0 0 7px; font-weight:700;
+}
+.predict{
+  border:2px dashed var(--ochre); border-radius:5px;
+  padding:16px 18px; margin:0 0 16px; background:var(--ochre-tint);
+}
+.predict p{margin:0 0 12px}
+.predict .q{font-weight:700}
+button.rev{
+  font-family:'DM Sans',sans-serif; font-size:16px; font-weight:700;
+  background:var(--teal); color:#FFFDF7; border:0; border-radius:4px;
+  padding:10px 18px; cursor:pointer;
+}
+button.rev:hover{background:var(--teal-deep)}
+button.rev.hint{background:var(--card); color:var(--ochre); border:2px solid var(--ochre-line); margin:0 10px 10px 0}
+button.rev.hint:hover{background:var(--ochre-tint)}
+.hints .ans{margin:0 0 12px; padding-top:10px; border-top:2px solid var(--ochre-line)}
+.ladder .ans{margin:12px 0 0; padding-top:12px; border-top:2px solid var(--ochre-line)}
+.ladder .ans p{margin:0 0 12px}
+.ladder .ans pre{margin:0 0 12px}
+.ladder .q b{color:var(--clay)}
+/* a What goes next? question: the line with a blank, then one button for each choice */
+.choices button.rev{
+  display:block; width:100%; text-align:left; margin:0 0 10px;
+  background:var(--card); color:var(--ink); border:2px solid var(--teal);
+  font-size:18px; padding:12px 16px; white-space:pre-wrap;
+}
+.choices.code button.rev{font-family:'JetBrains Mono',monospace; font-variant-ligatures:none}
+.choices button.rev:hover{background:var(--ochre-tint)}
+.choices button.rev[aria-expanded="true"]{border-width:4px}
+.ladder .choices .ans{margin:0 0 14px; padding:10px 0 2px 14px; border-top:0}
+.ladder .choices .ans.yes{border-left:8px solid var(--green)}
+.ladder .choices .ans.no{border-left:8px solid var(--clay)}
+.sofar,.whole{margin:0 0 16px}
+.sofar .ans,.whole .ans{margin-top:12px; padding-top:0; border-top:0}
+.ans{display:none; margin-top:16px; padding-top:16px; border-top:2px solid var(--rule)}
+.ans.open{display:block}
+table{border-collapse:collapse; width:100%; margin:0 0 16px; font-size:16.5px}
+th,td{border:2px solid var(--rule); padding:9px 11px; text-align:left; vertical-align:top}
+th{background:#EFE9DA; font-weight:700; font-size:15px; color:var(--teal-deep)}
+td.fill{background:#FBF9F3; min-width:100px}
+.exits{display:grid; gap:14px; grid-template-columns:1fr}
+@media(min-width:760px){.exits{grid-template-columns:repeat(3,1fr)}}
+.exit{border:2px solid var(--rule); border-radius:5px; padding:16px}
+.exit .tag{
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.1em;
+  text-transform:uppercase; margin:0 0 8px; font-weight:700;
+}
+.exit.floor{border-top:6px solid var(--green)}
+.exit.floor .tag{color:var(--green)}
+.exit.middle{border-top:6px solid var(--ochre-line)}
+.exit.middle .tag{color:var(--ochre)}
+.exit.stretch{border-top:6px solid var(--clay)}
+.exit.stretch .tag{color:var(--clay)}
+details.teacher{
+  background:var(--card); border:2px solid var(--rule);
+  border-left:8px solid var(--clay); border-radius:6px;
+  padding:18px 22px; margin:0 0 20px;
+}
+details.teacher summary{
+  cursor:pointer; font-family:'Bricolage Grotesque','DM Sans',sans-serif;
+  font-weight:700; font-size:21px; color:var(--clay);
+}
+details.teacher[open] summary{margin-bottom:14px}
+.note{
+  font-size:16.5px; color:var(--ink-soft); border-left:4px solid var(--rule);
+  padding-left:14px; margin:0 0 14px;
+}
+.pager{
+  max-width:1080px; margin:0 auto; padding:8px 22px 34px;
+  display:flex; justify-content:space-between; gap:12px;
+  font-family:'JetBrains Mono',monospace; font-size:14px;
+}
+.pager a{
+  color:var(--teal); text-decoration:none; font-weight:700;
+  border:2px solid var(--rule); background:var(--card);
+  border-radius:4px; padding:10px 14px;
+}
+.pager a:hover{background:#EFE9DA}
+footer{
+  background:#EAE4D5; border-top:4px solid var(--teal); padding:22px 22px 36px;
+  font-size:15px; color:var(--ink-soft);
+}
+footer a{color:var(--teal); font-weight:700}
+a{color:var(--teal)}
+.toolbar{display:flex; gap:12px; flex-wrap:wrap; margin:0 0 20px}
+a.btn{
+  display:inline-block; font-family:'DM Sans',sans-serif; font-size:17px; font-weight:700;
+  background:var(--teal); color:#FFFDF7; text-decoration:none; border-radius:4px;
+  padding:12px 20px; border:2px solid var(--teal);
+}
+a.btn:hover{background:var(--teal-deep)}
+a.btn.quiet{background:var(--card); color:var(--teal)}
+a.btn.quiet:hover{background:#EFE9DA}
+.grid2{display:grid; gap:16px; grid-template-columns:1fr}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.card{border:2px solid var(--rule); border-radius:5px; padding:16px; background:#FFFDF7}
+.card h3{margin-bottom:8px}
+.sessionlist{list-style:none; padding:0; margin:0}
+.sessionlist li{
+  border:2px solid var(--rule); border-left:8px solid var(--teal);
+  border-radius:5px; margin:0 0 12px; padding:14px 16px;
+  display:flex; gap:16px; align-items:flex-start; background:#FFFDF7;
+}
+.sessionlist .n{
+  font-family:'JetBrains Mono',monospace; font-size:24px; font-weight:700;
+  color:var(--teal); min-width:38px;
+}
+.sessionlist a{font-weight:700; text-decoration:none; font-size:19px}
+.sessionlist .meta{
+  font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ink-soft);
+  display:block; margin-top:4px;
+}
+.bonus{border-left-color:var(--clay)}
+.bonus .n{color:var(--clay)}
+.flag{
+  background:#F7E4E1; border:2px solid var(--clay); border-left:8px solid var(--clay);
+  border-radius:5px; padding:14px 16px; margin:0 0 18px; font-size:16.5px;
+  color:#3A1512;
+}
+.stamp{
+  border:3px dashed #BFB49A; border-radius:5px; padding:14px;
+  font-size:15px; min-height:100px; background:#FFFDF7;
+}
+.stampgrid{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+@media(min-width:820px){.stampgrid{grid-template-columns:repeat(3,1fr)}}
+.stamp .no{
+  font-family:'JetBrains Mono',monospace; color:var(--ochre); font-size:12.5px;
+  letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:6px;
+  font-weight:700;
+}
+@media (max-width:760px){
+  pre{font-size:15px}
+  /* a wide table scrolls inside itself instead of widening the page */
+  table{display:block; overflow-x:auto; max-width:100%}
+  table tbody{display:table; width:100%}
+}
+@media print{
+  body{background:#fff; font-size:11pt}
+  header.top{background:#fff; color:#111; border-bottom:3px solid #111}
+  header.top h1,header.top .sub,header.top .eyebrow,.pill b{color:#111}
+  .pill{border-color:#666}
+  footer,.pager,details.teacher{background:#fff}
+  section,.stamp,.card{background:#fff; break-inside:avoid}
+  .noprint,.toolbar{display:none}
+  a{color:#111}
+  /* printed code keeps its old size, so printed pages and PDFs do not reflow */
+  pre{font-size:15.5px}
+  pre.py{background:#fff; border:1px solid #999}
+}
+</style>
+<style>
+img.shot{display:block; width:100%; height:auto; border:2px solid var(--rule); border-radius:4px; margin:0 0 16px}
+.figure{margin:0 0 16px; max-width:560px}
+.figure svg{display:block; width:100%; height:auto}
+.idea{border:2px solid var(--rule); border-left:8px solid var(--teal); border-radius:5px;
+  padding:14px 16px; margin:0 0 16px; background:#FFFDF7}
+.idea p:last-child{margin-bottom:0}
+ol.plan li{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><p class="eyebrow">Python pygame &middot; Beginner &middot; Part 2 of 4</p><h1>Starry night</h1><p class="sub">Make 150 stars twinkle by changing a number a little, 60 times a second.</p><div class="dates"><span class="pill"><b>Length</b> 40 minutes</span><span class="pill"><b>New</b> 4 items</span><span class="pill"><b>Your file</b> <code>Jonathan_stars.py</code></span></div></div></header><main><div class="wrap"><section><h2>What is new in this part</h2><p>grey as three equal numbers, the update part and the draw part of the frame loop, a number that goes up and down between two limits, <code>random.choice</code>.</p><p><b>Used again from earlier today:</b> a list of lists, the frame loop, <code>pygame.draw.circle</code>, <code>random.randint</code>.</p></section><section class="opener"><p class="chunk-no">Quick check &middot; 3 minutes</p><h2>Two questions about part 1</h2><p>Answer with a neighbour before you pick.</p><div class="predict ladder"><p class="q"><b>Check 1.</b> In a pygame window, where is the point (0, 0)?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p2-ck1-a" aria-controls="pygame-p2-ck1-a" aria-expanded="false" data-show="A.  The bottom left corner" data-hide="A.  The bottom left corner">A.  The bottom left corner</button><div class="ans no" id="pygame-p2-ck1-a"><p><b>Not this one.</b> y is counted from the top edge, so y = 0 is at the top.</p></div><button class="rev" data-target="pygame-p2-ck1-b" aria-controls="pygame-p2-ck1-b" aria-expanded="false" data-show="B.  The centre of the window" data-hide="B.  The centre of the window">B.  The centre of the window</button><div class="ans no" id="pygame-p2-ck1-b"><p><b>Not this one.</b> The centre of an 800 by 600 window is (400, 300).</p></div><button class="rev" data-target="pygame-p2-ck1-c" aria-controls="pygame-p2-ck1-c" aria-expanded="false" data-show="C.  The top left corner" data-hide="C.  The top left corner">C.  The top left corner</button><div class="ans yes" id="pygame-p2-ck1-c"><p><b>Yes.</b></p><p>x is counted from the left edge and y is counted from the top edge.</p></div></div></div><div class="predict ladder"><p class="q"><b>Check 2.</b> One frame draws a red circle and then a blue rectangle in the same place. What do you see there?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p2-ck2-a" aria-controls="pygame-p2-ck2-a" aria-expanded="false" data-show="A.  Purple, because the colours mix" data-hide="A.  Purple, because the colours mix">A.  Purple, because the colours mix</button><div class="ans no" id="pygame-p2-ck2-a"><p><b>Not this one.</b> A shape covers what is under it. The colours do not mix.</p></div><button class="rev" data-target="pygame-p2-ck2-b" aria-controls="pygame-p2-ck2-b" aria-expanded="false" data-show="B.  The blue rectangle, with the red circle hidden where they overlap" data-hide="B.  The blue rectangle, with the red circle hidden where they overlap">B.  The blue rectangle, with the red circle hidden where they overlap</button><div class="ans yes" id="pygame-p2-ck2-b"><p><b>Yes.</b></p><p>A shape drawn later covers an earlier shape in the same place.</p></div><button class="rev" data-target="pygame-p2-ck2-c" aria-controls="pygame-p2-ck2-c" aria-expanded="false" data-show="C.  The red circle, because it was first" data-hide="C.  The red circle, because it was first">C.  The red circle, because it was first</button><div class="ans no" id="pygame-p2-ck2-c"><p><b>Not this one.</b> The first shape drawn is underneath. The later shape covers it.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 1 of 3</p><h2>Grey: three numbers the same</h2><p>A colour is three numbers: red, green and blue, each from 0 to 255. When the three numbers are the same, the colour is a grey. <code>(255, 255, 255)</code> is white, the brightest grey. <code>(0, 0, 0)</code> is black. The bigger the number, the brighter the grey.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Starry night"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>), (<span class="hd">200</span>, <span class="hd">300</span>), <span class="hd">60</span>)
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, (<span class="hd">120</span>, <span class="hd">120</span>, <span class="hd">120</span>), (<span class="hd">400</span>, <span class="hd">300</span>), <span class="hd">60</span>)
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, (<span class="hd">40</span>, <span class="hd">40</span>, <span class="hd">40</span>), (<span class="hd">600</span>, <span class="hd">300</span>), <span class="hd">60</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> The three circles are greys. Their numbers are 255, 120 and 40, from left to right. Which circle will be the hardest to see on the dark sky?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p2-c1-a" aria-controls="pygame-p2-c1-a" aria-expanded="false" data-show="A.  They will look the same" data-hide="A.  They will look the same">A.  They will look the same</button><div class="ans no" id="pygame-p2-c1-a"><p><b>Not this one.</b> Each circle has a different number, so each one is a different grey.</p></div><button class="rev" data-target="pygame-p2-c1-b" aria-controls="pygame-p2-c1-b" aria-expanded="false" data-show="B.  The right circle, with 40" data-hide="B.  The right circle, with 40">B.  The right circle, with 40</button><div class="ans yes" id="pygame-p2-c1-b"><p><b>Yes.</b></p><p>40 is close to 0, so the right circle is nearly black, and the sky behind it is dark too.</p><p class="outlabel">What the window shows</p><img class="shot" style="max-width:min(100%,640px)" alt="What the window shows" src="data:image/png;base64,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YAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEBMYAEAxAQWAEDsf6askadQbfAUAAAAAElFTkSuQmCC"></div><button class="rev" data-target="pygame-p2-c1-c" aria-controls="pygame-p2-c1-c" aria-expanded="false" data-show="C.  The left circle, with 255" data-hide="C.  The left circle, with 255">C.  The left circle, with 255</button><div class="ans no" id="pygame-p2-c1-c"><p><b>Not this one.</b> 255 is the largest value a colour number can have, so the left circle is white.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 2 of 3</p><h2>Update, then draw</h2><p>This program has one big star, kept in a list: <code>[400, 300, 60, 250]</code>. Those are its x, its y, its size and its glow. The <b>glow</b> is the number used for all three numbers of its colour. The names <code>X</code>, <code>Y</code>, <code>SIZE</code> and <code>GLOW</code> are the four positions in the list.</p><p>The frame loop now has two parts, each marked with a comment. Under <code># update</code> are the lines that change the numbers. Under <code># draw</code> are the lines that draw whatever the numbers are now. Every frame does the update part first and the draw part after it.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+<span class="hn">GLOW</span> = <span class="hd">3</span>
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Starry night"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">star</span> = [<span class="hd">400</span>, <span class="hd">300</span>, <span class="hd">60</span>, <span class="hd">250</span>]
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] - <span class="hd">2</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig">    </span><span class="hv">color</span> = (<span class="hv">star</span>[<span class="hn">GLOW</span>], <span class="hv">star</span>[<span class="hn">GLOW</span>], <span class="hv">star</span>[<span class="hn">GLOW</span>])
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hv">color</span>, (<span class="hv">star</span>[<span class="hn">X</span>], <span class="hv">star</span>[<span class="hn">Y</span>]), <span class="hv">star</span>[<span class="hn">SIZE</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> <code>star[GLOW]</code> starts at 250. Each frame subtracts 2 from it. What is <code>star[GLOW]</code> after 60 frames?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p2-c2-a" aria-controls="pygame-p2-c2-a" aria-expanded="false" data-show="A.  130" data-hide="A.  130">A.  130</button><div class="ans yes" id="pygame-p2-c2-a"><p><b>Yes.</b></p><p>60 frames subtract 2 each, which is 120 in all, and 250 - 120 = 130. The star gets dimmer for as long as the program runs.</p><p class="outlabel">The window after 60 frames</p><img class="shot" style="max-width:min(100%,640px)" alt="The window after 60 frames" src="data:image/png;base64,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FBBYAAAxgQXYuJQME5gEFgBATmABAMQEFjBNHrYixgj8JrAAAGICC/jD9uVOBgh8EFgAADGBBfxlB3MzowM+E1jAP4TCDQwNOCKwAABiAgs4Zh9zFeMCvhJYwAmiYSaDAk4SWAAAMYEFnGY3c5ERAd8RWMC3BMQZhgOcIbCAc2TEScYCnCewAABiAgu4wLbmiIEAFwks4DJJ8cEogDkEFjCLsJgMAZhNYAFzDZ4Xg18fuIrAAq4wbGQMe3HgNgILuM6AqTHglYE7CSzgakMFx1CXBSovh8Pb1mcAntXr68+tj7AgaQXczAYLuN2OE2THVwNWILCAu+wyRHZ5KWBNngiBxj6eC6UVkLDBAho7SJMdXAF4EDZYQOwZV1nSCmjZYAGxp4uVpzsw8PhssIClPP4qS1oBCxFYwLIeM7OkFbAogQWs5BFKS1cB6xBYwKq2yixpBaxJYAHbWKe0dBWwCYEFbK+NLVEFbE5gAY9ofnLJKeABCSwAgJg/GgUAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiAksAICYwAIAiP0PfrLniavDlcQAAAAASUVORK5CYII="><p class="outlabel">star[GLOW] after 60 frames</p><pre class="out">frame 60: 130</pre><p>Leave the program running and it stops with an error. After 125 frames the glow is 0. The next frame makes it -2, and a colour number cannot be less than 0.</p><p class="outlabel">The last line of the error</p><pre class="out">ValueError: invalid color argument</pre></div><button class="rev" data-target="pygame-p2-c2-b" aria-controls="pygame-p2-c2-b" aria-expanded="false" data-show="B.  248" data-hide="B.  248">B.  248</button><div class="ans no" id="pygame-p2-c2-b"><p><b>Not this one.</b> That is the glow after one frame. The frame loop runs again and again, 60 times a second.</p></div><button class="rev" data-target="pygame-p2-c2-c" aria-controls="pygame-p2-c2-c" aria-expanded="false" data-show="C.  190" data-hide="C.  190">C.  190</button><div class="ans no" id="pygame-p2-c2-c"><p><b>Not this one.</b> That would be right if each frame subtracted 1. Each frame subtracts 2.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 3 of 3</p><h2>Dimmer, then brighter, then dimmer again</h2><p>The star now has a fifth number, its <b>change</b>: how much its glow changes in each frame. A change of 3 makes the star brighter. A change of -3 makes it dimmer.</p><p>Two gates in the update part keep the glow between two limits. When the glow is more than <code>BRIGHTEST</code>, the change is set to <code>-FADE</code>, so the star starts to get dimmer. When the glow is less than <code>DIMMEST</code>, the change is set to <code>FADE</code>, so the star starts to get brighter.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">FADE</span> = <span class="hd">3</span>
+<span class="hn">DIMMEST</span> = <span class="hd">60</span>
+<span class="hn">BRIGHTEST</span> = <span class="hd">250</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+<span class="hn">GLOW</span> = <span class="hd">3</span>
+<span class="hn">CHANGE</span> = <span class="hd">4</span>
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Starry night"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">star</span> = [<span class="hd">400</span>, <span class="hd">300</span>, <span class="hd">60</span>, <span class="hd">244</span>, <span class="hd">3</span>]
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] + <span class="hv">star</span>[<span class="hn">CHANGE</span>]
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &gt; <span class="hn">BRIGHTEST</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = -<span class="hn">FADE</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &lt; <span class="hn">DIMMEST</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = <span class="hn">FADE</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig">    </span><span class="hv">color</span> = (<span class="hv">star</span>[<span class="hn">GLOW</span>], <span class="hv">star</span>[<span class="hn">GLOW</span>], <span class="hv">star</span>[<span class="hn">GLOW</span>])
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hv">color</span>, (<span class="hv">star</span>[<span class="hn">X</span>], <span class="hv">star</span>[<span class="hn">Y</span>]), <span class="hv">star</span>[<span class="hn">SIZE</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> <code>star[GLOW]</code> starts at 244 and <code>star[CHANGE]</code> starts at 3. <code>BRIGHTEST</code> is 250. What is the largest value <code>star[GLOW]</code> reaches?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p2-c3-a" aria-controls="pygame-p2-c3-a" aria-expanded="false" data-show="A.  250" data-hide="A.  250">A.  250</button><div class="ans no" id="pygame-p2-c3-a"><p><b>Not this one.</b> At 250 the gate is False, because 250 is not more than 250. The glow goes up one more time.</p></div><button class="rev" data-target="pygame-p2-c3-b" aria-controls="pygame-p2-c3-b" aria-expanded="false" data-show="B.  255" data-hide="B.  255">B.  255</button><div class="ans no" id="pygame-p2-c3-b"><p><b>Not this one.</b> The glow goes up 3 at a time from 244, so it is 247, 250, 253. It turns round before 255.</p></div><button class="rev" data-target="pygame-p2-c3-c" aria-controls="pygame-p2-c3-c" aria-expanded="false" data-show="C.  253" data-hide="C.  253">C.  253</button><div class="ans yes" id="pygame-p2-c3-c"><p><b>Yes.</b></p><p>The glow goes 247, 250, 253. At 250 the gate <code>if star[GLOW] &gt; BRIGHTEST:</code> is still False, because 250 is not more than 250. At 253 the gate is True and the change becomes -3, so the next values are 250, 247, 244.</p><p class="outlabel">The window after 60 frames</p><img class="shot" style="max-width:min(100%,640px)" alt="The window after 60 frames" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAJYCAIAAAAVFBUnAAAMoUlEQVR4nO3cS1IbSRRAUXWHN+GJ98GuepfswyvpgR0yFkIqlW59VHnOGFDmG914Cfzz/ft/JwAAOv9ufQAAgKMRWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABATWAAAMYEFABD7tvUBAK54e/s58Svf338sehKAGQQWsL3pOTXleyUXsDmBBWzjmaia/pPFFrAJgQWsarmuuv1xSgtYk8ACVrJyWl39dJkFrENgAcvatqsuWGgB6xBYwFJ2lVYXLLSARQksoLfntPpIZgEL8Y9Ggdir1NXZyx0Y2D8bLCDzuqVilQW0bLCAxuvW1dkBrgDshA0W8KwjdYlVFpCwwQKecqS6OjvkpYA1CSxgvgOHyIGvBqzAEyEwxwj94bkQmM0GC3jYCHV1NtRlgYrAAh4zYHAMeGXgSQILeMCwqTHsxYF5BBYw1eCRMfj1gYcILGASeXEyBGAygQXcJyzOjAKYQmABd0iKCwYC3CWwAABiAgu4xbbmKmMBbhNYwJdkxA2GA9wgsIDrBMRdRgR8RWABAMQEFnCF3cxEBgVcJbCAS6LhIcYFfCawAABiAgv4i33MDIYGXBBYwB9CYTajAz4SWAAAMYEF/GYH8yQDBM4EFgBATGABp5PtS8QYgV8EFgBATGABAMQEFuBhq2SYwElgAQDkBBaMzsYlZ6SAwAIAiAksAICYwIKhecxaiMHC4AQWAEBMYAEAxAQWAEBMYMG4/J7QoowXRiawAABiAgsAICawAABiAgsAICawAABiAgsG5W/cVmDIMCyBBQAQE1gAADGBBQAQE1gAADGBBQAQE1gAADGBBQAQE1gAADGBBQAQE1gAADGBBQAQE1gAADGBBQAQE1gwqPf3H1sf4fgMGYYlsAAAYgILACAmsAAAYgILACAmsAAAYgILxuVv3BZlvDAygQUAEBNYAAAxgQUAEBNYMDS/J7QQg4XBCSwAgJjAAgCICSwYncesnJECAgsAICawABuXkmECJ4EFAJATWAAAMYEFnE4etiLGCPwisAAAYgIL+M325UkGCJwJLACAmMAC/rCDmc3ogI8EFvAXoTCDoQEXBBYAQExgAZfsYx5iXMBnAgu4QjRMZFDAVQILACAmsIDr7GbuMiLgKwIL+JKAuMFwgBsEFnCLjLjKWIDbBBYAQExgAXfY1lwwEOAugQXcJynOjAKYQmABkwiLkyEAkwksYKrB82Lw6wMPEVjAA4aNjGEvDswjsIDHDJgaA14ZeJLAAh42VHAMdVmg8m3rAwAv6Vd2vL393PogC5JWwGw2WMB8B06QA18NWIHAAp5yyBA55KWANXkiBJ51pOdCaQUkbLCAxgHS5ABXAHbCBgvIvO4qS1oBLRssIPZysfJyBwb2zwYL6L3KKktaAQsRWMBS9pxZ0gpYlMAClnVOmT2Ulq4C1iGwgJVsu9CSVsCaBBawqpUXWroK2ITAArbxMX3a2BJVwOYEFrC9z0k0PbnkFLBDAgvYI9kEvDT/aBQAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAICawAABiAgsAIPY/29P6Kk1S67AAAAAASUVORK5CYII="><p class="outlabel">star[GLOW] and star[CHANGE] after each of the first 7 frames</p><pre class="out">frame 1: (247, 3)
+frame 2: (250, 3)
+frame 3: (253, -3)
+frame 4: (250, -3)
+frame 5: (247, -3)
+frame 6: (244, -3)
+frame 7: (241, -3)</pre></div></div></div></section><section class="hinge"><p class="chunk-no">Before you build</p><h2>One question for the room</h2><div class="predict ladder"><p class="q"><b>Question.</b> You want the stars to twinkle more slowly. Which one change does that?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p2-hinge-a" aria-controls="pygame-p2-hinge-a" aria-expanded="false" data-show="A.  Change BRIGHTEST from 250 to 100" data-hide="A.  Change BRIGHTEST from 250 to 100">A.  Change BRIGHTEST from 250 to 100</button><div class="ans no" id="pygame-p2-hinge-a"><p><b>Not this one.</b> The stars would be dimmer, and each one would reach its limit sooner, so they would twinkle faster.</p></div><button class="rev" data-target="pygame-p2-hinge-b" aria-controls="pygame-p2-hinge-b" aria-expanded="false" data-show="B.  Change FADE from 3 to 1" data-hide="B.  Change FADE from 3 to 1">B.  Change FADE from 3 to 1</button><div class="ans yes" id="pygame-p2-hinge-b"><p><b>Yes.</b></p><p><code>FADE</code> is how much the glow changes in each frame. With 1, a star takes three times as many frames to go from dim to bright.</p></div><button class="rev" data-target="pygame-p2-hinge-c" aria-controls="pygame-p2-hinge-c" aria-expanded="false" data-show="C.  Change STAR_COUNT from 150 to 50" data-hide="C.  Change STAR_COUNT from 150 to 50">C.  Change STAR_COUNT from 150 to 50</button><div class="ans no" id="pygame-p2-hinge-c"><p><b>Not this one.</b> That makes fewer stars. Each star still changes by 3 in every frame.</p></div></div></div></section><section class="brief"><p class="chunk-no">Build &middot; 17 minutes</p><h2>Starry night</h2><p>You are making a sky of 150 stars that twinkle. Each star gets dimmer and brighter by itself, so the sky is never the same from one moment to the next.</p><p>Each star is a list of five numbers: its x, its y, its size, its glow, and its change. The stars start with different glows, and some start out getting brighter and some start out getting dimmer. <code>random.choice([-FADE, FADE])</code> picks one of the two values in the list.</p><p>Make a new file called <code>Jonathan_stars.py</code>. Type the program from the top line to the last line. Some lines are shown for you to type as they are. Each other line is a question: the line is shown with a blank, and you pick what goes in the blank before you type the line.</p><p class="note">Lines 1 to 27, new. Type these lines as they are.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">STAR_COUNT</span> = <span class="hd">150</span>
+<span class="hn">FADE</span> = <span class="hd">3</span>
+<span class="hn">DIMMEST</span> = <span class="hd">60</span>
+<span class="hn">BRIGHTEST</span> = <span class="hd">250</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+<span class="hn">GLOW</span> = <span class="hd">3</span>
+<span class="hn">CHANGE</span> = <span class="hd">4</span>
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Starry night"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">stars</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">STAR_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">1</span>, <span class="hd">3</span>)</code></pre><div class="predict ladder"><p class="q"><b>Line 28. What goes next?</b> Each star starts with a random glow between the two limits.</p><pre class="py"><code><span class="ig">    </span><span class="hv">glow</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hv">____</span>, <span class="hv">____</span>)</code></pre><p>Pick what goes in the two blanks.</p><div class="choices code"><button class="rev" data-target="pygame-p2-b1-l1-a" aria-controls="pygame-p2-b1-l1-a" aria-expanded="false" data-show="A.  first blank: 0    second blank: 255" data-hide="A.  first blank: 0    second blank: 255">A.  first blank: 0    second blank: 255</button><div class="ans no" id="pygame-p2-b1-l1-a"><p><b>Not this one.</b> A star could start at 254 with a change of 3. Its glow would be 257 in the first frame, and pygame would stop with an error.</p></div><button class="rev" data-target="pygame-p2-b1-l1-b" aria-controls="pygame-p2-b1-l1-b" aria-expanded="false" data-show="B.  first blank: DIMMEST    second blank: BRIGHTEST" data-hide="B.  first blank: DIMMEST    second blank: BRIGHTEST">B.  first blank: DIMMEST    second blank: BRIGHTEST</button><div class="ans yes" id="pygame-p2-b1-l1-b"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="hv">glow</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hn">DIMMEST</span>, <span class="hn">BRIGHTEST</span>)</code></pre><p><code>random.randint</code> takes the smallest value first and the largest second.</p></div><button class="rev" data-target="pygame-p2-b1-l1-c" aria-controls="pygame-p2-b1-l1-c" aria-expanded="false" data-show="C.  first blank: BRIGHTEST    second blank: DIMMEST" data-hide="C.  first blank: BRIGHTEST    second blank: DIMMEST">C.  first blank: BRIGHTEST    second blank: DIMMEST</button><div class="ans no" id="pygame-p2-b1-l1-c"><p><b>Not this one.</b> random.randint needs the smaller number first. With 250 and then 60, Python stops with an error.</p></div></div></div><p class="note">Line 29, new. Type this line as it is.</p><pre class="py"><code><span class="ig">    </span><span class="hv">change</span> = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hn">FADE</span>, <span class="hn">FADE</span>])</code></pre><div class="predict ladder"><p class="q"><b>Line 30. What goes next?</b> The five numbers go into the star in the order of their positions: <code>X</code>, <code>Y</code>, <code>SIZE</code>, <code>GLOW</code>, <code>CHANGE</code>.</p><pre class="py"><code><span class="ig">    </span><span class="hv">stars</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">____</span>, <span class="hv">____</span>, <span class="hv">change</span>])</code></pre><p>Pick what goes in the two blanks.</p><div class="choices code"><button class="rev" data-target="pygame-p2-b1-l2-a" aria-controls="pygame-p2-b1-l2-a" aria-expanded="false" data-show="A.  first blank: size    second blank: glow" data-hide="A.  first blank: size    second blank: glow">A.  first blank: size    second blank: glow</button><div class="ans yes" id="pygame-p2-b1-l2-a"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="hv">stars</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>, <span class="hv">glow</span>, <span class="hv">change</span>])</code></pre><p><code>SIZE</code> is position 2 and <code>GLOW</code> is position 3, so <code>size</code> comes before <code>glow</code>.</p></div><button class="rev" data-target="pygame-p2-b1-l2-b" aria-controls="pygame-p2-b1-l2-b" aria-expanded="false" data-show="B.  first blank: glow    second blank: size" data-hide="B.  first blank: glow    second blank: size">B.  first blank: glow    second blank: size</button><div class="ans no" id="pygame-p2-b1-l2-b"><p><b>Not this one.</b> The glow, a number from 60 to 250, would be used as the radius, so the window would fill with huge circles.</p></div><button class="rev" data-target="pygame-p2-b1-l2-c" aria-controls="pygame-p2-b1-l2-c" aria-expanded="false" data-show="C.  first blank: SIZE    second blank: GLOW" data-hide="C.  first blank: SIZE    second blank: GLOW">C.  first blank: SIZE    second blank: GLOW</button><div class="ans no" id="pygame-p2-b1-l2-c"><p><b>Not this one.</b> Those are the position numbers 2 and 3, not this star's own values. Every star would have size 2 and glow 3.</p></div></div></div><p class="note">Lines 32 to 39, new. Type these lines as they are.</p><pre class="py"><code><span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">star</span> <span class="hs">in</span> <span class="hv">stars</span>:</code></pre><div class="predict ladder"><p class="q"><b>Line 40. What goes next?</b> In every frame, the star's glow changes by the star's own change.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] + <span class="hv">star</span>[<span class="hv">____</span>]</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p2-b1-l3-a" aria-controls="pygame-p2-b1-l3-a" aria-expanded="false" data-show="A.  SIZE" data-hide="A.  SIZE">A.  SIZE</button><div class="ans no" id="pygame-p2-b1-l3-a"><p><b>Not this one.</b> That adds the star's size in every frame, so the star could only get brighter.</p></div><button class="rev" data-target="pygame-p2-b1-l3-b" aria-controls="pygame-p2-b1-l3-b" aria-expanded="false" data-show="B.  GLOW" data-hide="B.  GLOW">B.  GLOW</button><div class="ans no" id="pygame-p2-b1-l3-b"><p><b>Not this one.</b> That adds the glow to itself, which doubles it. It would pass 255 within three frames and pygame would stop with an error.</p></div><button class="rev" data-target="pygame-p2-b1-l3-c" aria-controls="pygame-p2-b1-l3-c" aria-expanded="false" data-show="C.  CHANGE" data-hide="C.  CHANGE">C.  CHANGE</button><div class="ans yes" id="pygame-p2-b1-l3-c"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] + <span class="hv">star</span>[<span class="hn">CHANGE</span>]</code></pre><p><code>star[CHANGE]</code> is 3 or -3, so this line makes the star a little brighter or a little dimmer.</p></div></div></div><div class="predict ladder"><p class="q"><b>Line 42. What goes next?</b> This gate is True when the star has become too bright.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] <span class="hv">____</span> <span class="hn">BRIGHTEST</span>:</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p2-b1-l4-a" aria-controls="pygame-p2-b1-l4-a" aria-expanded="false" data-show="A.  ==" data-hide="A.  ==">A.  ==</button><div class="ans no" id="pygame-p2-b1-l4-a"><p><b>Not this one.</b> The glow changes 3 at a time, so it can go from 248 to 251 and never be equal to 250.</p></div><button class="rev" data-target="pygame-p2-b1-l4-b" aria-controls="pygame-p2-b1-l4-b" aria-expanded="false" data-show="B.  &gt;" data-hide="B.  &gt;">B.  &gt;</button><div class="ans yes" id="pygame-p2-b1-l4-b"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &gt; <span class="hn">BRIGHTEST</span>:</code></pre><p>When the glow is more than <code>BRIGHTEST</code>, the star has to start getting dimmer.</p></div><button class="rev" data-target="pygame-p2-b1-l4-c" aria-controls="pygame-p2-b1-l4-c" aria-expanded="false" data-show="C.  &lt;" data-hide="C.  &lt;">C.  &lt;</button><div class="ans no" id="pygame-p2-b1-l4-c"><p><b>Not this one.</b> That is True for nearly every star all the time, so nearly every star would be told to get dimmer in every frame.</p></div></div></div><div class="predict ladder"><p class="q"><b>Line 43. What goes next?</b> The star is too bright. Set its change so that it starts to get dimmer.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = <span class="hv">____</span></code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p2-b1-l5-a" aria-controls="pygame-p2-b1-l5-a" aria-expanded="false" data-show="A.  -FADE" data-hide="A.  -FADE">A.  -FADE</button><div class="ans yes" id="pygame-p2-b1-l5-a"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = -<span class="hn">FADE</span></code></pre><p><code>FADE</code> is 3, so <code>-FADE</code> is -3. From the next frame the glow goes down by 3 each time.</p></div><button class="rev" data-target="pygame-p2-b1-l5-b" aria-controls="pygame-p2-b1-l5-b" aria-expanded="false" data-show="B.  FADE" data-hide="B.  FADE">B.  FADE</button><div class="ans no" id="pygame-p2-b1-l5-b"><p><b>Not this one.</b> That keeps the change at 3, so the glow keeps going up, passes 255, and pygame stops with an error.</p></div><button class="rev" data-target="pygame-p2-b1-l5-c" aria-controls="pygame-p2-b1-l5-c" aria-expanded="false" data-show="C.  0" data-hide="C.  0">C.  0</button><div class="ans no" id="pygame-p2-b1-l5-c"><p><b>Not this one.</b> With a change of 0 the star would stay at the same glow and stop twinkling.</p></div></div></div><p class="note">Lines 44 to 49, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &lt; <span class="hn">DIMMEST</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = <span class="hn">FADE</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">star</span> <span class="hs">in</span> <span class="hv">stars</span>:</code></pre><div class="predict ladder"><p class="q"><b>Line 50. What goes next?</b> The star's colour is a grey, so its three numbers are the same: this star's glow.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">color</span> = (<span class="hv">star</span>[<span class="hn">GLOW</span>], <span class="hv">star</span>[<span class="hn">GLOW</span>], <span class="hv">____</span>)</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p2-b1-l6-a" aria-controls="pygame-p2-b1-l6-a" aria-expanded="false" data-show="A.  GLOW" data-hide="A.  GLOW">A.  GLOW</button><div class="ans no" id="pygame-p2-b1-l6-a"><p><b>Not this one.</b> GLOW is the number 3, a position in the list. The blue number would be 3 for every star, so the stars would be yellow and not grey.</p></div><button class="rev" data-target="pygame-p2-b1-l6-b" aria-controls="pygame-p2-b1-l6-b" aria-expanded="false" data-show="B.  255" data-hide="B.  255">B.  255</button><div class="ans no" id="pygame-p2-b1-l6-b"><p><b>Not this one.</b> The blue number would be 255 all the time, so every star would be blue and could never get dim.</p></div><button class="rev" data-target="pygame-p2-b1-l6-c" aria-controls="pygame-p2-b1-l6-c" aria-expanded="false" data-show="C.  star[GLOW]" data-hide="C.  star[GLOW]">C.  star[GLOW]</button><div class="ans yes" id="pygame-p2-b1-l6-c"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">color</span> = (<span class="hv">star</span>[<span class="hn">GLOW</span>], <span class="hv">star</span>[<span class="hn">GLOW</span>], <span class="hv">star</span>[<span class="hn">GLOW</span>])</code></pre><p>With all three numbers equal to <code>star[GLOW]</code>, the star is a grey that is as bright as its glow.</p></div></div></div><p class="note">Lines 51 to 56, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hv">color</span>, (<span class="hv">star</span>[<span class="hn">X</span>], <span class="hv">star</span>[<span class="hn">Y</span>]), <span class="hv">star</span>[<span class="hn">SIZE</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="whole"><button class="rev" data-target="pygame-p2-b1-whole" aria-controls="pygame-p2-b1-whole" aria-expanded="false" data-show="Show the whole program" data-hide="Hide the whole program">Show the whole program</button><div class="ans" id="pygame-p2-b1-whole"><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">STAR_COUNT</span> = <span class="hd">150</span>
+<span class="hn">FADE</span> = <span class="hd">3</span>
+<span class="hn">DIMMEST</span> = <span class="hd">60</span>
+<span class="hn">BRIGHTEST</span> = <span class="hd">250</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+<span class="hn">GLOW</span> = <span class="hd">3</span>
+<span class="hn">CHANGE</span> = <span class="hd">4</span>
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Starry night"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">stars</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">STAR_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">1</span>, <span class="hd">3</span>)
+<span class="ig">    </span><span class="hv">glow</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hn">DIMMEST</span>, <span class="hn">BRIGHTEST</span>)
+<span class="ig">    </span><span class="hv">change</span> = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hn">FADE</span>, <span class="hn">FADE</span>])
+<span class="ig">    </span><span class="hv">stars</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>, <span class="hv">glow</span>, <span class="hv">change</span>])
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">star</span> <span class="hs">in</span> <span class="hv">stars</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] + <span class="hv">star</span>[<span class="hn">CHANGE</span>]
+<span class="ig"></span><span class="ig"></span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &gt; <span class="hn">BRIGHTEST</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = -<span class="hn">FADE</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &lt; <span class="hn">DIMMEST</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = <span class="hn">FADE</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">star</span> <span class="hs">in</span> <span class="hv">stars</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">color</span> = (<span class="hv">star</span>[<span class="hn">GLOW</span>], <span class="hv">star</span>[<span class="hn">GLOW</span>], <span class="hv">star</span>[<span class="hn">GLOW</span>])
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hv">color</span>, (<span class="hv">star</span>[<span class="hn">X</span>], <span class="hv">star</span>[<span class="hn">Y</span>]), <span class="hv">star</span>[<span class="hn">SIZE</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre></div></div><h3>Check your run</h3><p>Fill in the Got column after you run your file.</p><table><tr><th>What to check</th><th>Expected</th><th>Got</th></tr><tr><td>How many stars</td><td>150</td><td class="fill"></td></tr><tr><td>What each star does</td><td>Gets dimmer and brighter, again and again</td><td class="fill"></td></tr><tr><td>Do all the stars change together?</td><td>No. Each star has its own glow and its own change</td><td class="fill"></td></tr><tr><td>Errors</td><td>None, however long it runs</td><td class="fill"></td></tr></table><button class="rev" data-target="pygame-p2-b-shot" aria-controls="pygame-p2-b-shot" aria-expanded="false" data-show="Show the finished window" data-hide="Hide the finished window">Show the finished window</button><div class="ans" id="pygame-p2-b-shot"><p class="outlabel">After 30 frames, on one run</p><img class="shot" style="max-width:min(100%,640px)" alt="After 30 frames, on one run" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAJYCAIAAAAVFBUnAAAanUlEQVR4nO3da6xdZZnA8bemIZN0RDM6ynGigJcqAhWGM1ykgCIE5GIlUBAIoCccq2hpUbnoBMEhTBR0gB5gBmqqHW5KJVBiGQwOl1CtdEDudKwSKMYRNWPQkcSYCZkPu7PYrlN2e/Z+9n7X5ff7tBa0Pc8n8ud53+49a2xsaWKbLVz4UumfrFr1qiyTAACVJQ5mppRTtair5csPWb78kNxTQFts3HjRxo0X5Z4CyKwGfVA1RVTVpa5KD8DwFGmlsaDlZuceoJZqkVZk97OfXZxSevvb/z73IACMmlBouMnJ75cegOGZO/f80gPQTrNccgcAiGWDBQAQTGABAAQTWAAAwQQW8datW7punbt9ALSXwCJYkVYaC4DWGiiwlizZYcmSHaJGoQFKUaWxAGin/gOrSCuNBQDQrc/AKkWVxhrcqlXHrVp1XO4pBrXffpf3eAWAlnAHi2BFVKkrAFqr/09y795aXXHF80HzAADUXv8brCKq1BU025lnvvHMM9+YewpooGOO+dMxx/wp9xSj8OijX3j00S/knmKkfBch0Et3Wi1b9quMk0DDdKfVrbdul3GSYetOq/e85x8zTjJK7mABwKiVFlct2WO1isACeim2VtZXQH+KrVV71lfJESEAZNGeI8J2ssECambevA3z5m3IPQUMqogqddVINlhAnXSn1WOP7ZJxEoAebLAAAIIJLKBOiq2V9RVQZbNzDwA00O23n5xS+tCHbhjGHy6tgOqzwQIACOaSOwA189RTF6SU3v3uL+UeBF6RDRbQv7VrF69duzj3FACV4w4WADVjd0X1OSJM3/jG4Smlj33sztyDAAAN4YgQACCYDRYAQDAbLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAALbijDNed8YZr9v2Xy+wAAB6KdJq2xtLYAEAvKJSVG1jYwksAIBgAgsA4BVdffV/93h9JQILAKCXIqq2sa5SSrPGxpYObR4AgDaywQIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAguAWlq9+qTVq0/KPQVsmcCqlg0bLtyw4cLcUwCNssceP9ljj5/kniJYkVYai2oSWBVSpJXGAuihFFUaiwoSWFVRiiqNBUR55JF3PvLIO3NP0b/lyw9ZvvyQ3FPAzAgsAKqrSKvuxlqw4MbuX1N6hSoQWFWxyy4X9ngFoFsRVeqKapo1NrY09wy8rHMyqK5osN12ezKl9MQTu+YehK076KDnU0r33bdD3jE6u6vJye/nHQNmRGABo9Opqw6NVX0VCSyoo9m5BwCgoqQV9M0dLGB0iq2V9RXQbDZYwEhJK6ANbLAAAIIJLKC9rrzygCuvPCD3FEADCSwAgGA+pgEAIJgNFozO2rWL165dnHsKAIZOYAEABHNECAAQLM8Ga82aU9esOTXLjwYAGLYMgVWklcYCABpp1IFViiqNBQA0j0vuAADBRh1YRx75rz1eAQAaIMMGq4gqdQUANJKPaQAACOYOFlAV4+NPj48/nXsKgAACC6iEIq00FtAAAgsAIJjAAirhwQffVnoAqK/ZuQcA2ExaAY0x4w3WxMSciYk5wxgFAKAZZhZYRVppLACAV+IOFgBAsJkF1ooVL5YeAAAo8UnuAADBmnZEePDBvzn44N/kngIAaLVGBVaRVhoLAOh26KG/PfTQ347sxzUqsAAApivSamSN1ajAuvvuvy49AFVzwQXvuuCCd+WeAmC4XHIHRqc7rb70pf/MOAnQNp3d1V13/dVofpzAAkZk+uJKYwFN1agjQgCAKhBYwIiU9lXWV0CDCSxgdIqoUldAs7mDBQAQzAYLACCYwAJq5qabPnzTTR/OPQVALwILqJMirTQWUB2LF79h8eI3dP8TgQUA0L8irbobS2ABdXLiibeVHgAyKi2uitfZOYYB6J+0AqrPBgsAoE9TU7/e4qvAapeJiTkTE3NyTwEAzVFEVXds+aDRFulOqxUrXsw4CQA0mw0WAEAwgdUixdbK+goAhsoRIQBAMBssAIBgAgsAIJjAAgAIJrAAKuS220687bYTc08BDEpgAVRFkVYaC+pOYAFUQimqNBbUmsACAAgmsAAq4cMfvqnHK1AvAgugKoqoUldQdz7JHaAGHn74vJTSnnt+OfcgwDaxwQIACGaDBQAQzAYLACCYwAIACCawSCml66476rrrjso9BQA0hMCCflx77QeuvfYDuacAoKJccocZ606rj3/83zNOAkA12WABAAQTWDBjxdbK+gqALXJECAAQzAYLACCYwAIACCawAACCCSwAgGACCwAgmMACIMDhh//u8MN/l3sKqAqBBcCgirTSWPS2887rd955fe4pRkFg8bJFi167aNFrc08BQDMVadWGxhJYbFaklcYCZurOO19TeoCWm517AACaQFqxVc88s3dnd/XMM3vnnmXofFXOnznttL9IKa1c+cfcg+TR2V1dc80LuQcBgHoTWC/r1FVHaxsLgLq79daPpJSOOeZbuQdpNXewYLiWLdt/2bL9c08BtEWnrrofyKJFgXX33YvuvntRj19QbK2srwCoo1JUaayM2nJE2J1WBx98TcZJgBFYu3ZxSmn+/Kncg8BITS8qB4W5tGiDBbREp666H6AlSjmlrjJqS2AVWyvrK2i2UlRpLNqmiCp1lVeLPgdLWtE2S5bskFK64orncw9CGx155B9SSmvW/GXuQdpIWlVBWzZYzNRZZ73prLPelHsK+tepq+6Hlijdu3INK4tOXXU/QNsILKBpiqhSV1mUokpj0U5t+VuE0EKOCMlielE5KKSFBBYAwbobS13RTo4IAQhWRJW6orVssAAAgtlgAQAEE1gAAMEEFgBAMIEFAPTvnHN2POecHXNPUTkCCwDoU5FWGqtEYAEA/ShFlcbqJrAAAIIJLICtWLZs/2XL9s89BVTOJZds6vHacgILAOhTEVXqqqSNn+T+859/NaX05jd/LvcgAEAztW6D1amr7gcAgFitCywAgGFrXWAVJ4OOCAGAIWnjHSwAgKFq3QYLAGDYBBYAQDCBBQAQTGABAAQTWAAAwQQWAEAwgQUAEExgAQAEE1gAAMEEFgBAMIEFABBMYAH077zzdj7vvJ1zT9Eip5yy3SmnbJd7Ctg6gQXQpyKtNBZtc9ll+1522b65p6i0WWNjS3PPAFA/06Pqy19+JsskMGLdaXXWWT/KOEmV2WABAAQTWAD9KO2rrK9oj2JrZX3VgyNCgP51DgrVFVAisAAAgjkiBAAIJrAAAIIJLACAYDUOrNtvP/n220/OPQUAQFmNAwuGZ/Xqk1avPin3FADUlb9FCGXdabVgwY0ZJwGgpmyw4M+UFlf2WAD0QWABAAQTWPBnSmeCjggB6IPAgrIiqtQVAP1xyR0AIJgNFlBpN9987M03H5t7CoCZEVhAdRVppbGAehFYAADBBBZQXccff0vpgTb75jc/+M1vfjD3FLBNXHIHoAa60+qjH/23jJPAtrDBAgAIJrAAqIFia2V9RS04IqQ5vvrVv0spfe5z/5F7EADazgYLACCYDRYAQDAbLACAYAILACCYwCKnU07Z7pRTtss9BQAEE1gAAMFccgcACGaDBQAQTGABsNnU1Pypqfm5p4AmEFgAwMzstNMDO+30QOd5/frPrl//2bzzVJA7WADAzHTq6tln9+lOq733/lq+iSpHYAEA/Zi+uNJYBUeEAADBBBYA0I/Svsr6qpvAAgD6VESVuipxBwvo3z33fCKl9P73/0vuQaBpDj/8dymlO+98Te5B6JMNFtCnTl11PwAhOnXV/UDtCCygH6Wo0lgQpRRVGqumBBYAtM5VVx141VUH5p6iyQQW0I/SvSvXsCBK6d6Va1g15ZJ7P2699SMppWOO+VbuQSAzl9xhSFxyrzuBNWOduurQWFARP/jBmSml/fdflnsQgJQcEQIAhLPB6ocjQgCgB4EFABDMESEAQDCBBQAQTGABAAQTWAAAwQQWAEAwgQUAEExgAQAEE1gAAMEEFgBAMIEFAK02Obn95OT2uadoGoEFAO1VpJXGiiWwAACCCSwAaK/ly39feiDErLGxpblnoOruuOO0lNIRR6zMPQgA1IMNFgBAMBssADb74Q+XpJTe+94rcg8CtWeDBUBK/19X3Q9QR5s2XbJp0yW5pxBYAEyLKo1FTRVplb2xBBYAQDCBBUD53pVrWNTUjjueU3rIxSV3ADZzyR2ixAfWnntuTCk9/PDc2D+WHlavPimltGDBjbkHAQBSckTYAJ266n4AAPKaHf4n2l0N2/ve96uU0r33vjH3IADAltlg1V5xMuiIEAAqwiV3AIBgNlgAAMEEFgBAMIEFABBMYAEAMebOfXju3IdzT1EJAgsACFCklcZKAgsAGFwpqjSWwGqRI4/8w5FH/iH3FADQfAILABjUxo179nhtoeZ80OgBB/xXSun++980o9+1ZMkOKaUrrnh+KDMBZNLffxJhQJ2TQXWVWr7B6tRV9wMA0LeNG/dUVx3xX/aci/9RAyj4TyLk1eoNVnEy6IgQAAjUnDtYAAAV0eoNFgDAMAgsAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIABvLAA5954IHP5J6iWgQWAa6++qCrrz4o9xQAZFCklcbqJrAAAIL5qhwAYCCd3dU++/xT7kEqRGABkFJKd911ekrp0EO/nnsQaAJHhABsrqvuB2AQAgug7UpRpbFgcAILACCYwAJou9K9K9ewYHACC4CXo0pdQQh/ixAAIJgNFgBAMIEFABBMYAEABBNYAADBBBYAQDCBBQAQTGABAAQTWAAAwQQWAEAwgQUAEExgAQAEE1gAAMEEFgBAMIEFABBMYAENtHLlEStXHpF7CqC9BBbQNEVaaSwgF4EFNEopqjQWkIXAglpavfqk1atPyj0FUG/XX3/09dcfnXuKZhJYUD9FWmms6U477Y4erwCjMWtsbGnuGYAZmB5VCxbcmGWSKuucDKorIJfZuQcAiCetgLwcEULNlPZV1lcAFVTXwLrjjtPuuOO03FNAHkVUqSuAaqrlHazutDriiJUZJwEAmK5+G6zS4soeCwComvoFFgBAxdUvsEpngo4IAYCqqV9gpa6oUlcAQAXV8pI7AECV1XKDBQBQZQILACCYwAIACCawAACCCSxgIFNT86em5ueeAqBaBBYAQDAf0wAAEMwGCwAgmMACAAj2qnnzNsybtyH3GAC02sUXz7v44nm5p4Cyww574bDDXujjN27eYGksAIBuRVr10VizDjvssM7TY4/tEjkUAEBtTY+q733vtdv+2zdvsNQVABBrfPzp8fGnc0+Rx6see2wXdQUA0K20r5rR+ir5HCwAgFfSOSicaV2llGYPYRgAgCboI606fA4WAEAwgQUAEExgAUDlTE3Nn5qan3sK+iewAACC+VuEAADBbLAAAIL1GVhPPHH+E0+cHzsKAEAz9BNYRVppLACA6WYcWKWo0lgAACXuYAEABJtxYO2220U9Xlvi3ns/ee+9n8w9BQBQUf1ssIqoam1dlR4AALr5HKyZmR5V73vfP2eZZBDr1382pbT33l/LPQjQp4mJOSmlFStezD0IsGXuYAHUTKeuuh+AqrHBmrHuJVYd11dArU2PKnssqCAbrBkrokpdAQBbZIMFUDPdSyzrK6gmGyyAmimiSl1BZdlgAS978MGzU0rj45fmHqTeFi16bUrpmmteyD0IkI0NFrBZp666H+hDp666H4AWElhAStOiSmNB3S1c+NLChS/lnqK9BBZApOJk0BEhtJk7WMBm3Vsr17AABmGDBWxWRJW6AhiQDRYAQDAbLICcJie3n5zcPvcUQDCBBQAQzBEhFXX++XNTShddtDH3IAAwYzZYAADBbLAAAILZYAEABBNYAADBBBYAMT7/+bd+/vNvzT0FVILAAgAI5pI7AEAwGywAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawBnLCCemEE3IPAcOxfPkhy5cfknsKgFoSWP0r0kpj0TxFWmksgD4ILACAYAKrf9/+dvkBGmNy8vulBwC23ayxsaW5ZwAAaBQbLCDAwoUvLVz4Uu4pAKpCYAEABHNECNBwDz10Tkppr70uyT0ItIgNFgBAMBssGLqdd16fUnrmmb1zDwLAiNhgwXB16qr7AYDGE1gwRKWo0lgALSGwAACCCSwYotK9K9ewAFpCYMFwFVGlrgDaY3buAaD5pBVA29hgjdquuz6x665P5J4CABgigTVSRVppLABoMIEFABBMYI3Uk0/uVnoAAJrHJfdRk1YA0Hg2WAAAwQQWAEAwgQUAEExgAQAEE1gA+U1MzJmYmJN7CiCMwALIrEgrjQWNIbAAcipFlcaCZhBYAGzF+PjT4+NP554C6kRgAeS0YsWLPV6roEgrjQXbTmABZFZEVQXrCujPrLGxpblnAKDSOrurBx98W+5BoDZ8FyEAWyGtYKYcEQIABBNYAADBBBYAQDCBBQAQTGABAAQTWAAAwQQWAEAwgQUAEExgAQAEE1gAAMEEFgBAMIEFABBMYAEABBNYAADBBBYAQDCBBQAQTGABAAQTWAAAwQQWAEAwgQUAEExgAQAEE1hVt3bt4rVrF+eeAgCYAYFVaUVaaSwAqBGBVV2lqNJYAFAXAgsAIJjAqq7586d6vAIAlSWwKq2IKnUFADUya2xsae4ZAAAaxQYLACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAKLFlm58oiVK4/IPQUAzSewAACCzRobW5p7BgCARrHBAgAIJrAAAIIJLACAYAILgJbaffendt/9qdxT0EwCC4A2KtJKYzEMAgsAIJjAAqCNHn/83aUHCDQ79wAAkIe0YnhssAAAggksAIBgVQmsG2740A03fCj3FAAAAaoSWAAAjeHLngEAgtlgAQAEE1gAAMEEFgBAMIEFABBMYAEABBNYAADBBBYAQDCBBQAQTGABAAQTWAAAwQQWAEAwgZXWrVu6bp0vZASAxrr88v0uv3y/Uf5EgQUANFmRVqNsrNkj+0mVtd9+l+ceAQBoFBssAKDJli5dV3oYgVljY64fAQBEssECAAgmsAAAggksAIBgAouRmpzcfnJy+9xTAMBwCSxGp0grjQVAs209sFatOm7VquNGMArNVooqjQUDmpiYMzExJ/cUwJZtJbCKtNJYANVRpJXGgmrqFVilqKpUY5199lvOPvstuadgBpYv/32PVwBoklrewSrSSmPVSxFV6goGtGLFi6UHoFJ6fRfhwoXf6d5aLVz4neHPQ8NJK4giraDKtrLBKqKqUnV16aXPlR4AAKrDdxECAASr5R0sAIAqE1gAAMEEFgBAMIEFAE2zadMlmzZdknuKVhNYAAzkssv2veyyfXNPwcuKtNJYGQksAPpXpJXGqohSVGmsXAQWAEAwgUW97b77U7vv/lTuKaC9zjrrR6UH8tpxx3N6vDIyPmiUGutOq8cff3fGSQAqpXMyqK4y6vVdhADM1M03H5tSOv74W3IPQqtJq+wcEVJjxdbK+oqK6NRV9wPQTo4IAWJMjyp7LGgtGywAoC1OP/3Vp5/+6hH8IIEFEKO0r7K+gqop0moEjdVPYN1yy/G33HJ8+CgAdVdElbpqraOOevGoo17MPQVbUIqqYTfWjAOrSCuNRX1deeUBV155QO4paKbjj79FXbVWkVYai5kFVimqatRY9913xn33nZF7CgAaqxRVGmtkFiz444IFf9zqL/v61/+nx2u4VtzBKtJKY9Hx6U/f/+lP3597CgBGqoiqYddV6uNjGrq3Vscee3P0PEPR3VUHHXR1xkkAqLtrrjk4pbRo0d3T/1X31uq7350zupmonhlvsIqoqktdpa6oUlcADKJTV90P3YqoUlf081U5NUqrgrQCYASkFR2tuIMFACGKk8EtHhFCwVflAAAEs8ECAAgmsAAAggksAIBgAgsAGKknn/zik09+MfcUwyWwAIDRKdKq2Y0lsAAAggksAGB0dt31H0oPjeRzsAAAgtlgAQAEE1gAAMEEFgBAMIFVM+94x4/f8Y4f554CAOhFYNVJkVYaCwCqLH9gzZ//i/nzf5F7CgCAMJkDq0grjbUtfvrTvy09AAAVlPNzsKZH1dq1f5NlEgCAxYvfkFKamvr14H9U/iNCAIDsOnXV/TCInIFV2ldZXwEAzZB5g1VElboCADIqTgZDjgh9FyEAsGUPPXROSmmvvS7JPUj9uIMFAGxBp666H9h2AgsAIJjAAgC2oDgZdETYB3ewAACCNXmDNXfuw3PnPpx7CgCgdZocWAAAWczOPcAQbdy4Z+4RAIA2ssECAAgmsAAAggmsWlqz5tQ1a07NPQUAsGUCCwAgmM/BAgAIZoMFABBMYAEABBNYAADBBBYAQDCBBQAQTGABAAQTWAAAwQQWAEAwgQUAEExgAZvts8+z++zzbO4pAJpAYAEppVSklcYCGJzAAgAIJrCAlFJ64IGdSg8A9G127gGAqpBWAFEqtMFat27punVLc08BADCoCgUWQBs899ylzz13ae4pgOGaNTZmaQQwIt1p9Za3nJ1xEmCobLAAAIIJLIDRKbZW1lfQbI4IAQCC2WABAAQTWAAAwQQWAAzq5JNnn3yyz+7mZfULrAMP/OWBB/4y9xQAsFmRVhqLQv0CCwCg4vwtQgAYVGd3dcMN/9vj11x44S4ppQsv3DCimcjKMhMABtU7rWghGywAgGDuYAEABBNYAADBBBYAQDCBBQAQTGABAAQTWAAAwQQWAEAwgQUAEExgAQAEE1gAAMEEFgBAMIEFAM03Pv70+PjTuadoEYEFAA1XpNXgjXXuuTude+5Ogw7UAm0PrOuvP/r664/OPQUADEspqgZprCKtNNZWtTqwirTSWABN9alPvf5Tn3p97imaoBRVGqu39gZWKao0FkDzFGnV5sZ68MG39Xilt3vu+cQ993yij9/Y3sACgJYoomqQuvrKV57t8dpIRVr10Vj/B+z5h5XiHgqkAAAAAElFTkSuQmCC"><p class="outlabel">After 60 frames, on the same run</p><img class="shot" style="max-width:min(100%,640px)" alt="After 60 frames, on the same run" src="data:image/png;base64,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"></div></section><section><h2>Where you can stop</h2><p>All three are real places to stop. Nobody is behind for finishing at the floor.</p><div class="exits"><div class="exit floor"><p class="tag">Floor</p><p>Your file runs with no error and 150 stars twinkle.</p></div><div class="exit middle"><p class="tag">Middle</p><p>Change <code>STAR_COUNT</code>, <code>FADE</code>, <code>DIMMEST</code> and <code>BRIGHTEST</code>, one at a time, and run after each change. Say what each one did.</p></div><div class="exit stretch"><p class="tag">Stretch</p><p>Make the sky yours. Give the stars a colour other than grey by using a fixed number for one of the three numbers of <code>color</code>. Or bring the hill and the ground from your night scene into the draw part, after the loop that draws the stars.</p></div></div></section><section><h2>Big ideas in this part</h2><div class="idea"><p><b>Update, then draw.</b> Every frame changes the numbers and then draws them. The frame loop does this 60 times a second. Small changes that fast look like smooth movement.</p></div><div class="idea"><p><b>A number that goes back and forth between two limits.</b> The glow goes up until it passes one limit and down until it passes the other. Two gates set the direction.</p></div><p><a class="btn quiet" href="pygame_big_ideas.html?v=1">All the big ideas, and what else you can make with them</a></p></section><details class="teacher"><summary>Teacher panel</summary><h3>Timing, 40 minutes</h3><ul><li>0:00 Quick check, 3 min</li><li>0:03 Chunk 1, greys, 5 min</li><li>0:08 Chunk 2, update then draw, 6 min</li><li>0:14 Chunk 3, two limits, 7 min</li><li>0:21 Hinge question, 2 min</li><li>0:23 Build, 17 min</li></ul><p class="note">Pacing: stopping at an exit is a finish. The build is 51 lines. A student who types slowly can stop once the stars show and twinkle.</p><h3>What you will see, and what to do</h3><table><tr><th>In the room</th><th>Redirect</th></tr><tr><td><code>ValueError: invalid color argument</code></td><td>A glow has gone past 255 or below 0. Check the two gates and that the first sets <code>-FADE</code> and the second <code>FADE</code>.</td></tr><tr><td>The stars show but do not twinkle.</td><td>The glow line is not inside the <code>for</code> loop of the update part, or the update part is missing.</td></tr><tr><td><code>IndexError: list index out of range</code></td><td>A star was appended with fewer than five numbers. Compare the <code>append</code> line with the five position names.</td></tr><tr><td>All the stars get dim together.</td><td><code>glow</code> or <code>change</code> was set above the loop, so every star got the same value. Both lines belong inside the loop.</td></tr></table><h3>If time runs out</h3><p>Skip chunk 1 and say in one sentence that three equal numbers make a grey. Keep chunks 2 and 3: part 4 depends on them.</p><h3>Files</h3><p>Finished program: <a href="pygame_starry_night.py">pygame_starry_night.py</a>. The error in chunk 2 is real: the chunk 2 program was left to run for 200 frames.</p></details></div></main><nav class="pager"><a href="pygame_part1_window_and_shapes.html?v=1">&larr; The pygame window</a><a href="pygame_course_hub.html?v=1">Course home</a><a href="pygame_part3_snowfall.html?v=1">Snowfall &rarr;</a></nav><footer><div class="wrap"><p>Python pygame. A three-hour beginner course in four parts. Every program on these pages was run with pygame 2.6.1 when the pages were built, and each picture is what that run drew.</p></div></footer>
+<script>
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button.rev');
+  if(!b) return;
+  var t = document.getElementById(b.getAttribute('data-target'));
+  if(!t) return;
+  var open = t.classList.toggle('open');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = open ? b.getAttribute('data-hide') : b.getAttribute('data-show');
+  var group = b.closest('.choices');
+  if(!group || !open) return;
+  group.querySelectorAll('button.rev').forEach(function(o){
+    if(o === b) return;
+    var ot = document.getElementById(o.getAttribute('data-target'));
+    if(ot){ ot.classList.remove('open'); }
+    o.setAttribute('aria-expanded', 'false');
+  });
+});
+</script>
+</body>
+</html>

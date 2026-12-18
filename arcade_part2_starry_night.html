@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starry night | Python arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Lecture Light: built for a projector in a room with the lights on.
+   Light ground, near-black text, few accents, no hairlines. */
+:root{
+  --paper:#F4F0E6;
+  --card:#FFFDF7;
+  --ink:#17181B;
+  --ink-soft:#4A4D53;
+  --rule:#D3CBB8;
+  --teal:#0E4D52;
+  --teal-deep:#0A3A3E;
+  --clay:#9C2B22;
+  --ochre:#8A5A00;
+  --ochre-line:#D99B12;
+  --ochre-tint:#FBF2DC;
+  --green:#1D5B39;
+  --green-tint:#E8F1E9;
+  --green-ink:#122B1C;
+  --code-bg:#EDE7D9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'DM Sans',system-ui,sans-serif; font-size:18px; font-weight:500;
+  line-height:1.65;
+}
+header.top{
+  background:var(--teal); color:#FFFDF7;
+  border-bottom:6px solid var(--ochre-line); padding:30px 22px 26px;
+}
+.wrap{max-width:1080px; margin:0 auto}
+/* prose lines stay at reading length inside the wider column; code gets the width */
+p,li{max-width:72ch}
+.dates,.sessionlist li,.toolbar,.legend,.exits p,.card p,.stamp,.pill{max-width:none}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.14em;
+  text-transform:uppercase; color:#F2D89B; margin:0 0 10px; font-weight:700;
+}
+h1{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:800;
+  font-size:clamp(29px,4.8vw,44px); line-height:1.1; margin:0 0 10px;
+}
+h2{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:700;
+  font-size:25px; line-height:1.2; margin:0 0 12px; color:var(--teal-deep);
+}
+h3{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:700;
+  font-size:20px; margin:0 0 8px; color:var(--teal-deep);
+}
+header.top h1,header.top h2{color:#FFFDF7}
+.sub{color:#EAE3D2; margin:0 0 16px; font-size:19px; font-weight:400}
+.dates{
+  display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;
+  font-family:'JetBrains Mono',monospace; font-size:13.5px;
+}
+.pill{
+  border:2px solid rgba(255,253,247,.4); border-radius:999px; padding:5px 13px;
+  background:rgba(255,253,247,.08);
+}
+.pill b{color:#F2D89B; font-weight:700}
+main{padding:28px 22px 12px}
+section{
+  background:var(--card); border:2px solid var(--rule); border-radius:6px;
+  padding:22px 24px; margin:0 0 20px;
+}
+section.opener{border-left:8px solid var(--green)}
+.banner{margin:28px 0 18px; padding:22px 26px; border-radius:6px; color:#FFFDF7;
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:800;
+  font-size:clamp(26px,4.2vw,40px); line-height:1.15; text-align:center}
+.banner small{display:block; margin-top:6px; font-family:'DM Sans',sans-serif;
+  font-weight:600; font-size:clamp(16px,2.2vw,20px)}
+.banner.think{background:var(--teal-deep)}
+.banner.type{background:var(--green)}
+section.objectives p, section.objectives li{font-size:24px; line-height:1.45}
+section.objectives li{margin-bottom:10px}
+section.chunk{border-left:8px solid var(--ochre-line)}
+section.hinge{border-left:8px solid var(--clay)}
+section.brief{border-left:8px solid var(--teal)}
+section.extension{border-left:8px solid var(--clay)}
+.chunk-no{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ochre); margin:0 0 8px; font-weight:700;
+}
+/* the label above the first question of each part of a program written line by line */
+.chunk-no.part{margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin:0 0 8px}
+.sessionlist li{max-width:none}
+code,pre{
+  /* JetBrains Mono ligatures turn != into a slashed equals and <= into a single
+     glyph; students then type a character that does not exist. Keep every
+     operator as the keys that produce it. */
+  font-variant-ligatures:none; font-feature-settings:"liga" 0,"calt" 0,"dlig" 0;
+}
+code{
+  font-family:'JetBrains Mono',monospace; font-size:.9em; font-weight:700;
+  background:var(--code-bg); color:#1E2A2B;
+  padding:2px 6px; border-radius:3px;
+}
+pre{
+  /* 19px, a little over the 18px prose, so code reads from the back of the room */
+  font-family:'JetBrains Mono',monospace; font-size:19px; line-height:1.6;
+  background:var(--code-bg); color:var(--ink); border:2px solid var(--rule);
+  border-left:6px solid #B9AF96; border-radius:4px;
+  padding:16px 18px; overflow-x:auto; margin:0 0 16px; font-weight:500;
+}
+pre code{background:none; padding:0; border-radius:0; font-size:inherit; font-weight:inherit; color:inherit}
+/* Python code, colored the way VS Code's light theme colors it, on white. Each color
+   clears 7:1 on white (render.py checks), and the same colors print. Color only, never
+   bold or italic, so every character keeps its width. */
+pre.py{background:#FFFFFF; color:#1F1F1F}
+pre.py .hk{color:#8A00B0} pre.py .hs{color:#0000FF} pre.py .hf{color:#6A4E14} pre.py .hc{color:#135C70} pre.py .hv{color:#001080} pre.py .hn{color:#00579A} pre.py .hq{color:#A31515} pre.py .he{color:#B00000} pre.py .hd{color:#035F3E} pre.py .hm{color:#006400}
+/* Indent guides on every code block, the lines VS Code draws down each step of
+   indentation, so even a line shown on its own shows how far in it goes. Each
+   four-space step is one box with a thick dark bar down its left edge. The box holds
+   the step's four spaces, or on a blank line one space drawn by the CSS and not part
+   of the text, so it is exactly as tall as a line wherever it sits and the bars join
+   up from line to line. The spaces never wrap, even where the printed worksheets let
+   code wrap. A border rather than a shadow, so the bars print. */
+pre.py .ig{
+  display:inline-block; width:4ch; vertical-align:top; white-space:pre;
+  border-left:6px solid #595959;
+}
+pre.py .ig:empty::before{content:" "}
+pre.anatomy{background:#FFFDF7; border-left:6px solid var(--teal)}
+pre.anatomy .cond{background:#FBF2DC; border-bottom:3px solid var(--ochre-line); padding:1px 2px}
+pre.anatomy .blk{background:#E8F1E9; border-left:3px solid var(--green); padding:1px 2px}
+pre.anatomy .nm{background:#E3EDEE; border-bottom:3px solid var(--teal); padding:1px 2px}
+pre.anatomy .arg{background:#F7E4E1; border-bottom:3px solid var(--clay); padding:1px 2px}
+pre.anatomy .lbl{color:var(--ink-soft); font-weight:700}
+pre.anatomy .lbl-n{color:var(--teal)}
+pre.anatomy .lbl-a{color:var(--clay)}
+.legend i.n{background:#E3EDEE; border-bottom:3px solid var(--teal)}
+.legend i.a{background:#F7E4E1; border-bottom:3px solid var(--clay)}
+pre.anatomy .lbl-c{color:var(--ochre)}
+pre.anatomy .lbl-b{color:var(--green)}
+.legend{display:flex; flex-wrap:wrap; gap:10px 22px; font-size:16px; margin:0 0 16px}
+.legend span{display:inline-flex; align-items:center; gap:8px; margin-right:18px}
+.legend i{display:inline-block; width:22px; height:16px; border-radius:2px; margin-right:8px}
+.legend i.c{background:#FBF2DC; border-bottom:3px solid var(--ochre-line)}
+.legend i.b{background:#E8F1E9; border-left:3px solid var(--green)}
+pre.out{
+  background:var(--green-tint); border-color:#A9C6B2;
+  border-left:6px solid var(--green); color:var(--green-ink);
+}
+.outlabel{
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--green); margin:0 0 7px; font-weight:700;
+}
+.predict{
+  border:2px dashed var(--ochre); border-radius:5px;
+  padding:16px 18px; margin:0 0 16px; background:var(--ochre-tint);
+}
+.predict p{margin:0 0 12px}
+.predict .q{font-weight:700}
+button.rev{
+  font-family:'DM Sans',sans-serif; font-size:16px; font-weight:700;
+  background:var(--teal); color:#FFFDF7; border:0; border-radius:4px;
+  padding:10px 18px; cursor:pointer;
+}
+button.rev:hover{background:var(--teal-deep)}
+button.rev.hint{background:var(--card); color:var(--ochre); border:2px solid var(--ochre-line); margin:0 10px 10px 0}
+button.rev.hint:hover{background:var(--ochre-tint)}
+.hints .ans{margin:0 0 12px; padding-top:10px; border-top:2px solid var(--ochre-line)}
+.ladder .ans{margin:12px 0 0; padding-top:12px; border-top:2px solid var(--ochre-line)}
+.ladder .ans p{margin:0 0 12px}
+.ladder .ans pre{margin:0 0 12px}
+.ladder .q b{color:var(--clay)}
+/* a What goes next? question: the line with a blank, then one button for each choice */
+.choices button.rev{
+  display:block; width:100%; text-align:left; margin:0 0 10px;
+  background:var(--card); color:var(--ink); border:2px solid var(--teal);
+  font-size:18px; padding:12px 16px; white-space:pre-wrap;
+}
+.choices.code button.rev{font-family:'JetBrains Mono',monospace; font-variant-ligatures:none}
+.choices button.rev:hover{background:var(--ochre-tint)}
+.choices button.rev[aria-expanded="true"]{border-width:4px}
+.ladder .choices .ans{margin:0 0 14px; padding:10px 0 2px 14px; border-top:0}
+.ladder .choices .ans.yes{border-left:8px solid var(--green)}
+.ladder .choices .ans.no{border-left:8px solid var(--clay)}
+.sofar,.whole{margin:0 0 16px}
+.sofar .ans,.whole .ans{margin-top:12px; padding-top:0; border-top:0}
+.ans{display:none; margin-top:16px; padding-top:16px; border-top:2px solid var(--rule)}
+.ans.open{display:block}
+table{border-collapse:collapse; width:100%; margin:0 0 16px; font-size:16.5px}
+th,td{border:2px solid var(--rule); padding:9px 11px; text-align:left; vertical-align:top}
+th{background:#EFE9DA; font-weight:700; font-size:15px; color:var(--teal-deep)}
+td.fill{background:#FBF9F3; min-width:100px}
+.exits{display:grid; gap:14px; grid-template-columns:1fr}
+@media(min-width:760px){.exits{grid-template-columns:repeat(3,1fr)}}
+.exit{border:2px solid var(--rule); border-radius:5px; padding:16px}
+.exit .tag{
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.1em;
+  text-transform:uppercase; margin:0 0 8px; font-weight:700;
+}
+.exit.floor{border-top:6px solid var(--green)}
+.exit.floor .tag{color:var(--green)}
+.exit.middle{border-top:6px solid var(--ochre-line)}
+.exit.middle .tag{color:var(--ochre)}
+.exit.stretch{border-top:6px solid var(--clay)}
+.exit.stretch .tag{color:var(--clay)}
+details.teacher{
+  background:var(--card); border:2px solid var(--rule);
+  border-left:8px solid var(--clay); border-radius:6px;
+  padding:18px 22px; margin:0 0 20px;
+}
+details.teacher summary{
+  cursor:pointer; font-family:'Bricolage Grotesque','DM Sans',sans-serif;
+  font-weight:700; font-size:21px; color:var(--clay);
+}
+details.teacher[open] summary{margin-bottom:14px}
+.note{
+  font-size:16.5px; color:var(--ink-soft); border-left:4px solid var(--rule);
+  padding-left:14px; margin:0 0 14px;
+}
+.pager{
+  max-width:1080px; margin:0 auto; padding:8px 22px 34px;
+  display:flex; justify-content:space-between; gap:12px;
+  font-family:'JetBrains Mono',monospace; font-size:14px;
+}
+.pager a{
+  color:var(--teal); text-decoration:none; font-weight:700;
+  border:2px solid var(--rule); background:var(--card);
+  border-radius:4px; padding:10px 14px;
+}
+.pager a:hover{background:#EFE9DA}
+footer{
+  background:#EAE4D5; border-top:4px solid var(--teal); padding:22px 22px 36px;
+  font-size:15px; color:var(--ink-soft);
+}
+footer a{color:var(--teal); font-weight:700}
+a{color:var(--teal)}
+.toolbar{display:flex; gap:12px; flex-wrap:wrap; margin:0 0 20px}
+a.btn{
+  display:inline-block; font-family:'DM Sans',sans-serif; font-size:17px; font-weight:700;
+  background:var(--teal); color:#FFFDF7; text-decoration:none; border-radius:4px;
+  padding:12px 20px; border:2px solid var(--teal);
+}
+a.btn:hover{background:var(--teal-deep)}
+a.btn.quiet{background:var(--card); color:var(--teal)}
+a.btn.quiet:hover{background:#EFE9DA}
+.grid2{display:grid; gap:16px; grid-template-columns:1fr}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.card{border:2px solid var(--rule); border-radius:5px; padding:16px; background:#FFFDF7}
+.card h3{margin-bottom:8px}
+.sessionlist{list-style:none; padding:0; margin:0}
+.sessionlist li{
+  border:2px solid var(--rule); border-left:8px solid var(--teal);
+  border-radius:5px; margin:0 0 12px; padding:14px 16px;
+  display:flex; gap:16px; align-items:flex-start; background:#FFFDF7;
+}
+.sessionlist .n{
+  font-family:'JetBrains Mono',monospace; font-size:24px; font-weight:700;
+  color:var(--teal); min-width:38px;
+}
+.sessionlist a{font-weight:700; text-decoration:none; font-size:19px}
+.sessionlist .meta{
+  font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ink-soft);
+  display:block; margin-top:4px;
+}
+.bonus{border-left-color:var(--clay)}
+.bonus .n{color:var(--clay)}
+.flag{
+  background:#F7E4E1; border:2px solid var(--clay); border-left:8px solid var(--clay);
+  border-radius:5px; padding:14px 16px; margin:0 0 18px; font-size:16.5px;
+  color:#3A1512;
+}
+.stamp{
+  border:3px dashed #BFB49A; border-radius:5px; padding:14px;
+  font-size:15px; min-height:100px; background:#FFFDF7;
+}
+.stampgrid{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+@media(min-width:820px){.stampgrid{grid-template-columns:repeat(3,1fr)}}
+.stamp .no{
+  font-family:'JetBrains Mono',monospace; color:var(--ochre); font-size:12.5px;
+  letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:6px;
+  font-weight:700;
+}
+@media (max-width:760px){
+  pre{font-size:15px}
+  /* a wide table scrolls inside itself instead of widening the page */
+  table{display:block; overflow-x:auto; max-width:100%}
+  table tbody{display:table; width:100%}
+}
+@media print{
+  body{background:#fff; font-size:11pt}
+  header.top{background:#fff; color:#111; border-bottom:3px solid #111}
+  header.top h1,header.top .sub,header.top .eyebrow,.pill b{color:#111}
+  .pill{border-color:#666}
+  footer,.pager,details.teacher{background:#fff}
+  section,.stamp,.card{background:#fff; break-inside:avoid}
+  .noprint,.toolbar{display:none}
+  a{color:#111}
+  /* printed code keeps its old size, so printed pages and PDFs do not reflow */
+  pre{font-size:15.5px}
+  pre.py{background:#fff; border:1px solid #999}
+}
+</style>
+<style>
+img.shot{display:block; width:100%; height:auto; border:2px solid var(--rule); border-radius:4px; margin:0 0 16px}
+.figure{margin:0 0 16px; max-width:560px}
+.figure svg{display:block; width:100%; height:auto}
+.idea{border:2px solid var(--rule); border-left:8px solid var(--teal); border-radius:5px;
+  padding:14px 16px; margin:0 0 16px; background:#FFFDF7}
+.idea p:last-child{margin-bottom:0}
+ol.plan li{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><p class="eyebrow">Python arcade &middot; Beginner &middot; Part 2 of 4</p><h1>Starry night</h1><p class="sub">Make 150 stars twinkle by changing a number a little, 60 times a second.</p><div class="dates"><span class="pill"><b>Length</b> 40 minutes</span><span class="pill"><b>New</b> 4 items</span><span class="pill"><b>Your file</b> <code>Jonathan_stars.py</code></span></div></div></header><main><div class="wrap"><section><h2>What is new in this part</h2><p>a colour as four numbers, <code>on_update</code>, a number that goes up and down between two limits, <code>random.choice</code>.</p><p><b>Used again from earlier today:</b> a list of lists, <code>on_draw</code>, <code>draw_circle_filled</code>, <code>random.randint</code>.</p></section><section class="opener"><p class="chunk-no">Quick check &middot; 3 minutes</p><h2>Two questions about part 1</h2><p>Answer with a neighbour before you pick.</p><div class="predict ladder"><p class="q"><b>Check 1.</b> In an arcade window, where is the point (0, 0)?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="arcade-p2-ck1-a" aria-controls="arcade-p2-ck1-a" aria-expanded="false" data-show="A.  The centre of the window" data-hide="A.  The centre of the window">A.  The centre of the window</button><div class="ans no" id="arcade-p2-ck1-a"><p><b>Not this one.</b> The centre of an 800 by 600 window is (400, 300).</p></div><button class="rev" data-target="arcade-p2-ck1-b" aria-controls="arcade-p2-ck1-b" aria-expanded="false" data-show="B.  The bottom left corner" data-hide="B.  The bottom left corner">B.  The bottom left corner</button><div class="ans yes" id="arcade-p2-ck1-b"><p><b>Yes.</b></p><p>x is counted from the left edge and y is counted from the bottom edge.</p></div><button class="rev" data-target="arcade-p2-ck1-c" aria-controls="arcade-p2-ck1-c" aria-expanded="false" data-show="C.  The top left corner" data-hide="C.  The top left corner">C.  The top left corner</button><div class="ans no" id="arcade-p2-ck1-c"><p><b>Not this one.</b> y is counted from the bottom edge, so y = 0 is at the bottom.</p></div></div></div><div class="predict ladder"><p class="q"><b>Check 2.</b> <code>on_draw</code> draws a red circle and then a blue rectangle in the same place. What do you see there?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="arcade-p2-ck2-a" aria-controls="arcade-p2-ck2-a" aria-expanded="false" data-show="A.  The blue rectangle, with the red circle hidden where they overlap" data-hide="A.  The blue rectangle, with the red circle hidden where they overlap">A.  The blue rectangle, with the red circle hidden where they overlap</button><div class="ans yes" id="arcade-p2-ck2-a"><p><b>Yes.</b></p><p>A shape drawn later covers an earlier shape in the same place.</p></div><button class="rev" data-target="arcade-p2-ck2-b" aria-controls="arcade-p2-ck2-b" aria-expanded="false" data-show="B.  The red circle, because it was first" data-hide="B.  The red circle, because it was first">B.  The red circle, because it was first</button><div class="ans no" id="arcade-p2-ck2-b"><p><b>Not this one.</b> The first shape drawn is underneath. The later shape covers it.</p></div><button class="rev" data-target="arcade-p2-ck2-c" aria-controls="arcade-p2-ck2-c" aria-expanded="false" data-show="C.  Purple, because the colours mix" data-hide="C.  Purple, because the colours mix">C.  Purple, because the colours mix</button><div class="ans no" id="arcade-p2-ck2-c"><p><b>Not this one.</b> A solid shape covers what is under it. The colours do not mix.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 1 of 3</p><h2>A colour is four numbers</h2><p>A colour can be written as numbers in round brackets. The first three numbers are how much red, green and blue light the colour has, each from 0 to 255. <code>(255, 255, 255)</code> is white.</p><p>A fourth number says how solid the colour is, also from 0 to 255. At 255 the shape is solid. At a small number the shape is nearly see-through, so the dark sky shows through it and the shape looks dim. At 0 you cannot see the shape.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">arcade</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+
+
+<span class="hs">def</span> <span class="hf">on_draw</span>():
+<span class="ig">    </span><span class="hv">window</span>.<span class="hf">clear</span>(<span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">MIDNIGHT_BLUE</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_filled</span>(<span class="hd">200</span>, <span class="hd">300</span>, <span class="hd">60</span>, (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>))
+<span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_filled</span>(<span class="hd">400</span>, <span class="hd">300</span>, <span class="hd">60</span>, (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">120</span>))
+<span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_filled</span>(<span class="hd">600</span>, <span class="hd">300</span>, <span class="hd">60</span>, (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">40</span>))
+
+
+<span class="hv">window</span> = <span class="hc">arcade</span>.<span class="hf">open_window</span>(<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>, <span class="hq">"Starry night"</span>)
+<span class="hv">window</span>.<span class="hv">on_draw</span> = <span class="hf">on_draw</span>
+<span class="hc">arcade</span>.<span class="hf">run</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> The three circles are the same white. Their fourth numbers are 255, 120 and 40, from left to right. Which circle will be the hardest to see?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="arcade-p2-c1-a" aria-controls="arcade-p2-c1-a" aria-expanded="false" data-show="A.  The right circle, with 40" data-hide="A.  The right circle, with 40">A.  The right circle, with 40</button><div class="ans yes" id="arcade-p2-c1-a"><p><b>Yes.</b></p><p>40 is the smallest fourth number, so the right circle is the most see-through. The dark sky shows through it and it looks dim.</p><p class="outlabel">What the window shows</p><img class="shot" style="max-width:min(100%,640px)" alt="What the window shows" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAJYCAYAAACadoJwAAARw0lEQVR4nO3dMa4U1xZA0ebLY7AEocVALHk6BPZInDAdSx4IckjgSfAjJHgI011dteveW2vlSP3OSc6u6vd49fr1759uAAAAgf+d/QEAAIDrECAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAAJmfzv4AcLaPH//c9O/evPlj508C43n37re/t/y79+//+nXXDwIDevv253+2/LsPH/79Ze/PAjN59fr175/O/hBQ2BoajxImzGhraDxKmDCjraHxKGHCVQgQllUFx48IEkZUBcePCBJGVAXHjwgSViVAWMoo0fE9YoQzjRId3yNGONMo0fE9YoSVCBCmN3p0fI8YoTB6dHyPGKEwenR8jxhhdgKEac0aHi8JEY4wa3i8JEQ4wqzh8ZIQYVYChOmsEh4vCRH2sEp4vCRE2MMq4fGSEGE2AoRprBoeLwkRtlg1PF4SImyxani8JESYhQBheFcJj5eECPe4Sni8JES4x1XC4yUhwuj8T+gM7arxcbtd+2fnPleNj9vt2j8797lqfNxu1/7ZmYM3IAzJ8f01b0P4kuP7a96G8CXH99e8DWFE3oAwHPHxLTPhM/HxLTPhM/HxLTNhRN6AMAxH9n28DbkmR/Z9vA25Jkf2fbwNYRTegDAE8XE/s7oe8XE/s7oe8XE/s2IUAoTTOagfZ2bX4aB+nJldh4P6cWbGCAQIp3JIb2d263NIb2d263NIb2d2nE2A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CBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMv8H5dI1oM588V4AAAAASUVORK5CYII="></div><button class="rev" data-target="arcade-p2-c1-b" aria-controls="arcade-p2-c1-b" aria-expanded="false" data-show="B.  The left circle, with 255" data-hide="B.  The left circle, with 255">B.  The left circle, with 255</button><div class="ans no" id="arcade-p2-c1-b"><p><b>Not this one.</b> 255 is the largest value the fourth number can have, so the left circle is solid white.</p></div><button class="rev" data-target="arcade-p2-c1-c" aria-controls="arcade-p2-c1-c" aria-expanded="false" data-show="C.  They will look the same" data-hide="C.  They will look the same">C.  They will look the same</button><div class="ans no" id="arcade-p2-c1-c"><p><b>Not this one.</b> The first three numbers are the same, but the fourth number is different for each circle.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 2 of 3</p><h2>on_update changes a number, on_draw shows it</h2><p>This program has one big star, kept in a list: <code>[400, 300, 60, 250]</code>. Those are its x, its y, its size and its glow. The <b>glow</b> is the fourth number of its colour. The names <code>X</code>, <code>Y</code>, <code>SIZE</code> and <code>GLOW</code> are the four positions in the list.</p><p><code>on_update</code> is a second function that arcade calls about 60 times a second. arcade calls <code>on_update</code> first and <code>on_draw</code> after it, over and over. The numbers are changed in <code>on_update</code>, and <code>on_draw</code> draws whatever the numbers are now.</p><p>arcade gives <code>on_update</code> one value, the time since the last call. This program does not use it, but the function still has to accept it, so it has one parameter, <code>delta_time</code>.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">arcade</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+<span class="hn">GLOW</span> = <span class="hd">3</span>
+
+
+<span class="hs">def</span> <span class="hf">on_update</span>(<span class="hv">delta_time</span>):
+<span class="ig">    </span><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] - <span class="hd">2</span>
+
+
+<span class="hs">def</span> <span class="hf">on_draw</span>():
+<span class="ig">    </span><span class="hv">window</span>.<span class="hf">clear</span>(<span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">MIDNIGHT_BLUE</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hv">color</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>, <span class="hv">star</span>[<span class="hn">GLOW</span>])
+<span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_filled</span>(<span class="hv">star</span>[<span class="hn">X</span>], <span class="hv">star</span>[<span class="hn">Y</span>], <span class="hv">star</span>[<span class="hn">SIZE</span>], <span class="hv">color</span>)
+
+
+<span class="hv">star</span> = [<span class="hd">400</span>, <span class="hd">300</span>, <span class="hd">60</span>, <span class="hd">250</span>]
+
+<span class="hv">window</span> = <span class="hc">arcade</span>.<span class="hf">open_window</span>(<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>, <span class="hq">"Starry night"</span>)
+<span class="hv">window</span>.<span class="hv">on_update</span> = <span class="hf">on_update</span>
+<span class="hv">window</span>.<span class="hv">on_draw</span> = <span class="hf">on_draw</span>
+<span class="hc">arcade</span>.<span class="hf">run</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> <code>star[GLOW]</code> starts at 250. Each call of <code>on_update</code> subtracts 2 from it. What is <code>star[GLOW]</code> after 60 calls?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="arcade-p2-c2-a" aria-controls="arcade-p2-c2-a" aria-expanded="false" data-show="A.  248" data-hide="A.  248">A.  248</button><div class="ans no" id="arcade-p2-c2-a"><p><b>Not this one.</b> That is the glow after one call. on_update is called again and again, about 60 times a second.</p></div><button class="rev" data-target="arcade-p2-c2-b" aria-controls="arcade-p2-c2-b" aria-expanded="false" data-show="B.  190" data-hide="B.  190">B.  190</button><div class="ans no" id="arcade-p2-c2-b"><p><b>Not this one.</b> That would be right if each call subtracted 1. Each call subtracts 2.</p></div><button class="rev" data-target="arcade-p2-c2-c" aria-controls="arcade-p2-c2-c" aria-expanded="false" data-show="C.  130" data-hide="C.  130">C.  130</button><div class="ans yes" id="arcade-p2-c2-c"><p><b>Yes.</b></p><p>60 calls subtract 2 each, which is 120 in all, and 250 - 120 = 130. The star gets dimmer for as long as the program runs.</p><p class="outlabel">The window after 60 updates</p><img class="shot" style="max-width:min(100%,640px)" alt="The window after 60 updates" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAJYCAYAAACadoJwAAAOWklEQVR4nO3dMVLdSBRAUTM1m2A3Tr0bElbBgpx6Z0w8uCgDlm6/ls7JqdLvl7zb+sDD4+PT6zcAAIDAP6sfAAAAuA8BAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAAABkBAgAAZAQIAACQESAAAEBGgAAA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gIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgIwAAQAAMgIEAADICBAAACAjQAAAgMx/jnhEgvqzL1AAAAAASUVORK5CYII="><p class="outlabel">star[GLOW] after 60 updates</p><pre class="out">update 60: 130</pre><p>Leave the program running and it stops with an error. After 125 updates the glow is 0. The next update makes it -2, and a colour number cannot be less than 0. In the error, <code>a</code> is arcade's name for the fourth number of a colour.</p><p class="outlabel">The last line of the error</p><pre class="out">arcade.exceptions.ByteRangeError: a must be between 0 and 255, inclusive, not -2</pre></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 3 of 3</p><h2>Dimmer, then brighter, then dimmer again</h2><p>The star now has a fifth number, its <b>change</b>: how much its glow changes on each update. A change of 3 makes the star brighter. A change of -3 makes it dimmer.</p><p>Two gates in <code>on_update</code> keep the glow between two limits. When the glow is more than <code>BRIGHTEST</code>, the change is set to <code>-FADE</code>, so the star starts to get dimmer. When the glow is less than <code>DIMMEST</code>, the change is set to <code>FADE</code>, so the star starts to get brighter.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">arcade</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">FADE</span> = <span class="hd">3</span>
+<span class="hn">DIMMEST</span> = <span class="hd">60</span>
+<span class="hn">BRIGHTEST</span> = <span class="hd">250</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+<span class="hn">GLOW</span> = <span class="hd">3</span>
+<span class="hn">CHANGE</span> = <span class="hd">4</span>
+
+
+<span class="hs">def</span> <span class="hf">on_update</span>(<span class="hv">delta_time</span>):
+<span class="ig">    </span><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] + <span class="hv">star</span>[<span class="hn">CHANGE</span>]
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &gt; <span class="hn">BRIGHTEST</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = -<span class="hn">FADE</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &lt; <span class="hn">DIMMEST</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = <span class="hn">FADE</span>
+
+
+<span class="hs">def</span> <span class="hf">on_draw</span>():
+<span class="ig">    </span><span class="hv">window</span>.<span class="hf">clear</span>(<span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">MIDNIGHT_BLUE</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hv">color</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>, <span class="hv">star</span>[<span class="hn">GLOW</span>])
+<span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_filled</span>(<span class="hv">star</span>[<span class="hn">X</span>], <span class="hv">star</span>[<span class="hn">Y</span>], <span class="hv">star</span>[<span class="hn">SIZE</span>], <span class="hv">color</span>)
+
+
+<span class="hv">star</span> = [<span class="hd">400</span>, <span class="hd">300</span>, <span class="hd">60</span>, <span class="hd">244</span>, <span class="hd">3</span>]
+
+<span class="hv">window</span> = <span class="hc">arcade</span>.<span class="hf">open_window</span>(<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>, <span class="hq">"Starry night"</span>)
+<span class="hv">window</span>.<span class="hv">on_update</span> = <span class="hf">on_update</span>
+<span class="hv">window</span>.<span class="hv">on_draw</span> = <span class="hf">on_draw</span>
+<span class="hc">arcade</span>.<span class="hf">run</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> <code>star[GLOW]</code> starts at 244 and <code>star[CHANGE]</code> starts at 3. <code>BRIGHTEST</code> is 250. What is the largest value <code>star[GLOW]</code> reaches?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="arcade-p2-c3-a" aria-controls="arcade-p2-c3-a" aria-expanded="false" data-show="A.  255" data-hide="A.  255">A.  255</button><div class="ans no" id="arcade-p2-c3-a"><p><b>Not this one.</b> The glow goes up 3 at a time from 244, so it is 247, 250, 253. It turns round before 255.</p></div><button class="rev" data-target="arcade-p2-c3-b" aria-controls="arcade-p2-c3-b" aria-expanded="false" data-show="B.  253" data-hide="B.  253">B.  253</button><div class="ans yes" id="arcade-p2-c3-b"><p><b>Yes.</b></p><p>The glow goes 247, 250, 253. At 250 the gate <code>if star[GLOW] &gt; BRIGHTEST:</code> is still False, because 250 is not more than 250. At 253 the gate is True and the change becomes -3, so the next values are 250, 247, 244.</p><p class="outlabel">The window after 60 updates</p><img class="shot" style="max-width:min(100%,640px)" alt="The window after 60 updates" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAJYCAYAAACadoJwAAAOW0lEQVR4nO3dwVHdSBRAUTM1SZCE146BaIiOGLx2Qsx6cFEGLN1+LZ2zp0q/3+bd1gceHh+fX78BAAAE/ln9AAAAwH0IEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAzL+rHwCAuZ6evv/8ys+9vPz6cfSzAHAND4+Pz6+rHwKAtb4aGp8lTAAQIAA3VAXHnwgSgPsRIAA3MSU63iNGAO5BgABc2PToeI8YAbguAQJwQbuGx1tCBOB6BAjAhVwlPN4SIgDXIUAALuCq4fGWEAHYnwAB2NhdwuMtIQKwL/8JHWBTd42Pb9/u/dkBducNCMBmLN//520IwF68AQHYiPj4nTMB2Is3IAAbsGR/jLchAPN5AwIwnPj4OGcFMJ8AARjMQv15zgxgNgECMJRF+uucHcBcAgRgIAv033OGADMJEIBhLM7HcZYA8wgQgEEszMdzpgCzCBCAISzK53G2AHMIEIABLMjnc8YAMwgQgMUsxh1nDbCeAAFYyELcc+YAawkQgEUswus4e4B1BAgAAJARIAALuIFfzwwA1hAgADGL7xxmAdATIAAAQEaAAITcuM9jJgAtAQIQsejOZTYAHQECAABkBAhAwA37fGYE0BAgAABARoAAnMzN+j7MCuB8AgQAAMgIEIATuVHfj5kBnEuAAAAAGQECcBI36fsyO4DzCBAAACAjQAAAgIwAATiBr/DszwwBziFAAACAjAABAAAyAgTgYL66cx1mCXA8AQIAAGQECAAAkBEgAABARoAAHMjvDFyPmQIcS4AAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQJwEH8t6brMFuA4AgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEAAAICNAAACAjAABAAAyAgQAAMgIEICDvLz8+rH6GTiH2QIcR4AAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQJwIH8t6XrMFOBYAgQAAMgIEAAAICNAAACAjAABOJjfGbgOswQ4ngABAAAyAgQAAMgIEIAT+OrO/swQ4BwCBAAAyAgQAAAgI0AATuIrPPsyO4DzCBAAACAjQABO5CZ9P2YGcC4BAgAAZAQIwMncqO/DrADOJ0AAAICMAAEIuFmfz4wAGgIEAADICBCAiBv2ucwGoCNAAEIW3XnMBKAlQAAAgIwAAYi5cZ/DLAB6AgRgAYvvemYAsIYAAQAAMgIEYBE38Os4e4B1BAjAQhbhnjMHWEuAACxmIe44a4D1BAjAABbj8zljgBkECMAQFuTzOFuAOQQIwCAW5eM5U4BZBAjAMBbm4zhLgHkECMBAFue/5wwBZhIgAENZoL/O2QHMJUAABrNIf54zA5hNgAAMZ6H+OGcFMN/D4+Pz6+qHAOBjnp6+/1z9DBMJD4B9eAMCsBGL9u+cCcBevAEB2NTd34YID4A9eQMCsKk7L+B3/uwAu/MGBOAC7vI2RHgA7E+AAFzIVUNEeABchwABuKCrhIjwALgeAQJwYbuGiPAAuC4BAnAT02NEdADcgwABuKEpMSI6AO5HgACQBYngAECAAPCur4aJ0ADgPQIEAADI+E/oAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGQECAAAkBEgAABARoAAAAAZAQIAAGT+A5ZSRIL+CeW8AAAAAElFTkSuQmCC"><p class="outlabel">star[GLOW] and star[CHANGE] after each of the first 7 updates</p><pre class="out">update 1: (247, 3)
+update 2: (250, 3)
+update 3: (253, -3)
+update 4: (250, -3)
+update 5: (247, -3)
+update 6: (244, -3)
+update 7: (241, -3)</pre></div><button class="rev" data-target="arcade-p2-c3-c" aria-controls="arcade-p2-c3-c" aria-expanded="false" data-show="C.  250" data-hide="C.  250">C.  250</button><div class="ans no" id="arcade-p2-c3-c"><p><b>Not this one.</b> At 250 the gate is False, because 250 is not more than 250. The glow goes up one more time.</p></div></div></div></section><section class="hinge"><p class="chunk-no">Before you build</p><h2>One question for the room</h2><div class="predict ladder"><p class="q"><b>Question.</b> You want the stars to twinkle more slowly. Which one change does that?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="arcade-p2-hinge-a" aria-controls="arcade-p2-hinge-a" aria-expanded="false" data-show="A.  Change FADE from 3 to 1" data-hide="A.  Change FADE from 3 to 1">A.  Change FADE from 3 to 1</button><div class="ans yes" id="arcade-p2-hinge-a"><p><b>Yes.</b></p><p><code>FADE</code> is how much the glow changes on each update. With 1, a star takes three times as many updates to go from dim to bright.</p></div><button class="rev" data-target="arcade-p2-hinge-b" aria-controls="arcade-p2-hinge-b" aria-expanded="false" data-show="B.  Change STAR_COUNT from 150 to 50" data-hide="B.  Change STAR_COUNT from 150 to 50">B.  Change STAR_COUNT from 150 to 50</button><div class="ans no" id="arcade-p2-hinge-b"><p><b>Not this one.</b> That makes fewer stars. Each star still changes by 3 on every update.</p></div><button class="rev" data-target="arcade-p2-hinge-c" aria-controls="arcade-p2-hinge-c" aria-expanded="false" data-show="C.  Change BRIGHTEST from 250 to 100" data-hide="C.  Change BRIGHTEST from 250 to 100">C.  Change BRIGHTEST from 250 to 100</button><div class="ans no" id="arcade-p2-hinge-c"><p><b>Not this one.</b> The stars would be dimmer, and each one would reach its limit sooner, so they would twinkle faster.</p></div></div></div></section><section class="brief"><p class="chunk-no">Build &middot; 17 minutes</p><h2>Starry night</h2><p>You are making a sky of 150 stars that twinkle. Each star gets dimmer and brighter by itself, so the sky is never the same from one moment to the next.</p><p>Each star is a list of five numbers: its x, its y, its size, its glow, and its change. The stars start with different glows, and some start out getting brighter and some start out getting dimmer. <code>random.choice([-FADE, FADE])</code> picks one of the two values in the list.</p><p>Make a new file called <code>Jonathan_stars.py</code>. Type the program from the top line to the last line. Some lines are shown for you to type as they are. Each other line is a question: the line is shown with a blank, and you pick what goes in the blank before you type the line.</p><p class="note">Lines 1 to 19, new. Type these lines as they are.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">arcade</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">STAR_COUNT</span> = <span class="hd">150</span>
+<span class="hn">FADE</span> = <span class="hd">3</span>
+<span class="hn">DIMMEST</span> = <span class="hd">60</span>
+<span class="hn">BRIGHTEST</span> = <span class="hd">250</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+<span class="hn">GLOW</span> = <span class="hd">3</span>
+<span class="hn">CHANGE</span> = <span class="hd">4</span>
+
+
+<span class="hs">def</span> <span class="hf">on_update</span>(<span class="hv">delta_time</span>):
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">star</span> <span class="hs">in</span> <span class="hv">stars</span>:</code></pre><div class="predict ladder"><p class="q"><b>Line 20. What goes next?</b> On every update, the star's glow changes by the star's own change.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] + <span class="hv">star</span>[<span class="hv">____</span>]</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="arcade-p2-b1-l1-a" aria-controls="arcade-p2-b1-l1-a" aria-expanded="false" data-show="A.  CHANGE" data-hide="A.  CHANGE">A.  CHANGE</button><div class="ans yes" id="arcade-p2-b1-l1-a"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] + <span class="hv">star</span>[<span class="hn">CHANGE</span>]</code></pre><p><code>star[CHANGE]</code> is 3 or -3, so this line makes the star a little brighter or a little dimmer.</p></div><button class="rev" data-target="arcade-p2-b1-l1-b" aria-controls="arcade-p2-b1-l1-b" aria-expanded="false" data-show="B.  SIZE" data-hide="B.  SIZE">B.  SIZE</button><div class="ans no" id="arcade-p2-b1-l1-b"><p><b>Not this one.</b> That adds the star's size on every update, so the star could only get brighter.</p></div><button class="rev" data-target="arcade-p2-b1-l1-c" aria-controls="arcade-p2-b1-l1-c" aria-expanded="false" data-show="C.  GLOW" data-hide="C.  GLOW">C.  GLOW</button><div class="ans no" id="arcade-p2-b1-l1-c"><p><b>Not this one.</b> That adds the glow to itself, which doubles it. It would pass 255 within three updates and arcade would stop with an error.</p></div></div></div><div class="predict ladder"><p class="q"><b>Line 22. What goes next?</b> This gate is True when the star has become too bright.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] <span class="hv">____</span> <span class="hn">BRIGHTEST</span>:</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="arcade-p2-b1-l2-a" aria-controls="arcade-p2-b1-l2-a" aria-expanded="false" data-show="A.  &lt;" data-hide="A.  &lt;">A.  &lt;</button><div class="ans no" id="arcade-p2-b1-l2-a"><p><b>Not this one.</b> That is True for nearly every star all the time, so nearly every star would be told to get dimmer on every update.</p></div><button class="rev" data-target="arcade-p2-b1-l2-b" aria-controls="arcade-p2-b1-l2-b" aria-expanded="false" data-show="B.  ==" data-hide="B.  ==">B.  ==</button><div class="ans no" id="arcade-p2-b1-l2-b"><p><b>Not this one.</b> The glow changes 3 at a time, so it can go from 248 to 251 and never be equal to 250.</p></div><button class="rev" data-target="arcade-p2-b1-l2-c" aria-controls="arcade-p2-b1-l2-c" aria-expanded="false" data-show="C.  &gt;" data-hide="C.  &gt;">C.  &gt;</button><div class="ans yes" id="arcade-p2-b1-l2-c"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &gt; <span class="hn">BRIGHTEST</span>:</code></pre><p>When the glow is more than <code>BRIGHTEST</code>, the star has to start getting dimmer.</p></div></div></div><div class="predict ladder"><p class="q"><b>Line 23. What goes next?</b> The star is too bright. Set its change so that it starts to get dimmer.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = <span class="hv">____</span></code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="arcade-p2-b1-l3-a" aria-controls="arcade-p2-b1-l3-a" aria-expanded="false" data-show="A.  0" data-hide="A.  0">A.  0</button><div class="ans no" id="arcade-p2-b1-l3-a"><p><b>Not this one.</b> With a change of 0 the star would stay at the same glow and stop twinkling.</p></div><button class="rev" data-target="arcade-p2-b1-l3-b" aria-controls="arcade-p2-b1-l3-b" aria-expanded="false" data-show="B.  -FADE" data-hide="B.  -FADE">B.  -FADE</button><div class="ans yes" id="arcade-p2-b1-l3-b"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = -<span class="hn">FADE</span></code></pre><p><code>FADE</code> is 3, so <code>-FADE</code> is -3. From the next update the glow goes down by 3 each time.</p></div><button class="rev" data-target="arcade-p2-b1-l3-c" aria-controls="arcade-p2-b1-l3-c" aria-expanded="false" data-show="C.  FADE" data-hide="C.  FADE">C.  FADE</button><div class="ans no" id="arcade-p2-b1-l3-c"><p><b>Not this one.</b> That keeps the change at 3, so the glow keeps going up, passes 255, and arcade stops with an error.</p></div></div></div><p class="note">Lines 24 to 31, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &lt; <span class="hn">DIMMEST</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = <span class="hn">FADE</span>
+
+
+<span class="hs">def</span> <span class="hf">on_draw</span>():
+<span class="ig">    </span><span class="hv">window</span>.<span class="hf">clear</span>(<span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">MIDNIGHT_BLUE</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">star</span> <span class="hs">in</span> <span class="hv">stars</span>:</code></pre><div class="predict ladder"><p class="q"><b>Line 32. What goes next?</b> The star's colour is white, and its fourth number is this star's glow.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">color</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>, <span class="hv">____</span>)</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="arcade-p2-b1-l4-a" aria-controls="arcade-p2-b1-l4-a" aria-expanded="false" data-show="A.  star[GLOW]" data-hide="A.  star[GLOW]">A.  star[GLOW]</button><div class="ans yes" id="arcade-p2-b1-l4-a"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">color</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>, <span class="hv">star</span>[<span class="hn">GLOW</span>])</code></pre><p><code>star[GLOW]</code> is the glow of the star the loop is on now, so each star is drawn with its own glow.</p></div><button class="rev" data-target="arcade-p2-b1-l4-b" aria-controls="arcade-p2-b1-l4-b" aria-expanded="false" data-show="B.  GLOW" data-hide="B.  GLOW">B.  GLOW</button><div class="ans no" id="arcade-p2-b1-l4-b"><p><b>Not this one.</b> GLOW is the number 3, a position in the list. Every star would be drawn with a fourth number of 3, which is too dim to see.</p></div><button class="rev" data-target="arcade-p2-b1-l4-c" aria-controls="arcade-p2-b1-l4-c" aria-expanded="false" data-show="C.  stars[GLOW]" data-hide="C.  stars[GLOW]">C.  stars[GLOW]</button><div class="ans no" id="arcade-p2-b1-l4-c"><p><b>Not this one.</b> stars is the whole list of stars, so stars[GLOW] is one whole star, a list, and not a number.</p></div></div></div><p class="note">Lines 33 to 40, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_filled</span>(<span class="hv">star</span>[<span class="hn">X</span>], <span class="hv">star</span>[<span class="hn">Y</span>], <span class="hv">star</span>[<span class="hn">SIZE</span>], <span class="hv">color</span>)
+
+
+<span class="hv">stars</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">STAR_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">1</span>, <span class="hd">3</span>)</code></pre><div class="predict ladder"><p class="q"><b>Line 41. What goes next?</b> Each star starts with a random glow between the two limits.</p><pre class="py"><code><span class="ig">    </span><span class="hv">glow</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hv">____</span>, <span class="hv">____</span>)</code></pre><p>Pick what goes in the two blanks.</p><div class="choices code"><button class="rev" data-target="arcade-p2-b1-l5-a" aria-controls="arcade-p2-b1-l5-a" aria-expanded="false" data-show="A.  first blank: BRIGHTEST    second blank: DIMMEST" data-hide="A.  first blank: BRIGHTEST    second blank: DIMMEST">A.  first blank: BRIGHTEST    second blank: DIMMEST</button><div class="ans no" id="arcade-p2-b1-l5-a"><p><b>Not this one.</b> random.randint needs the smaller number first. With 250 and then 60, Python stops with an error.</p></div><button class="rev" data-target="arcade-p2-b1-l5-b" aria-controls="arcade-p2-b1-l5-b" aria-expanded="false" data-show="B.  first blank: 0    second blank: 255" data-hide="B.  first blank: 0    second blank: 255">B.  first blank: 0    second blank: 255</button><div class="ans no" id="arcade-p2-b1-l5-b"><p><b>Not this one.</b> A star could start at 254 with a change of 3. Its glow would be 257 on the first update, and arcade would stop with an error.</p></div><button class="rev" data-target="arcade-p2-b1-l5-c" aria-controls="arcade-p2-b1-l5-c" aria-expanded="false" data-show="C.  first blank: DIMMEST    second blank: BRIGHTEST" data-hide="C.  first blank: DIMMEST    second blank: BRIGHTEST">C.  first blank: DIMMEST    second blank: BRIGHTEST</button><div class="ans yes" id="arcade-p2-b1-l5-c"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="hv">glow</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hn">DIMMEST</span>, <span class="hn">BRIGHTEST</span>)</code></pre><p><code>random.randint</code> takes the smallest value first and the largest second.</p></div></div></div><p class="note">Line 42, new. Type this line as it is.</p><pre class="py"><code><span class="ig">    </span><span class="hv">change</span> = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hn">FADE</span>, <span class="hn">FADE</span>])</code></pre><div class="predict ladder"><p class="q"><b>Line 43. What goes next?</b> The five numbers go into the star in the order of their positions: <code>X</code>, <code>Y</code>, <code>SIZE</code>, <code>GLOW</code>, <code>CHANGE</code>.</p><pre class="py"><code><span class="ig">    </span><span class="hv">stars</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">____</span>, <span class="hv">____</span>, <span class="hv">change</span>])</code></pre><p>Pick what goes in the two blanks.</p><div class="choices code"><button class="rev" data-target="arcade-p2-b1-l6-a" aria-controls="arcade-p2-b1-l6-a" aria-expanded="false" data-show="A.  first blank: SIZE    second blank: GLOW" data-hide="A.  first blank: SIZE    second blank: GLOW">A.  first blank: SIZE    second blank: GLOW</button><div class="ans no" id="arcade-p2-b1-l6-a"><p><b>Not this one.</b> Those are the position numbers 2 and 3, not this star's own values. Every star would have size 2 and glow 3.</p></div><button class="rev" data-target="arcade-p2-b1-l6-b" aria-controls="arcade-p2-b1-l6-b" aria-expanded="false" data-show="B.  first blank: size    second blank: glow" data-hide="B.  first blank: size    second blank: glow">B.  first blank: size    second blank: glow</button><div class="ans yes" id="arcade-p2-b1-l6-b"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="hv">stars</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>, <span class="hv">glow</span>, <span class="hv">change</span>])</code></pre><p><code>SIZE</code> is position 2 and <code>GLOW</code> is position 3, so <code>size</code> comes before <code>glow</code>.</p></div><button class="rev" data-target="arcade-p2-b1-l6-c" aria-controls="arcade-p2-b1-l6-c" aria-expanded="false" data-show="C.  first blank: glow    second blank: size" data-hide="C.  first blank: glow    second blank: size">C.  first blank: glow    second blank: size</button><div class="ans no" id="arcade-p2-b1-l6-c"><p><b>Not this one.</b> The glow, a number from 60 to 250, would be used as the radius, so the window would fill with huge circles.</p></div></div></div><p class="note">Line 45, new. Type this line as it is.</p><pre class="py"><code><span class="hv">window</span> = <span class="hc">arcade</span>.<span class="hf">open_window</span>(<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>, <span class="hq">"Starry night"</span>)</code></pre><div class="predict ladder"><p class="q"><b>Line 46. What goes next?</b> This line tells arcade which function changes the numbers.</p><pre class="py"><code><span class="hv">window</span>.<span class="hv">on_update</span> = <span class="hv">____</span></code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="arcade-p2-b1-l7-a" aria-controls="arcade-p2-b1-l7-a" aria-expanded="false" data-show="A.  on_update" data-hide="A.  on_update">A.  on_update</button><div class="ans yes" id="arcade-p2-b1-l7-a"><p><b>Yes.</b></p><pre class="py"><code><span class="hv">window</span>.<span class="hv">on_update</span> = <span class="hf">on_update</span></code></pre><p>The name with no brackets is the function itself. arcade calls it about 60 times a second.</p></div><button class="rev" data-target="arcade-p2-b1-l7-b" aria-controls="arcade-p2-b1-l7-b" aria-expanded="false" data-show="B.  on_update()" data-hide="B.  on_update()">B.  on_update()</button><div class="ans no" id="arcade-p2-b1-l7-b"><p><b>Not this one.</b> The brackets call the function at once, with no value for delta_time, so Python stops with an error.</p></div><button class="rev" data-target="arcade-p2-b1-l7-c" aria-controls="arcade-p2-b1-l7-c" aria-expanded="false" data-show="C.  on_draw" data-hide="C.  on_draw">C.  on_draw</button><div class="ans no" id="arcade-p2-b1-l7-c"><p><b>Not this one.</b> Then arcade would call on_draw as the update and give it a value it does not accept, and Python would stop with an error.</p></div></div></div><p class="note">Lines 47 to 48, new. Type these lines as they are.</p><pre class="py"><code><span class="hv">window</span>.<span class="hv">on_draw</span> = <span class="hf">on_draw</span>
+<span class="hc">arcade</span>.<span class="hf">run</span>()</code></pre><div class="whole"><button class="rev" data-target="arcade-p2-b1-whole" aria-controls="arcade-p2-b1-whole" aria-expanded="false" data-show="Show the whole program" data-hide="Hide the whole program">Show the whole program</button><div class="ans" id="arcade-p2-b1-whole"><pre class="py"><code><span class="hk">import</span> <span class="hc">arcade</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">800</span>
+<span class="hn">HEIGHT</span> = <span class="hd">600</span>
+<span class="hn">STAR_COUNT</span> = <span class="hd">150</span>
+<span class="hn">FADE</span> = <span class="hd">3</span>
+<span class="hn">DIMMEST</span> = <span class="hd">60</span>
+<span class="hn">BRIGHTEST</span> = <span class="hd">250</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SIZE</span> = <span class="hd">2</span>
+<span class="hn">GLOW</span> = <span class="hd">3</span>
+<span class="hn">CHANGE</span> = <span class="hd">4</span>
+
+
+<span class="hs">def</span> <span class="hf">on_update</span>(<span class="hv">delta_time</span>):
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">star</span> <span class="hs">in</span> <span class="hv">stars</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">GLOW</span>] = <span class="hv">star</span>[<span class="hn">GLOW</span>] + <span class="hv">star</span>[<span class="hn">CHANGE</span>]
+<span class="ig"></span><span class="ig"></span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &gt; <span class="hn">BRIGHTEST</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = -<span class="hn">FADE</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">star</span>[<span class="hn">GLOW</span>] &lt; <span class="hn">DIMMEST</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">star</span>[<span class="hn">CHANGE</span>] = <span class="hn">FADE</span>
+
+
+<span class="hs">def</span> <span class="hf">on_draw</span>():
+<span class="ig">    </span><span class="hv">window</span>.<span class="hf">clear</span>(<span class="hc">arcade</span>.<span class="hc">color</span>.<span class="hn">MIDNIGHT_BLUE</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">star</span> <span class="hs">in</span> <span class="hv">stars</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">color</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>, <span class="hv">star</span>[<span class="hn">GLOW</span>])
+<span class="ig">    </span><span class="ig">    </span><span class="hc">arcade</span>.<span class="hf">draw_circle_filled</span>(<span class="hv">star</span>[<span class="hn">X</span>], <span class="hv">star</span>[<span class="hn">Y</span>], <span class="hv">star</span>[<span class="hn">SIZE</span>], <span class="hv">color</span>)
+
+
+<span class="hv">stars</span> = []
+<span class="hk">for</span> <span class="hv">i</span> <span class="hs">in</span> <span class="hc">range</span>(<span class="hn">STAR_COUNT</span>):
+<span class="ig">    </span><span class="hv">x</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">WIDTH</span>)
+<span class="ig">    </span><span class="hv">y</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">0</span>, <span class="hn">HEIGHT</span>)
+<span class="ig">    </span><span class="hv">size</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">1</span>, <span class="hd">3</span>)
+<span class="ig">    </span><span class="hv">glow</span> = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hn">DIMMEST</span>, <span class="hn">BRIGHTEST</span>)
+<span class="ig">    </span><span class="hv">change</span> = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hn">FADE</span>, <span class="hn">FADE</span>])
+<span class="ig">    </span><span class="hv">stars</span>.<span class="hf">append</span>([<span class="hv">x</span>, <span class="hv">y</span>, <span class="hv">size</span>, <span class="hv">glow</span>, <span class="hv">change</span>])
+
+<span class="hv">window</span> = <span class="hc">arcade</span>.<span class="hf">open_window</span>(<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>, <span class="hq">"Starry night"</span>)
+<span class="hv">window</span>.<span class="hv">on_update</span> = <span class="hf">on_update</span>
+<span class="hv">window</span>.<span class="hv">on_draw</span> = <span class="hf">on_draw</span>
+<span class="hc">arcade</span>.<span class="hf">run</span>()</code></pre></div></div><h3>Check your run</h3><p>Fill in the Got column after you run your file.</p><table><tr><th>What to check</th><th>Expected</th><th>Got</th></tr><tr><td>How many stars</td><td>150</td><td class="fill"></td></tr><tr><td>What each star does</td><td>Gets dimmer and brighter, again and again</td><td class="fill"></td></tr><tr><td>Do all the stars change together?</td><td>No. Each star has its own glow and its own change</td><td class="fill"></td></tr><tr><td>Errors</td><td>None, however long it runs</td><td class="fill"></td></tr></table><button class="rev" data-target="arcade-p2-b-shot" aria-controls="arcade-p2-b-shot" aria-expanded="false" data-show="Show the finished window" data-hide="Hide the finished window">Show the finished window</button><div class="ans" id="arcade-p2-b-shot"><p class="outlabel">After 30 updates, on one run</p><img class="shot" style="max-width:min(100%,640px)" alt="After 30 updates, on one run" src="data:image/png;base64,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"><p class="outlabel">After 60 updates, on the same run</p><img class="shot" style="max-width:min(100%,640px)" alt="After 60 updates, on the same run" src="data:image/png;base64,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H/rSz0z0uQz8HhAAACCMDQgAABBGgAAAAGEECAAAEEaAAAAAYQQIAAAQRoAAAABhBAgAABBGgAAAAGEECAAAEEaAAAAAYQQIAAAQpisD5MCBze8eOLD53dxzAAAA09OVAQIAAHSnOb29g8dyDwEAANSDDQgAABBGgAAAAGEECABAm9xzz+o999yzek/uOaDMBAgAQBs0h4cIgckJEAAAIIwAAQBog8HBx8+Z6DPw03wNLwAAEMYGBAAACCNAAACAMAIEAAAII0CgBlatmr9n1ar5vhISAMhOgAAAAGF8CxYAABDGBgQAAAgjQAAAgDACBAAACCNAAACAMAIEAAAII0AAAIAwAgQAAAgjQAAAgDACBAAACCNAAACAMAIEAAAII0AAAIAwAoQpe/LJa1568slrXso9BwAA3WtOb+/gsdxDUG6TRcell97/8dhJAADodjYgAABAGAECAACEESAAAEAYNyBMWXEL4vYDAICZEiAAAEAYT7AAAIAwAgQAAAgjQAAAgDACBAAACCNAAACAMAIEAAAII0AAAIAwAgQAAAgjQAAAgDACBAAACCNAAACAMAIEAAAII0AAAIAwAgQAAAgjQAAAgDACBAAACCNAAACAMAIEAAAII0AAAIAwAgQAAAgjQAAAgDACBACYsvXrl4ysX79kJPccQPcSIADQISMjG46OjGw4mnuOdmkODxECzFRP7gEAoGpao6P4efHiO07OMxFAediAAABTcuedzyye6DPAdNiAAABTJjyA2bIBAQAAwszp7R08lnsIAKgitx8A7yVAAACAMJ5gAQAAYQQIAAAQRoAAAABhBAgAABBGgNTIV77yG3u+8pXf2JN7DgAA6kuA1ERzeIgQAAByESAAAEAYAVITv//7/+OciT4DAEAkv4gQAAAIYwMCZDc8fMno8PAlo7nnAAA6zwYEyGay6Bga+ta50bMAADFsQAAAgDACBAAACCNAAACAMG5AgOyKWxC3HwBQfQIEACpo06YVjZRSuuWWv+zPPQtAM0+wAACAMDYgAF1m587BV1NKadmye07NPQsATJcNCAAAEMYGBAAACGMD0iUuu2ze3ssum7c39xxAe7zyyq3/+Mort/5j7jkAIJoA6QLN4SFCoPs1h4cIAaBuBAgAABBGgHSBb35z/8KJPgPd6fTTb/pPE30GgDpwhA4AAISxAQEAAMIIEAAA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"></div></section><section><h2>Where you can stop</h2><p>All three are real places to stop. Nobody is behind for finishing at the floor.</p><div class="exits"><div class="exit floor"><p class="tag">Floor</p><p>Your file runs with no error and 150 stars twinkle.</p></div><div class="exit middle"><p class="tag">Middle</p><p>Change <code>STAR_COUNT</code>, <code>FADE</code>, <code>DIMMEST</code> and <code>BRIGHTEST</code>, one at a time, and run after each change. Say what each one did.</p></div><div class="exit stretch"><p class="tag">Stretch</p><p>Make the sky yours. Give the stars a colour other than white by changing the first three numbers of <code>color</code>. Or bring the hill and the ground from your night scene into <code>on_draw</code>, after the loop that draws the stars.</p></div></div></section><section><h2>Big ideas in this part</h2><div class="idea"><p><b>Update, then draw.</b> <code>on_update</code> changes the numbers and <code>on_draw</code> draws them. arcade calls the two, one after the other, about 60 times a second. Small changes that fast look like smooth movement.</p></div><div class="idea"><p><b>A number that goes back and forth between two limits.</b> The glow goes up until it passes one limit and down until it passes the other. Two gates set the direction.</p></div><p><a class="btn quiet" href="arcade_big_ideas.html?v=1">All the big ideas, and what else you can make with them</a></p></section><details class="teacher"><summary>Teacher panel</summary><h3>Timing, 40 minutes</h3><ul><li>0:00 Quick check, 3 min</li><li>0:03 Chunk 1, four numbers, 5 min</li><li>0:08 Chunk 2, on_update, 6 min</li><li>0:14 Chunk 3, two limits, 7 min</li><li>0:21 Hinge question, 2 min</li><li>0:23 Build, 17 min</li></ul><p class="note">Pacing: stopping at an exit is a finish. The build is 44 lines. A student who types slowly can stop once the stars show and twinkle.</p><h3>What you will see, and what to do</h3><table><tr><th>In the room</th><th>Redirect</th></tr><tr><td><code>ByteRangeError: a must be between 0 and 255</code></td><td>A glow has gone past a limit. Check the two gates and that the first sets <code>-FADE</code> and the second <code>FADE</code>.</td></tr><tr><td>The stars show but do not twinkle.</td><td><code>window.on_update = on_update</code> is missing, or the glow line is not inside the <code>for</code> loop.</td></tr><tr><td><code>IndexError: list index out of range</code></td><td>A star was appended with fewer than five numbers. Compare the <code>append</code> line with the five position names.</td></tr><tr><td>All the stars get dim together.</td><td><code>glow</code> or <code>change</code> was set above the loop, so every star got the same value. Both lines belong inside the loop.</td></tr></table><h3>If time runs out</h3><p>Skip chunk 1 and say in one sentence that the fourth number is how solid the colour is. Keep chunks 2 and 3: part 4 depends on them.</p><h3>Files</h3><p>Finished program: <a href="arcade_starry_night.py">arcade_starry_night.py</a>. The error in chunk 2 is real: the chunk 2 program was left to run for 200 updates.</p></details></div></main><nav class="pager"><a href="arcade_part1_window_and_shapes.html?v=1">&larr; The arcade window</a><a href="arcade_course_hub.html?v=1">Course home</a><a href="arcade_part3_snowfall.html?v=1">Snowfall &rarr;</a></nav><footer><div class="wrap"><p>Python arcade. A three-hour beginner course in four parts. Every program on these pages was run with arcade 3.3.3 when the pages were built, and each picture is what that run drew.</p></div></footer>
+<script>
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button.rev');
+  if(!b) return;
+  var t = document.getElementById(b.getAttribute('data-target'));
+  if(!t) return;
+  var open = t.classList.toggle('open');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = open ? b.getAttribute('data-hide') : b.getAttribute('data-show');
+  var group = b.closest('.choices');
+  if(!group || !open) return;
+  group.querySelectorAll('button.rev').forEach(function(o){
+    if(o === b) return;
+    var ot = document.getElementById(o.getAttribute('data-target'));
+    if(ot){ ot.classList.remove('open'); }
+    o.setAttribute('aria-expanded', 'false');
+  });
+});
+</script>
+</body>
+</html>

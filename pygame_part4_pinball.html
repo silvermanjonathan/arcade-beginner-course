@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinball | Python pygame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Lecture Light: built for a projector in a room with the lights on.
+   Light ground, near-black text, few accents, no hairlines. */
+:root{
+  --paper:#F4F0E6;
+  --card:#FFFDF7;
+  --ink:#17181B;
+  --ink-soft:#4A4D53;
+  --rule:#D3CBB8;
+  --teal:#0E4D52;
+  --teal-deep:#0A3A3E;
+  --clay:#9C2B22;
+  --ochre:#8A5A00;
+  --ochre-line:#D99B12;
+  --ochre-tint:#FBF2DC;
+  --green:#1D5B39;
+  --green-tint:#E8F1E9;
+  --green-ink:#122B1C;
+  --code-bg:#EDE7D9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'DM Sans',system-ui,sans-serif; font-size:18px; font-weight:500;
+  line-height:1.65;
+}
+header.top{
+  background:var(--teal); color:#FFFDF7;
+  border-bottom:6px solid var(--ochre-line); padding:30px 22px 26px;
+}
+.wrap{max-width:1080px; margin:0 auto}
+/* prose lines stay at reading length inside the wider column; code gets the width */
+p,li{max-width:72ch}
+.dates,.sessionlist li,.toolbar,.legend,.exits p,.card p,.stamp,.pill{max-width:none}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.14em;
+  text-transform:uppercase; color:#F2D89B; margin:0 0 10px; font-weight:700;
+}
+h1{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:800;
+  font-size:clamp(29px,4.8vw,44px); line-height:1.1; margin:0 0 10px;
+}
+h2{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:700;
+  font-size:25px; line-height:1.2; margin:0 0 12px; color:var(--teal-deep);
+}
+h3{
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:700;
+  font-size:20px; margin:0 0 8px; color:var(--teal-deep);
+}
+header.top h1,header.top h2{color:#FFFDF7}
+.sub{color:#EAE3D2; margin:0 0 16px; font-size:19px; font-weight:400}
+.dates{
+  display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;
+  font-family:'JetBrains Mono',monospace; font-size:13.5px;
+}
+.pill{
+  border:2px solid rgba(255,253,247,.4); border-radius:999px; padding:5px 13px;
+  background:rgba(255,253,247,.08);
+}
+.pill b{color:#F2D89B; font-weight:700}
+main{padding:28px 22px 12px}
+section{
+  background:var(--card); border:2px solid var(--rule); border-radius:6px;
+  padding:22px 24px; margin:0 0 20px;
+}
+section.opener{border-left:8px solid var(--green)}
+.banner{margin:28px 0 18px; padding:22px 26px; border-radius:6px; color:#FFFDF7;
+  font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-weight:800;
+  font-size:clamp(26px,4.2vw,40px); line-height:1.15; text-align:center}
+.banner small{display:block; margin-top:6px; font-family:'DM Sans',sans-serif;
+  font-weight:600; font-size:clamp(16px,2.2vw,20px)}
+.banner.think{background:var(--teal-deep)}
+.banner.type{background:var(--green)}
+section.objectives p, section.objectives li{font-size:24px; line-height:1.45}
+section.objectives li{margin-bottom:10px}
+section.chunk{border-left:8px solid var(--ochre-line)}
+section.hinge{border-left:8px solid var(--clay)}
+section.brief{border-left:8px solid var(--teal)}
+section.extension{border-left:8px solid var(--clay)}
+.chunk-no{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ochre); margin:0 0 8px; font-weight:700;
+}
+/* the label above the first question of each part of a program written line by line */
+.chunk-no.part{margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px; padding-left:24px}
+li{margin:0 0 8px}
+.sessionlist li{max-width:none}
+code,pre{
+  /* JetBrains Mono ligatures turn != into a slashed equals and <= into a single
+     glyph; students then type a character that does not exist. Keep every
+     operator as the keys that produce it. */
+  font-variant-ligatures:none; font-feature-settings:"liga" 0,"calt" 0,"dlig" 0;
+}
+code{
+  font-family:'JetBrains Mono',monospace; font-size:.9em; font-weight:700;
+  background:var(--code-bg); color:#1E2A2B;
+  padding:2px 6px; border-radius:3px;
+}
+pre{
+  /* 19px, a little over the 18px prose, so code reads from the back of the room */
+  font-family:'JetBrains Mono',monospace; font-size:19px; line-height:1.6;
+  background:var(--code-bg); color:var(--ink); border:2px solid var(--rule);
+  border-left:6px solid #B9AF96; border-radius:4px;
+  padding:16px 18px; overflow-x:auto; margin:0 0 16px; font-weight:500;
+}
+pre code{background:none; padding:0; border-radius:0; font-size:inherit; font-weight:inherit; color:inherit}
+/* Python code, colored the way VS Code's light theme colors it, on white. Each color
+   clears 7:1 on white (render.py checks), and the same colors print. Color only, never
+   bold or italic, so every character keeps its width. */
+pre.py{background:#FFFFFF; color:#1F1F1F}
+pre.py .hk{color:#8A00B0} pre.py .hs{color:#0000FF} pre.py .hf{color:#6A4E14} pre.py .hc{color:#135C70} pre.py .hv{color:#001080} pre.py .hn{color:#00579A} pre.py .hq{color:#A31515} pre.py .he{color:#B00000} pre.py .hd{color:#035F3E} pre.py .hm{color:#006400}
+/* Indent guides on every code block, the lines VS Code draws down each step of
+   indentation, so even a line shown on its own shows how far in it goes. Each
+   four-space step is one box with a thick dark bar down its left edge. The box holds
+   the step's four spaces, or on a blank line one space drawn by the CSS and not part
+   of the text, so it is exactly as tall as a line wherever it sits and the bars join
+   up from line to line. The spaces never wrap, even where the printed worksheets let
+   code wrap. A border rather than a shadow, so the bars print. */
+pre.py .ig{
+  display:inline-block; width:4ch; vertical-align:top; white-space:pre;
+  border-left:6px solid #595959;
+}
+pre.py .ig:empty::before{content:" "}
+pre.anatomy{background:#FFFDF7; border-left:6px solid var(--teal)}
+pre.anatomy .cond{background:#FBF2DC; border-bottom:3px solid var(--ochre-line); padding:1px 2px}
+pre.anatomy .blk{background:#E8F1E9; border-left:3px solid var(--green); padding:1px 2px}
+pre.anatomy .nm{background:#E3EDEE; border-bottom:3px solid var(--teal); padding:1px 2px}
+pre.anatomy .arg{background:#F7E4E1; border-bottom:3px solid var(--clay); padding:1px 2px}
+pre.anatomy .lbl{color:var(--ink-soft); font-weight:700}
+pre.anatomy .lbl-n{color:var(--teal)}
+pre.anatomy .lbl-a{color:var(--clay)}
+.legend i.n{background:#E3EDEE; border-bottom:3px solid var(--teal)}
+.legend i.a{background:#F7E4E1; border-bottom:3px solid var(--clay)}
+pre.anatomy .lbl-c{color:var(--ochre)}
+pre.anatomy .lbl-b{color:var(--green)}
+.legend{display:flex; flex-wrap:wrap; gap:10px 22px; font-size:16px; margin:0 0 16px}
+.legend span{display:inline-flex; align-items:center; gap:8px; margin-right:18px}
+.legend i{display:inline-block; width:22px; height:16px; border-radius:2px; margin-right:8px}
+.legend i.c{background:#FBF2DC; border-bottom:3px solid var(--ochre-line)}
+.legend i.b{background:#E8F1E9; border-left:3px solid var(--green)}
+pre.out{
+  background:var(--green-tint); border-color:#A9C6B2;
+  border-left:6px solid var(--green); color:var(--green-ink);
+}
+.outlabel{
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--green); margin:0 0 7px; font-weight:700;
+}
+.predict{
+  border:2px dashed var(--ochre); border-radius:5px;
+  padding:16px 18px; margin:0 0 16px; background:var(--ochre-tint);
+}
+.predict p{margin:0 0 12px}
+.predict .q{font-weight:700}
+button.rev{
+  font-family:'DM Sans',sans-serif; font-size:16px; font-weight:700;
+  background:var(--teal); color:#FFFDF7; border:0; border-radius:4px;
+  padding:10px 18px; cursor:pointer;
+}
+button.rev:hover{background:var(--teal-deep)}
+button.rev.hint{background:var(--card); color:var(--ochre); border:2px solid var(--ochre-line); margin:0 10px 10px 0}
+button.rev.hint:hover{background:var(--ochre-tint)}
+.hints .ans{margin:0 0 12px; padding-top:10px; border-top:2px solid var(--ochre-line)}
+.ladder .ans{margin:12px 0 0; padding-top:12px; border-top:2px solid var(--ochre-line)}
+.ladder .ans p{margin:0 0 12px}
+.ladder .ans pre{margin:0 0 12px}
+.ladder .q b{color:var(--clay)}
+/* a What goes next? question: the line with a blank, then one button for each choice */
+.choices button.rev{
+  display:block; width:100%; text-align:left; margin:0 0 10px;
+  background:var(--card); color:var(--ink); border:2px solid var(--teal);
+  font-size:18px; padding:12px 16px; white-space:pre-wrap;
+}
+.choices.code button.rev{font-family:'JetBrains Mono',monospace; font-variant-ligatures:none}
+.choices button.rev:hover{background:var(--ochre-tint)}
+.choices button.rev[aria-expanded="true"]{border-width:4px}
+.ladder .choices .ans{margin:0 0 14px; padding:10px 0 2px 14px; border-top:0}
+.ladder .choices .ans.yes{border-left:8px solid var(--green)}
+.ladder .choices .ans.no{border-left:8px solid var(--clay)}
+.sofar,.whole{margin:0 0 16px}
+.sofar .ans,.whole .ans{margin-top:12px; padding-top:0; border-top:0}
+.ans{display:none; margin-top:16px; padding-top:16px; border-top:2px solid var(--rule)}
+.ans.open{display:block}
+table{border-collapse:collapse; width:100%; margin:0 0 16px; font-size:16.5px}
+th,td{border:2px solid var(--rule); padding:9px 11px; text-align:left; vertical-align:top}
+th{background:#EFE9DA; font-weight:700; font-size:15px; color:var(--teal-deep)}
+td.fill{background:#FBF9F3; min-width:100px}
+.exits{display:grid; gap:14px; grid-template-columns:1fr}
+@media(min-width:760px){.exits{grid-template-columns:repeat(3,1fr)}}
+.exit{border:2px solid var(--rule); border-radius:5px; padding:16px}
+.exit .tag{
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:.1em;
+  text-transform:uppercase; margin:0 0 8px; font-weight:700;
+}
+.exit.floor{border-top:6px solid var(--green)}
+.exit.floor .tag{color:var(--green)}
+.exit.middle{border-top:6px solid var(--ochre-line)}
+.exit.middle .tag{color:var(--ochre)}
+.exit.stretch{border-top:6px solid var(--clay)}
+.exit.stretch .tag{color:var(--clay)}
+details.teacher{
+  background:var(--card); border:2px solid var(--rule);
+  border-left:8px solid var(--clay); border-radius:6px;
+  padding:18px 22px; margin:0 0 20px;
+}
+details.teacher summary{
+  cursor:pointer; font-family:'Bricolage Grotesque','DM Sans',sans-serif;
+  font-weight:700; font-size:21px; color:var(--clay);
+}
+details.teacher[open] summary{margin-bottom:14px}
+.note{
+  font-size:16.5px; color:var(--ink-soft); border-left:4px solid var(--rule);
+  padding-left:14px; margin:0 0 14px;
+}
+.pager{
+  max-width:1080px; margin:0 auto; padding:8px 22px 34px;
+  display:flex; justify-content:space-between; gap:12px;
+  font-family:'JetBrains Mono',monospace; font-size:14px;
+}
+.pager a{
+  color:var(--teal); text-decoration:none; font-weight:700;
+  border:2px solid var(--rule); background:var(--card);
+  border-radius:4px; padding:10px 14px;
+}
+.pager a:hover{background:#EFE9DA}
+footer{
+  background:#EAE4D5; border-top:4px solid var(--teal); padding:22px 22px 36px;
+  font-size:15px; color:var(--ink-soft);
+}
+footer a{color:var(--teal); font-weight:700}
+a{color:var(--teal)}
+.toolbar{display:flex; gap:12px; flex-wrap:wrap; margin:0 0 20px}
+a.btn{
+  display:inline-block; font-family:'DM Sans',sans-serif; font-size:17px; font-weight:700;
+  background:var(--teal); color:#FFFDF7; text-decoration:none; border-radius:4px;
+  padding:12px 20px; border:2px solid var(--teal);
+}
+a.btn:hover{background:var(--teal-deep)}
+a.btn.quiet{background:var(--card); color:var(--teal)}
+a.btn.quiet:hover{background:#EFE9DA}
+.grid2{display:grid; gap:16px; grid-template-columns:1fr}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.card{border:2px solid var(--rule); border-radius:5px; padding:16px; background:#FFFDF7}
+.card h3{margin-bottom:8px}
+.sessionlist{list-style:none; padding:0; margin:0}
+.sessionlist li{
+  border:2px solid var(--rule); border-left:8px solid var(--teal);
+  border-radius:5px; margin:0 0 12px; padding:14px 16px;
+  display:flex; gap:16px; align-items:flex-start; background:#FFFDF7;
+}
+.sessionlist .n{
+  font-family:'JetBrains Mono',monospace; font-size:24px; font-weight:700;
+  color:var(--teal); min-width:38px;
+}
+.sessionlist a{font-weight:700; text-decoration:none; font-size:19px}
+.sessionlist .meta{
+  font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ink-soft);
+  display:block; margin-top:4px;
+}
+.bonus{border-left-color:var(--clay)}
+.bonus .n{color:var(--clay)}
+.flag{
+  background:#F7E4E1; border:2px solid var(--clay); border-left:8px solid var(--clay);
+  border-radius:5px; padding:14px 16px; margin:0 0 18px; font-size:16.5px;
+  color:#3A1512;
+}
+.stamp{
+  border:3px dashed #BFB49A; border-radius:5px; padding:14px;
+  font-size:15px; min-height:100px; background:#FFFDF7;
+}
+.stampgrid{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+@media(min-width:820px){.stampgrid{grid-template-columns:repeat(3,1fr)}}
+.stamp .no{
+  font-family:'JetBrains Mono',monospace; color:var(--ochre); font-size:12.5px;
+  letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:6px;
+  font-weight:700;
+}
+@media (max-width:760px){
+  pre{font-size:15px}
+  /* a wide table scrolls inside itself instead of widening the page */
+  table{display:block; overflow-x:auto; max-width:100%}
+  table tbody{display:table; width:100%}
+}
+@media print{
+  body{background:#fff; font-size:11pt}
+  header.top{background:#fff; color:#111; border-bottom:3px solid #111}
+  header.top h1,header.top .sub,header.top .eyebrow,.pill b{color:#111}
+  .pill{border-color:#666}
+  footer,.pager,details.teacher{background:#fff}
+  section,.stamp,.card{background:#fff; break-inside:avoid}
+  .noprint,.toolbar{display:none}
+  a{color:#111}
+  /* printed code keeps its old size, so printed pages and PDFs do not reflow */
+  pre{font-size:15.5px}
+  pre.py{background:#fff; border:1px solid #999}
+}
+</style>
+<style>
+img.shot{display:block; width:100%; height:auto; border:2px solid var(--rule); border-radius:4px; margin:0 0 16px}
+.figure{margin:0 0 16px; max-width:560px}
+.figure svg{display:block; width:100%; height:auto}
+.idea{border:2px solid var(--rule); border-left:8px solid var(--teal); border-radius:5px;
+  padding:14px 16px; margin:0 0 16px; background:#FFFDF7}
+.idea p:last-child{margin-bottom:0}
+ol.plan li{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><p class="eyebrow">Python pygame &middot; Beginner &middot; Part 4 of 4</p><h1>Pinball</h1><p class="sub">A ball with gravity, walls, bumpers, two flippers and a score.</p><div class="dates"><span class="pill"><b>Length</b> 55 minutes</span><span class="pill"><b>New</b> 6 items</span><span class="pill"><b>Your file</b> <code>Jonathan_pinball.py</code></span></div></div></header><main><div class="wrap"><section><h2>What is new in this part</h2><p>speed, gravity, <code>abs</code>, touching circles and <code>distance</code>, True or False saved in a variable, <code>pygame.draw.line</code>.</p><p><b>Used again from earlier today:</b> a list of lists, the update part and the draw part, the arrow keys, a function you write.</p></section><section class="opener"><p class="chunk-no">Quick check &middot; 3 minutes</p><h2>Two questions about part 3</h2><p>Answer with a neighbour before you pick.</p><div class="predict ladder"><p class="q"><b>Check 1.</b> The line <code>flake[Y] = flake[Y] + flake[SIZE]</code> runs in every frame. What does the flake do?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p4-ck1-a" aria-controls="pygame-p4-ck1-a" aria-expanded="false" data-show="A.  It moves down" data-hide="A.  It moves down">A.  It moves down</button><div class="ans yes" id="pygame-p4-ck1-a"><p><b>Yes.</b></p><p>y is counted from the top edge, so a bigger y is lower in the window.</p></div><button class="rev" data-target="pygame-p4-ck1-b" aria-controls="pygame-p4-ck1-b" aria-expanded="false" data-show="B.  It moves up" data-hide="B.  It moves up">B.  It moves up</button><div class="ans no" id="pygame-p4-ck1-b"><p><b>Not this one.</b> Adding makes y bigger, and a bigger y is lower in the window.</p></div><button class="rev" data-target="pygame-p4-ck1-c" aria-controls="pygame-p4-ck1-c" aria-expanded="false" data-show="C.  It gets bigger" data-hide="C.  It gets bigger">C.  It gets bigger</button><div class="ans no" id="pygame-p4-ck1-c"><p><b>Not this one.</b> The line changes the flake's y. Its size stays the same.</p></div></div></div><div class="predict ladder"><p class="q"><b>Check 2.</b> What is the value of <code>keys[pygame.K_LEFT]</code>?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p4-ck2-a" aria-controls="pygame-p4-ck2-a" aria-expanded="false" data-show="A.  True one time, at the moment the key is pressed" data-hide="A.  True one time, at the moment the key is pressed">A.  True one time, at the moment the key is pressed</button><div class="ans no" id="pygame-p4-ck2-a"><p><b>Not this one.</b> It stays True for as long as the key is held down.</p></div><button class="rev" data-target="pygame-p4-ck2-b" aria-controls="pygame-p4-ck2-b" aria-expanded="false" data-show="B.  The number of times the key has been pressed" data-hide="B.  The number of times the key has been pressed">B.  The number of times the key has been pressed</button><div class="ans no" id="pygame-p4-ck2-b"><p><b>Not this one.</b> It is True or False, not a count.</p></div><button class="rev" data-target="pygame-p4-ck2-c" aria-controls="pygame-p4-ck2-c" aria-expanded="false" data-show="C.  True while the left arrow key is held down, and False when it is not" data-hide="C.  True while the left arrow key is held down, and False when it is not">C.  True while the left arrow key is held down, and False when it is not</button><div class="ans yes" id="pygame-p4-ck2-c"><p><b>Yes.</b></p><p>It says whether the key is down in this frame, so a gate can check it in every frame.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 1 of 4</p><h2>Speed and gravity</h2><p>The ball is a list of four numbers: its x, its y, its <b>speed</b> across and its speed up or down. A speed is how far the ball moves in one frame. <code>ball[SPEED_X]</code> is 2, so the ball moves 2 to the right in every frame.</p><p><b>Gravity</b> is a change to the speed. In every frame, <code>GRAVITY</code> is added to <code>ball[SPEED_Y]</code>. Then the speed is added to the position. A positive <code>ball[SPEED_Y]</code> moves the ball down, because y is counted from the top edge.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">500</span>
+<span class="hn">HEIGHT</span> = <span class="hd">700</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">SILVER</span> = (<span class="hd">192</span>, <span class="hd">192</span>, <span class="hd">192</span>)
+<span class="hn">BALL_R</span> = <span class="hd">10</span>
+<span class="hn">GRAVITY</span> = <span class="hd">0.2</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SPEED_X</span> = <span class="hd">2</span>
+<span class="hn">SPEED_Y</span> = <span class="hd">3</span>
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Pinball"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">ball</span> = [<span class="hd">250</span>, <span class="hd">50</span>, <span class="hd">2</span>, <span class="hd">0</span>]
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] + <span class="hn">GRAVITY</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hv">ball</span>[<span class="hn">X</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_X</span>]
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hv">ball</span>[<span class="hn">Y</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>]
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">SILVER</span>, (<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>]), <span class="hn">BALL_R</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> <code>ball[SPEED_Y]</code> starts at 0 and <code>GRAVITY</code> is 0.2. What is <code>ball[SPEED_Y]</code> after 10 frames?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p4-c1-a" aria-controls="pygame-p4-c1-a" aria-expanded="false" data-show="A.  0.2" data-hide="A.  0.2">A.  0.2</button><div class="ans no" id="pygame-p4-c1-a"><p><b>Not this one.</b> That is the speed after one frame. GRAVITY is added again in every frame.</p></div><button class="rev" data-target="pygame-p4-c1-b" aria-controls="pygame-p4-c1-b" aria-expanded="false" data-show="B.  -2.0" data-hide="B.  -2.0">B.  -2.0</button><div class="ans no" id="pygame-p4-c1-b"><p><b>Not this one.</b> GRAVITY is added, so the speed goes above 0. A positive speed moves the ball down.</p></div><button class="rev" data-target="pygame-p4-c1-c" aria-controls="pygame-p4-c1-c" aria-expanded="false" data-show="C.  2.0" data-hide="C.  2.0">C.  2.0</button><div class="ans yes" id="pygame-p4-c1-c"><p><b>Yes.</b></p><p>Each frame adds 0.2, and 10 times 0.2 is 2. The speed keeps growing, so the ball falls a little further in each frame than in the one before. That is why a falling ball speeds up.</p><p class="outlabel">The window after 20 frames</p><img class="shot" style="max-width:min(100%,360px)" alt="The window after 20 frames" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAAK8CAIAAACWV9pBAAAKHElEQVR4nO3dsU0DQRBAUYxo4roidRfuyiklkiKQsH3M+qTPe+Hpgom+Rhvsnrbt8gJAy+vRAwAwT9wBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIOjt6AEg63p9//blfP44ZBL+odO2XY6eAWp+Zv0riecJHMvAsN/Lfs8P8HfiDpPuDLe+s5q4w5iHkq3vLCXuMGNHrPWddcQdIEjcYcDuHdzyziLiDhAk7gBB4g4QJO4AQeIOECTuMGD3dTHumWERcQcIEneYsWMHt7azjrjDmIdirewsJe4w6c5kKzuriTsMuxluZecJvMQEq3hmjwOJO0CQYxmAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gKBP8mAu/8oP6+MAAAAASUVORK5CYII="><p class="outlabel">The window after 60 frames</p><img class="shot" style="max-width:min(100%,360px)" alt="The window after 60 frames" src="data:image/png;base64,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O0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEiTtAkLgDBIk7QJC4AwSJO0CQuAMEfQAfOS7/Lyf3lwAAAABJRU5ErkJggg=="><p class="outlabel">ball[SPEED_Y] and ball[Y] after frames 1, 2, 3 and 10, rounded to one decimal place</p><pre class="out">frame 1: (0.2, 50.2)
+frame 2: (0.4, 50.6)
+frame 3: (0.6, 51.2)
+frame 10: (2.0, 61.0)</pre><p>Nothing stops this ball. It falls out through the bottom edge and does not come back.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 2 of 4</p><h2>Walls, and a new ball</h2><p><code>abs</code> gives a number with any minus sign removed: <code>abs(-3)</code> is 3 and <code>abs(3)</code> is 3.</p><p>When the ball reaches the left wall it has to move right, so its speed across is set to <code>abs(ball[SPEED_X])</code>, which is never negative. At the right wall it has to move left, so the speed is set to <code>-abs(ball[SPEED_X])</code>. At the top wall the ball has to move down, so <code>ball[SPEED_Y]</code> is set to <code>abs(ball[SPEED_Y])</code>. The ball's centre stays one radius, <code>BALL_R</code>, away from each wall.</p><p>There is no wall at the bottom. When the ball has fallen out, the function <code>new_ball</code> puts it back near the top with a random speed across. <code>new_ball</code> changes the numbers inside the list <code>ball</code>.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">500</span>
+<span class="hn">HEIGHT</span> = <span class="hd">700</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">SILVER</span> = (<span class="hd">192</span>, <span class="hd">192</span>, <span class="hd">192</span>)
+<span class="hn">BALL_R</span> = <span class="hd">10</span>
+<span class="hn">GRAVITY</span> = <span class="hd">0.2</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SPEED_X</span> = <span class="hd">2</span>
+<span class="hn">SPEED_Y</span> = <span class="hd">3</span>
+
+
+<span class="hs">def</span> <span class="hf">new_ball</span>():
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">100</span>, <span class="hd">400</span>)
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hd">50</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hd">3</span>, -<span class="hd">2</span>, <span class="hd">2</span>, <span class="hd">3</span>])
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hd">0</span>
+
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Pinball"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">ball</span> = [<span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>]
+<span class="hf">new_ball</span>()
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] + <span class="hn">GRAVITY</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hv">ball</span>[<span class="hn">X</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_X</span>]
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hv">ball</span>[<span class="hn">Y</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>]
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span> - <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = -<span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_Y</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span> + <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hf">new_ball</span>()
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">SILVER</span>, (<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>]), <span class="hn">BALL_R</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> The ball is at the right wall and <code>ball[SPEED_X]</code> is 3. The gate runs <code>ball[SPEED_X] = -abs(ball[SPEED_X])</code>. What is <code>ball[SPEED_X]</code> now?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p4-c2-a" aria-controls="pygame-p4-c2-a" aria-expanded="false" data-show="A.  0" data-hide="A.  0">A.  0</button><div class="ans no" id="pygame-p4-c2-a"><p><b>Not this one.</b> The speed keeps its size, 3. Only its direction changes.</p></div><button class="rev" data-target="pygame-p4-c2-b" aria-controls="pygame-p4-c2-b" aria-expanded="false" data-show="B.  -3" data-hide="B.  -3">B.  -3</button><div class="ans yes" id="pygame-p4-c2-b"><p><b>Yes.</b></p><p><code>abs(3)</code> is 3, and the minus sign in front makes it -3, so the ball now moves left. If the gate runs again in the next frame, <code>-abs(-3)</code> is still -3. The ball cannot be turned back toward the wall.</p><p class="outlabel">The window after 100 frames, on one run</p><img class="shot" style="max-width:min(100%,360px)" alt="The window after 100 frames, on one run" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAAK8CAIAAACWV9pBAAAKF0lEQVR4nO3dsY3CQBBAUUDXhLsipQu6Ir0SSREnHcaytPLf90LLwURfow12z8tyPwHQchk9AAD7E3eAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwj6GT0A7O/xuL59ud1+h0wCo5yX5T56BtjN36y/knjm4ViGjv/LvuYHyBB3IlaGW9+ZhLhT8FWy9Z0ZiDuHtyHW+k6euAMEiTvHtnkHt7zTJu4AQeIOECTuAEHiDhAk7gBB4s6xbb4uxj0ztIk7QJC4c3gbdnBrO3niTsFXsVZ2ZiDuRKxMtrIzCXGn42O4lZ15eImJIM/sgbgDBDmWAQgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwh6AteQLv89pa7GAAAAAElFTkSuQmCC"><p class="outlabel">The window after 300 frames, on one run</p><img class="shot" style="max-width:min(100%,360px)" alt="The window after 300 frames, on one run" src="data:image/png;base64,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BwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4AgcQcIEneAIHEHCBJ3gCBxBwgSd4CgJybPLv/bGPulAAAAAElFTkSuQmCC"></div><button class="rev" data-target="pygame-p4-c2-c" aria-controls="pygame-p4-c2-c" aria-expanded="false" data-show="C.  3" data-hide="C.  3">C.  3</button><div class="ans no" id="pygame-p4-c2-c"><p><b>Not this one.</b> abs(3) is 3, but the line has a minus sign in front of abs, so the result is -3.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 3 of 4</p><h2>Bumpers: are two circles touching?</h2><p>A bumper is a list of three numbers: its x, its y and its radius. All the bumpers are in the list <code>bumpers</code>.</p><p>The function <code>distance</code> takes two points and returns how far apart they are. Use it as it is. The loop calls it with the ball's centre and one bumper's centre, and saves the result in <code>gap</code>.</p><p>Two circles are touching when the distance between their centres is less than their two radii added together.</p><div class="figure"><svg viewBox="0 0 600 300" role="img" aria-label="A ball and a bumper. They touch when the distance between their centres is less than the two radii added together."><circle cx="190" cy="150" r="90" fill="#FFA500" stroke="#17181B" stroke-width="3"/><circle cx="400" cy="150" r="30" fill="#C0C0C0" stroke="#17181B" stroke-width="3"/><line x1="190" y1="150" x2="400" y2="150" stroke="#17181B" stroke-width="4"/><circle cx="190" cy="150" r="5" fill="#17181B"/><circle cx="400" cy="150" r="5" fill="#17181B"/><text x="295" y="140" text-anchor="middle" font-size="16" fill="#17181B" font-family="'JetBrains Mono',monospace" font-weight="700">gap</text><line x1="190" y1="190" x2="280" y2="190" stroke="#9C2B22" stroke-width="4"/><text x="235" y="212" text-anchor="middle" font-size="14" fill="#9C2B22" font-family="'JetBrains Mono',monospace" font-weight="700">bumper radius</text><line x1="370" y1="200" x2="400" y2="200" stroke="#0E4D52" stroke-width="4"/><text x="420" y="222" text-anchor="middle" font-size="14" fill="#0E4D52" font-family="'JetBrains Mono',monospace" font-weight="700">BALL_R</text><text x="300" y="280" text-anchor="middle" font-size="15" fill="#0E4D52" font-family="'JetBrains Mono',monospace" font-weight="700">Here gap is more than the two radii added together, so they are not touching.</text></svg></div><p>When the ball touches a bumper, the bumper kicks it away. <code>ball[X] - bumper[X]</code> is how far the ball is to the right of the bumper's centre, and <code>ball[Y] - bumper[Y]</code> is how far it is below. Dividing both by <code>gap</code> and multiplying by <code>KICK</code> gives the ball a speed of <code>KICK</code> in the direction away from the centre of the bumper.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">500</span>
+<span class="hn">HEIGHT</span> = <span class="hd">700</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">SILVER</span> = (<span class="hd">192</span>, <span class="hd">192</span>, <span class="hd">192</span>)
+<span class="hn">ORANGE</span> = (<span class="hd">255</span>, <span class="hd">165</span>, <span class="hd">0</span>)
+<span class="hn">BALL_R</span> = <span class="hd">10</span>
+<span class="hn">GRAVITY</span> = <span class="hd">0.2</span>
+<span class="hn">KICK</span> = <span class="hd">8</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SPEED_X</span> = <span class="hd">2</span>
+<span class="hn">SPEED_Y</span> = <span class="hd">3</span>
+<span class="hn">RADIUS</span> = <span class="hd">2</span>
+
+
+<span class="hs">def</span> <span class="hf">distance</span>(<span class="hv">ax</span>, <span class="hv">ay</span>, <span class="hv">bx</span>, <span class="hv">by</span>):
+<span class="ig">    </span><span class="hk">return</span> ((<span class="hv">ax</span> - <span class="hv">bx</span>) ** <span class="hd">2</span> + (<span class="hv">ay</span> - <span class="hv">by</span>) ** <span class="hd">2</span>) ** <span class="hd">0.5</span>
+
+
+<span class="hs">def</span> <span class="hf">new_ball</span>():
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">100</span>, <span class="hd">400</span>)
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hd">50</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hd">3</span>, -<span class="hd">2</span>, <span class="hd">2</span>, <span class="hd">3</span>])
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hd">0</span>
+
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Pinball"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">ball</span> = [<span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>]
+<span class="hv">bumpers</span> = [[<span class="hd">150</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">350</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">250</span>, <span class="hd">140</span>, <span class="hd">40</span>], [<span class="hd">250</span>, <span class="hd">400</span>, <span class="hd">25</span>]]
+<span class="hf">new_ball</span>()
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] + <span class="hn">GRAVITY</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hv">ball</span>[<span class="hn">X</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_X</span>]
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hv">ball</span>[<span class="hn">Y</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>]
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span> - <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = -<span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_Y</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">gap</span> = <span class="hf">distance</span>(<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>], <span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>])
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">gap</span> &lt; <span class="hn">BALL_R</span> + <span class="hv">bumper</span>[<span class="hn">RADIUS</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = (<span class="hv">ball</span>[<span class="hn">X</span>] - <span class="hv">bumper</span>[<span class="hn">X</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = (<span class="hv">ball</span>[<span class="hn">Y</span>] - <span class="hv">bumper</span>[<span class="hn">Y</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span> + <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hf">new_ball</span>()
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">ORANGE</span>, (<span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>]), <span class="hv">bumper</span>[<span class="hn">RADIUS</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">SILVER</span>, (<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>]), <span class="hn">BALL_R</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> The ball's centre is 35 away from a bumper's centre. <code>BALL_R</code> is 10 and the bumper's radius is 30. Is the ball touching the bumper?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p4-c3-a" aria-controls="pygame-p4-c3-a" aria-expanded="false" data-show="A.  Yes, because 35 is less than 10 + 30" data-hide="A.  Yes, because 35 is less than 10 + 30">A.  Yes, because 35 is less than 10 + 30</button><div class="ans yes" id="pygame-p4-c3-a"><p><b>Yes.</b></p><p>The two radii add up to 40. The centres are 35 apart, which is less than 40, so the two circles overlap a little and the gate is True.</p><p class="outlabel">The window after 200 frames, on one run</p><img class="shot" style="max-width:min(100%,360px)" alt="The window after 200 frames, on one run" src="data:image/png;base64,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gsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGCxB0gSNwBgsQdIEjcAYLEHSBI3AGC/guzhA/yxU3/0wAAAABJRU5ErkJggg=="><p class="outlabel">distance(0, 0, 3, 4), worked out by the program</p><pre class="out">frame 1: 5.0</pre></div><button class="rev" data-target="pygame-p4-c3-b" aria-controls="pygame-p4-c3-b" aria-expanded="false" data-show="B.  No, because 35 is more than 30" data-hide="B.  No, because 35 is more than 30">B.  No, because 35 is more than 30</button><div class="ans no" id="pygame-p4-c3-b"><p><b>Not this one.</b> The ball has a radius too. The gap is compared with both radii added together, which is 40.</p></div><button class="rev" data-target="pygame-p4-c3-c" aria-controls="pygame-p4-c3-c" aria-expanded="false" data-show="C.  No, they only touch when the distance is 0" data-hide="C.  No, they only touch when the distance is 0">C.  No, they only touch when the distance is 0</button><div class="ans no" id="pygame-p4-c3-c"><p><b>Not this one.</b> A distance of 0 would mean the two centres are in the same place. The edges meet when the distance equals the two radii added together.</p></div></div></div></section><section class="chunk"><p class="chunk-no">Chunk 4 of 4</p><h2>Flippers</h2><p>The two flippers are near the bottom of the table, at the height <code>FLIPPER_Y</code>, with a gap between them that is <code>GAP</code> wide. A ball that falls through the gap is lost.</p><p>A comparison gives True or False, and that value can be saved in a variable. <code>on_left</code> is True when the ball is over the left flipper, <code>on_right</code> when it is over the right flipper, <code>falling</code> when it is moving down, and <code>at_flipper</code> when it is falling and is at the height of the flippers.</p><p>The first two gates are for a flipper that is down. The ball gets a small speed up, which is a negative <code>ball[SPEED_Y]</code>, and a speed across toward the gap. The last two gates are for a flipper whose arrow key is held: the ball's speed is set to <code>-FLIP</code>, a much bigger speed up.</p><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">500</span>
+<span class="hn">HEIGHT</span> = <span class="hd">700</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">SILVER</span> = (<span class="hd">192</span>, <span class="hd">192</span>, <span class="hd">192</span>)
+<span class="hn">ORANGE</span> = (<span class="hd">255</span>, <span class="hd">165</span>, <span class="hd">0</span>)
+<span class="hn">WHITE</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>)
+<span class="hn">BALL_R</span> = <span class="hd">10</span>
+<span class="hn">GRAVITY</span> = <span class="hd">0.2</span>
+<span class="hn">KICK</span> = <span class="hd">8</span>
+<span class="hn">FLIP</span> = <span class="hd">11</span>
+<span class="hn">FLIPPER_Y</span> = <span class="hd">640</span>
+<span class="hn">GAP</span> = <span class="hd">70</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SPEED_X</span> = <span class="hd">2</span>
+<span class="hn">SPEED_Y</span> = <span class="hd">3</span>
+<span class="hn">RADIUS</span> = <span class="hd">2</span>
+
+
+<span class="hs">def</span> <span class="hf">distance</span>(<span class="hv">ax</span>, <span class="hv">ay</span>, <span class="hv">bx</span>, <span class="hv">by</span>):
+<span class="ig">    </span><span class="hk">return</span> ((<span class="hv">ax</span> - <span class="hv">bx</span>) ** <span class="hd">2</span> + (<span class="hv">ay</span> - <span class="hv">by</span>) ** <span class="hd">2</span>) ** <span class="hd">0.5</span>
+
+
+<span class="hs">def</span> <span class="hf">new_ball</span>():
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">100</span>, <span class="hd">400</span>)
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hd">50</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hd">3</span>, -<span class="hd">2</span>, <span class="hd">2</span>, <span class="hd">3</span>])
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hd">0</span>
+
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Pinball"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">ball</span> = [<span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>]
+<span class="hv">bumpers</span> = [[<span class="hd">150</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">350</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">250</span>, <span class="hd">140</span>, <span class="hd">40</span>], [<span class="hd">250</span>, <span class="hd">400</span>, <span class="hd">25</span>]]
+<span class="hf">new_ball</span>()
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">keys</span> = <span class="hc">pygame</span>.<span class="hc">key</span>.<span class="hf">get_pressed</span>()
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] + <span class="hn">GRAVITY</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hv">ball</span>[<span class="hn">X</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_X</span>]
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hv">ball</span>[<span class="hn">Y</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>]
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span> - <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = -<span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_Y</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">gap</span> = <span class="hf">distance</span>(<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>], <span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>])
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">gap</span> &lt; <span class="hn">BALL_R</span> + <span class="hv">bumper</span>[<span class="hn">RADIUS</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = (<span class="hv">ball</span>[<span class="hn">X</span>] - <span class="hv">bumper</span>[<span class="hn">X</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = (<span class="hv">ball</span>[<span class="hn">Y</span>] - <span class="hv">bumper</span>[<span class="hn">Y</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hv">on_left</span> = <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">WIDTH</span> / <span class="hd">2</span> - <span class="hn">GAP</span> / <span class="hd">2</span>
+<span class="ig">    </span><span class="hv">on_right</span> = <span class="hv">ball</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span> / <span class="hd">2</span> + <span class="hn">GAP</span> / <span class="hd">2</span>
+<span class="ig">    </span><span class="hv">falling</span> = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] &gt; <span class="hd">0</span>
+<span class="ig">    </span><span class="hv">at_flipper</span> = <span class="hv">falling</span> <span class="hs">and</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">FLIPPER_Y</span> - <span class="hn">BALL_R</span> <span class="hs">and</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">FLIPPER_Y</span> + <span class="hn">BALL_R</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_left</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hd">2</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_right</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_left</span> <span class="hs">and</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hn">FLIP</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_right</span> <span class="hs">and</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hn">FLIP</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span> + <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hf">new_ball</span>()
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">ORANGE</span>, (<span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>]), <span class="hv">bumper</span>[<span class="hn">RADIUS</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hv">left_tip</span> = <span class="hn">FLIPPER_Y</span> + <span class="hd">15</span>
+<span class="ig">    </span><span class="hv">right_tip</span> = <span class="hn">FLIPPER_Y</span> + <span class="hd">15</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">left_tip</span> = <span class="hn">FLIPPER_Y</span> - <span class="hd">15</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">right_tip</span> = <span class="hn">FLIPPER_Y</span> - <span class="hd">15</span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">line</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hd">0</span>, <span class="hn">FLIPPER_Y</span>), (<span class="hn">WIDTH</span> / <span class="hd">2</span> - <span class="hn">GAP</span> / <span class="hd">2</span>, <span class="hv">left_tip</span>), <span class="hd">10</span>)
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">line</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hn">WIDTH</span>, <span class="hn">FLIPPER_Y</span>), (<span class="hn">WIDTH</span> / <span class="hd">2</span> + <span class="hn">GAP</span> / <span class="hd">2</span>, <span class="hv">right_tip</span>), <span class="hd">10</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">SILVER</span>, (<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>]), <span class="hn">BALL_R</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="predict ladder"><p class="q"><b>Predict.</b> The ball lands on the left flipper while the left arrow key is held. The gate <code>if at_flipper and on_left:</code> sets <code>ball[SPEED_Y]</code> to -2. Further down, the gate that also checks the left arrow key sets it to <code>-FLIP</code>, and <code>FLIP</code> is 11. What is <code>ball[SPEED_Y]</code> after both gates?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p4-c4-a" aria-controls="pygame-p4-c4-a" aria-expanded="false" data-show="A.  -2" data-hide="A.  -2">A.  -2</button><div class="ans no" id="pygame-p4-c4-a"><p><b>Not this one.</b> The gate that checks the arrow key runs after the first gate and sets the speed again.</p></div><button class="rev" data-target="pygame-p4-c4-b" aria-controls="pygame-p4-c4-b" aria-expanded="false" data-show="B.  -13" data-hide="B.  -13">B.  -13</button><div class="ans no" id="pygame-p4-c4-b"><p><b>Not this one.</b> Each line sets the speed with =. Neither line adds to it.</p></div><button class="rev" data-target="pygame-p4-c4-c" aria-controls="pygame-p4-c4-c" aria-expanded="false" data-show="C.  -11" data-hide="C.  -11">C.  -11</button><div class="ans yes" id="pygame-p4-c4-c"><p><b>Yes.</b></p><p>Both gates are True, and they run in order. The later line replaces the value the earlier line set, so the ball leaves with a speed of 11 upward.</p><p class="outlabel">The window after 400 frames with both arrow keys held, on one run</p><img class="shot" style="max-width:min(100%,360px)" alt="The window after 400 frames with both arrow keys held, on one run" src="data:image/png;base64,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"></div></div></div></section><section class="hinge"><p class="chunk-no">Before you build</p><h2>One question for the room</h2><div class="predict ladder"><p class="q"><b>Question.</b> Which line makes the ball fall faster and faster, and not at one steady speed?</p><p>Pick one answer.</p><div class="choices"><button class="rev" data-target="pygame-p4-hinge-a" aria-controls="pygame-p4-hinge-a" aria-expanded="false" data-show="A.  ball[Y] = ball[Y] + ball[SPEED_Y]" data-hide="A.  ball[Y] = ball[Y] + ball[SPEED_Y]">A.  ball[Y] = ball[Y] + ball[SPEED_Y]</button><div class="ans no" id="pygame-p4-hinge-a"><p><b>Not this one.</b> This line moves the ball by its speed. If the speed never changed, the ball would fall at one steady speed.</p></div><button class="rev" data-target="pygame-p4-hinge-b" aria-controls="pygame-p4-hinge-b" aria-expanded="false" data-show="B.  ball[X] = ball[X] + ball[SPEED_X]" data-hide="B.  ball[X] = ball[X] + ball[SPEED_X]">B.  ball[X] = ball[X] + ball[SPEED_X]</button><div class="ans no" id="pygame-p4-hinge-b"><p><b>Not this one.</b> This line moves the ball across the window. It has nothing to do with falling.</p></div><button class="rev" data-target="pygame-p4-hinge-c" aria-controls="pygame-p4-hinge-c" aria-expanded="false" data-show="C.  ball[SPEED_Y] = ball[SPEED_Y] + GRAVITY" data-hide="C.  ball[SPEED_Y] = ball[SPEED_Y] + GRAVITY">C.  ball[SPEED_Y] = ball[SPEED_Y] + GRAVITY</button><div class="ans yes" id="pygame-p4-hinge-c"><p><b>Yes.</b></p><p>This line changes the speed itself in every frame, so each frame moves the ball further than the one before.</p></div></div></div></section><section class="brief"><p class="chunk-no">Build &middot; 23 minutes</p><h2>Your pinball table</h2><p>You are building a pinball table in three steps. Step 1 adds the bumpers. Step 2 adds the flippers. Step 3 adds a score and gives you three balls. Run your file at the end of each step.</p><p>You start from a file that already has the ball, gravity and the walls: the program from chunk 2. Download it, save it as <code>Jonathan_pinball.py</code>, and run it once before you change anything.</p><div class="toolbar"><a class="btn" href="pygame_pinball_starter.py" download>Download the starter file</a></div><p>In each step, go through the file from the top line to the last line. Most lines are already in your file. The new lines are shown in the place where they go. Some new lines are questions: pick what goes in the blank, then type the line.</p><h3>Step 1 of 3: bumpers</h3><p>This is the floor exit. When it runs, the ball bounces off four orange bumpers.</p><p class="note">Lines 1 to 7 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code><span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">SILVER</span> = (<span class="hd">192</span>, <span class="hd">192</span>, <span class="hd">192</span>)</code></pre><p class="note">Line 8, new. Type this line as it is.</p><pre class="py"><code><span class="hn">ORANGE</span> = (<span class="hd">255</span>, <span class="hd">165</span>, <span class="hd">0</span>)</code></pre><p class="note">Lines 9 to 10 are already in your file. Nothing to type here.</p><pre class="py"><code><span class="hn">BALL_R</span> = <span class="hd">10</span>
+<span class="hn">GRAVITY</span> = <span class="hd">0.2</span></code></pre><p class="note">Line 11, new. Type this line as it is.</p><pre class="py"><code><span class="hn">KICK</span> = <span class="hd">8</span></code></pre><p class="note">Lines 13 to 16 are already in your file. Nothing to type here.</p><pre class="py"><code><span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SPEED_X</span> = <span class="hd">2</span>
+<span class="hn">SPEED_Y</span> = <span class="hd">3</span></code></pre><p class="note">Lines 17 to 21, new. Type these lines as they are.</p><pre class="py"><code><span class="hn">RADIUS</span> = <span class="hd">2</span>
+
+
+<span class="hs">def</span> <span class="hf">distance</span>(<span class="hv">ax</span>, <span class="hv">ay</span>, <span class="hv">bx</span>, <span class="hv">by</span>):
+<span class="ig">    </span><span class="hk">return</span> ((<span class="hv">ax</span> - <span class="hv">bx</span>) ** <span class="hd">2</span> + (<span class="hv">ay</span> - <span class="hv">by</span>) ** <span class="hd">2</span>) ** <span class="hd">0.5</span></code></pre><p class="note">Lines 24 to 36 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code>
+<span class="hv">ball</span> = [<span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>]</code></pre><p class="note">Line 37, new. Type this line as it is.</p><pre class="py"><code><span class="hv">bumpers</span> = [[<span class="hd">150</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">350</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">250</span>, <span class="hd">140</span>, <span class="hd">40</span>], [<span class="hd">250</span>, <span class="hd">400</span>, <span class="hd">25</span>]]</code></pre><p class="note">Lines 38 to 56 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code><span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_Y</span>])</code></pre><div class="predict ladder"><p class="q"><b>Line 58. What goes next?</b> This loop looks at each bumper in turn, to see if the ball is touching it.</p><pre class="py"><code><span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">____</span>:</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p4-b1-l1-a" aria-controls="pygame-p4-b1-l1-a" aria-expanded="false" data-show="A.  ball" data-hide="A.  ball">A.  ball</button><div class="ans no" id="pygame-p4-b1-l1-a"><p><b>Not this one.</b> ball is a list of four numbers, so bumper would be a number each time, and bumper[X] would stop with an error.</p></div><button class="rev" data-target="pygame-p4-b1-l1-b" aria-controls="pygame-p4-b1-l1-b" aria-expanded="false" data-show="B.  range(4)" data-hide="B.  range(4)">B.  range(4)</button><div class="ans no" id="pygame-p4-b1-l1-b"><p><b>Not this one.</b> bumper would be the numbers 0, 1, 2 and 3, not the bumpers, and bumper[X] would stop with an error.</p></div><button class="rev" data-target="pygame-p4-b1-l1-c" aria-controls="pygame-p4-b1-l1-c" aria-expanded="false" data-show="C.  bumpers" data-hide="C.  bumpers">C.  bumpers</button><div class="ans yes" id="pygame-p4-b1-l1-c"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:</code></pre><p><code>bumpers</code> is the list of all the bumpers, so <code>bumper</code> is one bumper each time round the loop.</p></div></div></div><p class="note">Line 59, new. Type this line as it is.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">gap</span> = <span class="hf">distance</span>(<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>], <span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>])</code></pre><div class="predict ladder"><p class="q"><b>Line 60. What goes next?</b> This gate is True when the ball is touching the bumper.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">gap</span> <span class="hv">____</span> <span class="hn">BALL_R</span> + <span class="hv">bumper</span>[<span class="hn">RADIUS</span>]:</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p4-b1-l2-a" aria-controls="pygame-p4-b1-l2-a" aria-expanded="false" data-show="A.  ==" data-hide="A.  ==">A.  ==</button><div class="ans no" id="pygame-p4-b1-l2-a"><p><b>Not this one.</b> gap is a number with decimals. It is almost never exactly equal to the two radii added together.</p></div><button class="rev" data-target="pygame-p4-b1-l2-b" aria-controls="pygame-p4-b1-l2-b" aria-expanded="false" data-show="B.  &lt;" data-hide="B.  &lt;">B.  &lt;</button><div class="ans yes" id="pygame-p4-b1-l2-b"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">gap</span> &lt; <span class="hn">BALL_R</span> + <span class="hv">bumper</span>[<span class="hn">RADIUS</span>]:</code></pre><p>The two circles touch when the distance between their centres is less than the two radii added together.</p></div><button class="rev" data-target="pygame-p4-b1-l2-c" aria-controls="pygame-p4-b1-l2-c" aria-expanded="false" data-show="C.  &gt;" data-hide="C.  &gt;">C.  &gt;</button><div class="ans no" id="pygame-p4-b1-l2-c"><p><b>Not this one.</b> That is True whenever the ball is away from the bumper, so the ball would be kicked in nearly every frame.</p></div></div></div><p class="note">Line 61, new. Type this line as it is.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = (<span class="hv">ball</span>[<span class="hn">X</span>] - <span class="hv">bumper</span>[<span class="hn">X</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span></code></pre><div class="predict ladder"><p class="q"><b>Line 62. What goes next?</b> The new speed up or down comes from how far the ball is below the bumper's centre.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = (<span class="hv">ball</span>[<span class="hn">Y</span>] - <span class="hv">bumper</span>[<span class="hv">____</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span></code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p4-b1-l3-a" aria-controls="pygame-p4-b1-l3-a" aria-expanded="false" data-show="A.  Y" data-hide="A.  Y">A.  Y</button><div class="ans yes" id="pygame-p4-b1-l3-a"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = (<span class="hv">ball</span>[<span class="hn">Y</span>] - <span class="hv">bumper</span>[<span class="hn">Y</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span></code></pre><p><code>ball[Y] - bumper[Y]</code> is how far the ball is below the centre of the bumper. Both are y values.</p></div><button class="rev" data-target="pygame-p4-b1-l3-b" aria-controls="pygame-p4-b1-l3-b" aria-expanded="false" data-show="B.  X" data-hide="B.  X">B.  X</button><div class="ans no" id="pygame-p4-b1-l3-b"><p><b>Not this one.</b> That subtracts an x from a y. The two numbers measure different directions, so the ball would leave in a wrong direction.</p></div><button class="rev" data-target="pygame-p4-b1-l3-c" aria-controls="pygame-p4-b1-l3-c" aria-expanded="false" data-show="C.  RADIUS" data-hide="C.  RADIUS">C.  RADIUS</button><div class="ans no" id="pygame-p4-b1-l3-c"><p><b>Not this one.</b> That subtracts the bumper's radius, which is a size and not a position.</p></div></div></div><p class="note">Lines 64 to 68 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code><span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)</code></pre><p class="note">Lines 70 to 71, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">ORANGE</span>, (<span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>]), <span class="hv">bumper</span>[<span class="hn">RADIUS</span>])</code></pre><p class="note">Lines 73 to 78 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code>
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="whole"><button class="rev" data-target="pygame-p4-b1-whole" aria-controls="pygame-p4-b1-whole" aria-expanded="false" data-show="Show the whole program" data-hide="Hide the whole program">Show the whole program</button><div class="ans" id="pygame-p4-b1-whole"><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">500</span>
+<span class="hn">HEIGHT</span> = <span class="hd">700</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">SILVER</span> = (<span class="hd">192</span>, <span class="hd">192</span>, <span class="hd">192</span>)
+<span class="hn">ORANGE</span> = (<span class="hd">255</span>, <span class="hd">165</span>, <span class="hd">0</span>)
+<span class="hn">BALL_R</span> = <span class="hd">10</span>
+<span class="hn">GRAVITY</span> = <span class="hd">0.2</span>
+<span class="hn">KICK</span> = <span class="hd">8</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SPEED_X</span> = <span class="hd">2</span>
+<span class="hn">SPEED_Y</span> = <span class="hd">3</span>
+<span class="hn">RADIUS</span> = <span class="hd">2</span>
+
+
+<span class="hs">def</span> <span class="hf">distance</span>(<span class="hv">ax</span>, <span class="hv">ay</span>, <span class="hv">bx</span>, <span class="hv">by</span>):
+<span class="ig">    </span><span class="hk">return</span> ((<span class="hv">ax</span> - <span class="hv">bx</span>) ** <span class="hd">2</span> + (<span class="hv">ay</span> - <span class="hv">by</span>) ** <span class="hd">2</span>) ** <span class="hd">0.5</span>
+
+
+<span class="hs">def</span> <span class="hf">new_ball</span>():
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">100</span>, <span class="hd">400</span>)
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hd">50</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hd">3</span>, -<span class="hd">2</span>, <span class="hd">2</span>, <span class="hd">3</span>])
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hd">0</span>
+
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Pinball"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">ball</span> = [<span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>]
+<span class="hv">bumpers</span> = [[<span class="hd">150</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">350</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">250</span>, <span class="hd">140</span>, <span class="hd">40</span>], [<span class="hd">250</span>, <span class="hd">400</span>, <span class="hd">25</span>]]
+<span class="hf">new_ball</span>()
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] + <span class="hn">GRAVITY</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hv">ball</span>[<span class="hn">X</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_X</span>]
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hv">ball</span>[<span class="hn">Y</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>]
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span> - <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = -<span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_Y</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">gap</span> = <span class="hf">distance</span>(<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>], <span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>])
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">gap</span> &lt; <span class="hn">BALL_R</span> + <span class="hv">bumper</span>[<span class="hn">RADIUS</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = (<span class="hv">ball</span>[<span class="hn">X</span>] - <span class="hv">bumper</span>[<span class="hn">X</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = (<span class="hv">ball</span>[<span class="hn">Y</span>] - <span class="hv">bumper</span>[<span class="hn">Y</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span> + <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hf">new_ball</span>()
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">ORANGE</span>, (<span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>]), <span class="hv">bumper</span>[<span class="hn">RADIUS</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">SILVER</span>, (<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>]), <span class="hn">BALL_R</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre></div></div><h3>Step 2 of 3: flippers</h3><p>This is the middle exit. When it runs, the left and right arrow keys work the flippers.</p><p class="note">Lines 1 to 8 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code><span class="hn">SILVER</span> = (<span class="hd">192</span>, <span class="hd">192</span>, <span class="hd">192</span>)
+<span class="hn">ORANGE</span> = (<span class="hd">255</span>, <span class="hd">165</span>, <span class="hd">0</span>)</code></pre><p class="note">Line 9, new. Type this line as it is.</p><pre class="py"><code><span class="hn">WHITE</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>)</code></pre><p class="note">Lines 10 to 12 are already in your file. Nothing to type here.</p><pre class="py"><code><span class="hn">BALL_R</span> = <span class="hd">10</span>
+<span class="hn">GRAVITY</span> = <span class="hd">0.2</span>
+<span class="hn">KICK</span> = <span class="hd">8</span></code></pre><p class="note">Lines 13 to 15, new. Type these lines as they are.</p><pre class="py"><code><span class="hn">FLIP</span> = <span class="hd">11</span>
+<span class="hn">FLIPPER_Y</span> = <span class="hd">640</span>
+<span class="hn">GAP</span> = <span class="hd">70</span></code></pre><p class="note">Lines 17 to 50 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code>
+<span class="ig">    </span><span class="hm"># update</span></code></pre><p class="note">Line 51, new. Type this line as it is.</p><pre class="py"><code><span class="ig">    </span><span class="hv">keys</span> = <span class="hc">pygame</span>.<span class="hc">key</span>.<span class="hf">get_pressed</span>()</code></pre><p class="note">Lines 52 to 67 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = (<span class="hv">ball</span>[<span class="hn">X</span>] - <span class="hv">bumper</span>[<span class="hn">X</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = (<span class="hv">ball</span>[<span class="hn">Y</span>] - <span class="hv">bumper</span>[<span class="hn">Y</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span></code></pre><div class="predict ladder"><p class="q"><b>Line 69. What goes next?</b> <code>WIDTH / 2</code> is the middle of the table. The left flipper ends half a gap to the left of the middle.</p><pre class="py"><code><span class="ig">    </span><span class="hv">on_left</span> = <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">WIDTH</span> / <span class="hd">2</span> <span class="hv">____</span> <span class="hn">GAP</span> / <span class="hd">2</span></code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p4-b2-l1-a" aria-controls="pygame-p4-b2-l1-a" aria-expanded="false" data-show="A.  *" data-hide="A.  *">A.  *</button><div class="ans no" id="pygame-p4-b2-l1-a"><p><b>Not this one.</b> That multiplies 250 by 35, which is far bigger than any x in the window, so on_left would be True all the time.</p></div><button class="rev" data-target="pygame-p4-b2-l1-b" aria-controls="pygame-p4-b2-l1-b" aria-expanded="false" data-show="B.  -" data-hide="B.  -">B.  -</button><div class="ans yes" id="pygame-p4-b2-l1-b"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="hv">on_left</span> = <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">WIDTH</span> / <span class="hd">2</span> - <span class="hn">GAP</span> / <span class="hd">2</span></code></pre><p>Subtracting half the gap from the middle gives the x where the left flipper ends. The ball is over the left flipper when its x is less than that.</p></div><button class="rev" data-target="pygame-p4-b2-l1-c" aria-controls="pygame-p4-b2-l1-c" aria-expanded="false" data-show="C.  +" data-hide="C.  +">C.  +</button><div class="ans no" id="pygame-p4-b2-l1-c"><p><b>Not this one.</b> That is the x where the right flipper starts, so the left flipper would cover the gap.</p></div></div></div><p class="note">Line 70, new. Type this line as it is.</p><pre class="py"><code><span class="ig">    </span><span class="hv">on_right</span> = <span class="hv">ball</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span> / <span class="hd">2</span> + <span class="hn">GAP</span> / <span class="hd">2</span></code></pre><div class="predict ladder"><p class="q"><b>Line 71. What goes next?</b> <code>falling</code> is True when the ball is moving down.</p><pre class="py"><code><span class="ig">    </span><span class="hv">falling</span> = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] <span class="hv">____</span> <span class="hd">0</span></code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p4-b2-l2-a" aria-controls="pygame-p4-b2-l2-a" aria-expanded="false" data-show="A.  &gt;" data-hide="A.  &gt;">A.  &gt;</button><div class="ans yes" id="pygame-p4-b2-l2-a"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="hv">falling</span> = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] &gt; <span class="hd">0</span></code></pre><p>y is counted from the top edge, so a speed of more than 0 moves the ball down.</p></div><button class="rev" data-target="pygame-p4-b2-l2-b" aria-controls="pygame-p4-b2-l2-b" aria-expanded="false" data-show="B.  &lt;" data-hide="B.  &lt;">B.  &lt;</button><div class="ans no" id="pygame-p4-b2-l2-b"><p><b>Not this one.</b> A speed less than 0 moves the ball up, so this would be True when the ball is rising.</p></div><button class="rev" data-target="pygame-p4-b2-l2-c" aria-controls="pygame-p4-b2-l2-c" aria-expanded="false" data-show="C.  ==" data-hide="C.  ==">C.  ==</button><div class="ans no" id="pygame-p4-b2-l2-c"><p><b>Not this one.</b> The speed is exactly 0 only for a moment at the top of a bounce.</p></div></div></div><p class="note">Lines 72 to 79, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="hv">at_flipper</span> = <span class="hv">falling</span> <span class="hs">and</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">FLIPPER_Y</span> - <span class="hn">BALL_R</span> <span class="hs">and</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">FLIPPER_Y</span> + <span class="hn">BALL_R</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_left</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hd">2</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_right</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hd">2</span></code></pre><div class="predict ladder"><p class="q"><b>Line 80. What goes next?</b> This gate is True when the ball is on the left flipper and the left arrow key is held.</p><pre class="py"><code><span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_left</span> <span class="hv">____</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p4-b2-l3-a" aria-controls="pygame-p4-b2-l3-a" aria-expanded="false" data-show="A.  or" data-hide="A.  or">A.  or</button><div class="ans no" id="pygame-p4-b2-l3-a"><p><b>Not this one.</b> Then holding the left arrow key would be enough, wherever the ball was, and the ball would be sent up in every frame.</p></div><button class="rev" data-target="pygame-p4-b2-l3-b" aria-controls="pygame-p4-b2-l3-b" aria-expanded="false" data-show="B.  not" data-hide="B.  not">B.  not</button><div class="ans no" id="pygame-p4-b2-l3-b"><p><b>Not this one.</b> not goes in front of one value. It cannot join two values, so Python would stop with a SyntaxError.</p></div><button class="rev" data-target="pygame-p4-b2-l3-c" aria-controls="pygame-p4-b2-l3-c" aria-expanded="false" data-show="C.  and" data-hide="C.  and">C.  and</button><div class="ans yes" id="pygame-p4-b2-l3-c"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_left</span> <span class="hs">and</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:</code></pre><p>All three things have to be True together, so they are joined with <code>and</code>.</p></div></div></div><div class="predict ladder"><p class="q"><b>Line 81. What goes next?</b> The flipper hits the ball hard, straight up.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hv">____</span></code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p4-b2-l4-a" aria-controls="pygame-p4-b2-l4-a" aria-expanded="false" data-show="A.  -2" data-hide="A.  -2">A.  -2</button><div class="ans no" id="pygame-p4-b2-l4-a"><p><b>Not this one.</b> That is the same small speed as a flipper that is down, so holding the arrow key would make no difference.</p></div><button class="rev" data-target="pygame-p4-b2-l4-b" aria-controls="pygame-p4-b2-l4-b" aria-expanded="false" data-show="B.  -FLIP" data-hide="B.  -FLIP">B.  -FLIP</button><div class="ans yes" id="pygame-p4-b2-l4-b"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hn">FLIP</span></code></pre><p><code>FLIP</code> is 11. A speed of -11 moves the ball up fast, most of the way up the table.</p></div><button class="rev" data-target="pygame-p4-b2-l4-c" aria-controls="pygame-p4-b2-l4-c" aria-expanded="false" data-show="C.  FLIP" data-hide="C.  FLIP">C.  FLIP</button><div class="ans no" id="pygame-p4-b2-l4-c"><p><b>Not this one.</b> A positive speed moves the ball down, so the flipper would throw the ball out of the bottom.</p></div></div></div><p class="note">Lines 82 to 83, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_right</span> <span class="hs">and</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hn">FLIP</span></code></pre><p class="note">Lines 85 to 92 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code><span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">ORANGE</span>, (<span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>]), <span class="hv">bumper</span>[<span class="hn">RADIUS</span>])</code></pre><p class="note">Lines 94 to 101, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="hv">left_tip</span> = <span class="hn">FLIPPER_Y</span> + <span class="hd">15</span>
+<span class="ig">    </span><span class="hv">right_tip</span> = <span class="hn">FLIPPER_Y</span> + <span class="hd">15</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">left_tip</span> = <span class="hn">FLIPPER_Y</span> - <span class="hd">15</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">right_tip</span> = <span class="hn">FLIPPER_Y</span> - <span class="hd">15</span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">line</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hd">0</span>, <span class="hn">FLIPPER_Y</span>), (<span class="hn">WIDTH</span> / <span class="hd">2</span> - <span class="hn">GAP</span> / <span class="hd">2</span>, <span class="hv">left_tip</span>), <span class="hd">10</span>)
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">line</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hn">WIDTH</span>, <span class="hn">FLIPPER_Y</span>), (<span class="hn">WIDTH</span> / <span class="hd">2</span> + <span class="hn">GAP</span> / <span class="hd">2</span>, <span class="hv">right_tip</span>), <span class="hd">10</span>)</code></pre><p class="note">Lines 103 to 108 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code>
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="whole"><button class="rev" data-target="pygame-p4-b2-whole" aria-controls="pygame-p4-b2-whole" aria-expanded="false" data-show="Show the whole program" data-hide="Hide the whole program">Show the whole program</button><div class="ans" id="pygame-p4-b2-whole"><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">500</span>
+<span class="hn">HEIGHT</span> = <span class="hd">700</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">SILVER</span> = (<span class="hd">192</span>, <span class="hd">192</span>, <span class="hd">192</span>)
+<span class="hn">ORANGE</span> = (<span class="hd">255</span>, <span class="hd">165</span>, <span class="hd">0</span>)
+<span class="hn">WHITE</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>)
+<span class="hn">BALL_R</span> = <span class="hd">10</span>
+<span class="hn">GRAVITY</span> = <span class="hd">0.2</span>
+<span class="hn">KICK</span> = <span class="hd">8</span>
+<span class="hn">FLIP</span> = <span class="hd">11</span>
+<span class="hn">FLIPPER_Y</span> = <span class="hd">640</span>
+<span class="hn">GAP</span> = <span class="hd">70</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SPEED_X</span> = <span class="hd">2</span>
+<span class="hn">SPEED_Y</span> = <span class="hd">3</span>
+<span class="hn">RADIUS</span> = <span class="hd">2</span>
+
+
+<span class="hs">def</span> <span class="hf">distance</span>(<span class="hv">ax</span>, <span class="hv">ay</span>, <span class="hv">bx</span>, <span class="hv">by</span>):
+<span class="ig">    </span><span class="hk">return</span> ((<span class="hv">ax</span> - <span class="hv">bx</span>) ** <span class="hd">2</span> + (<span class="hv">ay</span> - <span class="hv">by</span>) ** <span class="hd">2</span>) ** <span class="hd">0.5</span>
+
+
+<span class="hs">def</span> <span class="hf">new_ball</span>():
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">100</span>, <span class="hd">400</span>)
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hd">50</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hd">3</span>, -<span class="hd">2</span>, <span class="hd">2</span>, <span class="hd">3</span>])
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hd">0</span>
+
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Pinball"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">ball</span> = [<span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>]
+<span class="hv">bumpers</span> = [[<span class="hd">150</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">350</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">250</span>, <span class="hd">140</span>, <span class="hd">40</span>], [<span class="hd">250</span>, <span class="hd">400</span>, <span class="hd">25</span>]]
+<span class="hf">new_ball</span>()
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">keys</span> = <span class="hc">pygame</span>.<span class="hc">key</span>.<span class="hf">get_pressed</span>()
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] + <span class="hn">GRAVITY</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hv">ball</span>[<span class="hn">X</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_X</span>]
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hv">ball</span>[<span class="hn">Y</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>]
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span> - <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = -<span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_Y</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">gap</span> = <span class="hf">distance</span>(<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>], <span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>])
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">gap</span> &lt; <span class="hn">BALL_R</span> + <span class="hv">bumper</span>[<span class="hn">RADIUS</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = (<span class="hv">ball</span>[<span class="hn">X</span>] - <span class="hv">bumper</span>[<span class="hn">X</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = (<span class="hv">ball</span>[<span class="hn">Y</span>] - <span class="hv">bumper</span>[<span class="hn">Y</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hv">on_left</span> = <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">WIDTH</span> / <span class="hd">2</span> - <span class="hn">GAP</span> / <span class="hd">2</span>
+<span class="ig">    </span><span class="hv">on_right</span> = <span class="hv">ball</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span> / <span class="hd">2</span> + <span class="hn">GAP</span> / <span class="hd">2</span>
+<span class="ig">    </span><span class="hv">falling</span> = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] &gt; <span class="hd">0</span>
+<span class="ig">    </span><span class="hv">at_flipper</span> = <span class="hv">falling</span> <span class="hs">and</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">FLIPPER_Y</span> - <span class="hn">BALL_R</span> <span class="hs">and</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">FLIPPER_Y</span> + <span class="hn">BALL_R</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_left</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hd">2</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_right</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_left</span> <span class="hs">and</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hn">FLIP</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_right</span> <span class="hs">and</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hn">FLIP</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span> + <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hf">new_ball</span>()
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">ORANGE</span>, (<span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>]), <span class="hv">bumper</span>[<span class="hn">RADIUS</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hv">left_tip</span> = <span class="hn">FLIPPER_Y</span> + <span class="hd">15</span>
+<span class="ig">    </span><span class="hv">right_tip</span> = <span class="hn">FLIPPER_Y</span> + <span class="hd">15</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">left_tip</span> = <span class="hn">FLIPPER_Y</span> - <span class="hd">15</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">right_tip</span> = <span class="hn">FLIPPER_Y</span> - <span class="hd">15</span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">line</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hd">0</span>, <span class="hn">FLIPPER_Y</span>), (<span class="hn">WIDTH</span> / <span class="hd">2</span> - <span class="hn">GAP</span> / <span class="hd">2</span>, <span class="hv">left_tip</span>), <span class="hd">10</span>)
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">line</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hn">WIDTH</span>, <span class="hn">FLIPPER_Y</span>), (<span class="hn">WIDTH</span> / <span class="hd">2</span> + <span class="hn">GAP</span> / <span class="hd">2</span>, <span class="hv">right_tip</span>), <span class="hd">10</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">SILVER</span>, (<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>]), <span class="hn">BALL_R</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre></div></div><h3>Step 3 of 3: a score and three balls</h3><p>This is the stretch exit. Two new variables are made above the frame loop: <code>score</code> and <code>balls</code>, the number of balls you have left. The score is printed in the terminal each time it changes, so keep the terminal where you can see it. When <code>balls</code> is 0, the last gate holds the ball above the window, out of sight, so the game is over.</p><p class="note">Lines 1 to 15 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code><span class="hn">FLIPPER_Y</span> = <span class="hd">640</span>
+<span class="hn">GAP</span> = <span class="hd">70</span></code></pre><p class="note">Line 16, new. Type this line as it is.</p><pre class="py"><code><span class="hn">POINTS</span> = <span class="hd">10</span></code></pre><p class="note">Lines 18 to 42 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code><span class="hv">ball</span> = [<span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>]
+<span class="hv">bumpers</span> = [[<span class="hd">150</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">350</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">250</span>, <span class="hd">140</span>, <span class="hd">40</span>], [<span class="hd">250</span>, <span class="hd">400</span>, <span class="hd">25</span>]]</code></pre><p class="note">Lines 43 to 44, new. Type these lines as they are.</p><pre class="py"><code><span class="hv">score</span> = <span class="hd">0</span>
+<span class="hv">balls</span> = <span class="hd">3</span></code></pre><p class="note">Lines 45 to 70 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = (<span class="hv">ball</span>[<span class="hn">X</span>] - <span class="hv">bumper</span>[<span class="hn">X</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = (<span class="hv">ball</span>[<span class="hn">Y</span>] - <span class="hv">bumper</span>[<span class="hn">Y</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span></code></pre><div class="predict ladder"><p class="q"><b>Line 71. What goes next?</b> Each time the ball touches a bumper, the score goes up by <code>POINTS</code>.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">score</span> = <span class="hv">score</span> <span class="hv">____</span> <span class="hn">POINTS</span></code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p4-b3-l1-a" aria-controls="pygame-p4-b3-l1-a" aria-expanded="false" data-show="A.  +" data-hide="A.  +">A.  +</button><div class="ans yes" id="pygame-p4-b3-l1-a"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">score</span> = <span class="hv">score</span> + <span class="hn">POINTS</span></code></pre><p>The line reads the score, adds <code>POINTS</code> to it, and saves the result as the new score.</p></div><button class="rev" data-target="pygame-p4-b3-l1-b" aria-controls="pygame-p4-b3-l1-b" aria-expanded="false" data-show="B.  -" data-hide="B.  -">B.  -</button><div class="ans no" id="pygame-p4-b3-l1-b"><p><b>Not this one.</b> The score would go down by 10 each time the ball touched a bumper.</p></div><button class="rev" data-target="pygame-p4-b3-l1-c" aria-controls="pygame-p4-b3-l1-c" aria-expanded="false" data-show="C.  *" data-hide="C.  *">C.  *</button><div class="ans no" id="pygame-p4-b3-l1-c"><p><b>Not this one.</b> The score starts at 0, and 0 times 10 is 0, so the score would stay at 0.</p></div></div></div><div class="predict ladder"><p class="q"><b>Line 72. What goes next?</b> This line prints the new score in the terminal. The curly brackets hold the value to show.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hf">print</span>(<span class="hs">f</span><span class="hq">"Score: </span><span class="hs">{</span><span class="hv">____</span><span class="hs">}</span><span class="hq">"</span>)</code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p4-b3-l2-a" aria-controls="pygame-p4-b3-l2-a" aria-expanded="false" data-show="A.  POINTS" data-hide="A.  POINTS">A.  POINTS</button><div class="ans no" id="pygame-p4-b3-l2-a"><p><b>Not this one.</b> POINTS is 10 all the time, so the terminal would say Score: 10 after every bumper.</p></div><button class="rev" data-target="pygame-p4-b3-l2-b" aria-controls="pygame-p4-b3-l2-b" aria-expanded="false" data-show="B.  balls" data-hide="B.  balls">B.  balls</button><div class="ans no" id="pygame-p4-b3-l2-b"><p><b>Not this one.</b> That would print the number of balls you have left after the word Score.</p></div><button class="rev" data-target="pygame-p4-b3-l2-c" aria-controls="pygame-p4-b3-l2-c" aria-expanded="false" data-show="C.  score" data-hide="C.  score">C.  score</button><div class="ans yes" id="pygame-p4-b3-l2-c"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hf">print</span>(<span class="hs">f</span><span class="hq">"Score: </span><span class="hs">{</span><span class="hv">score</span><span class="hs">}</span><span class="hq">"</span>)</code></pre><p><code>score</code> is the variable that holds the score now.</p></div></div></div><p class="note">Lines 74 to 90 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span> + <span class="hn">BALL_R</span>:</code></pre><div class="predict ladder"><p class="q"><b>Line 91. What goes next?</b> The ball has fallen out through the bottom. You have one ball fewer.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">balls</span> = <span class="hv">balls</span> <span class="hv">____</span> <span class="hd">1</span></code></pre><p>Pick what goes in the blank.</p><div class="choices code"><button class="rev" data-target="pygame-p4-b3-l3-a" aria-controls="pygame-p4-b3-l3-a" aria-expanded="false" data-show="A.  *" data-hide="A.  *">A.  *</button><div class="ans no" id="pygame-p4-b3-l3-a"><p><b>Not this one.</b> Multiplying by 1 leaves the number as it is, so you would have 3 balls for ever.</p></div><button class="rev" data-target="pygame-p4-b3-l3-b" aria-controls="pygame-p4-b3-l3-b" aria-expanded="false" data-show="B.  -" data-hide="B.  -">B.  -</button><div class="ans yes" id="pygame-p4-b3-l3-b"><p><b>Yes.</b></p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hv">balls</span> = <span class="hv">balls</span> - <span class="hd">1</span></code></pre><p>Each lost ball takes 1 away, so after three lost balls <code>balls</code> is 0 and the game is over.</p></div><button class="rev" data-target="pygame-p4-b3-l3-c" aria-controls="pygame-p4-b3-l3-c" aria-expanded="false" data-show="C.  +" data-hide="C.  +">C.  +</button><div class="ans no" id="pygame-p4-b3-l3-c"><p><b>Not this one.</b> The number of balls would go up each time you lost one, so the game would never end.</p></div></div></div><p class="note">Line 92, new. Type this line as it is.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hf">print</span>(<span class="hs">f</span><span class="hq">"Balls left: </span><span class="hs">{</span><span class="hv">balls</span><span class="hs">}</span><span class="hq">"</span>)</code></pre><p class="note">Line 93 is already in your file. Nothing to type here.</p><pre class="py"><code><span class="ig">    </span><span class="ig">    </span><span class="hf">new_ball</span>()</code></pre><p class="note">Lines 94 to 96, new. Type these lines as they are.</p><pre class="py"><code><span class="ig">    </span><span class="hk">if</span> <span class="hv">balls</span> == <span class="hd">0</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = -<span class="hd">100</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hd">0</span></code></pre><p class="note">Lines 98 to 118 are already in your file. Nothing to type here. The last two of them:</p><pre class="py"><code>
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre><div class="whole"><button class="rev" data-target="pygame-p4-b3-whole" aria-controls="pygame-p4-b3-whole" aria-expanded="false" data-show="Show the whole program" data-hide="Hide the whole program">Show the whole program</button><div class="ans" id="pygame-p4-b3-whole"><pre class="py"><code><span class="hk">import</span> <span class="hc">pygame</span>
+<span class="hk">import</span> <span class="hc">random</span>
+
+<span class="hn">WIDTH</span> = <span class="hd">500</span>
+<span class="hn">HEIGHT</span> = <span class="hd">700</span>
+<span class="hn">SKY</span> = (<span class="hd">25</span>, <span class="hd">25</span>, <span class="hd">112</span>)
+<span class="hn">SILVER</span> = (<span class="hd">192</span>, <span class="hd">192</span>, <span class="hd">192</span>)
+<span class="hn">ORANGE</span> = (<span class="hd">255</span>, <span class="hd">165</span>, <span class="hd">0</span>)
+<span class="hn">WHITE</span> = (<span class="hd">255</span>, <span class="hd">255</span>, <span class="hd">255</span>)
+<span class="hn">BALL_R</span> = <span class="hd">10</span>
+<span class="hn">GRAVITY</span> = <span class="hd">0.2</span>
+<span class="hn">KICK</span> = <span class="hd">8</span>
+<span class="hn">FLIP</span> = <span class="hd">11</span>
+<span class="hn">FLIPPER_Y</span> = <span class="hd">640</span>
+<span class="hn">GAP</span> = <span class="hd">70</span>
+<span class="hn">POINTS</span> = <span class="hd">10</span>
+
+<span class="hn">X</span> = <span class="hd">0</span>
+<span class="hn">Y</span> = <span class="hd">1</span>
+<span class="hn">SPEED_X</span> = <span class="hd">2</span>
+<span class="hn">SPEED_Y</span> = <span class="hd">3</span>
+<span class="hn">RADIUS</span> = <span class="hd">2</span>
+
+
+<span class="hs">def</span> <span class="hf">distance</span>(<span class="hv">ax</span>, <span class="hv">ay</span>, <span class="hv">bx</span>, <span class="hv">by</span>):
+<span class="ig">    </span><span class="hk">return</span> ((<span class="hv">ax</span> - <span class="hv">bx</span>) ** <span class="hd">2</span> + (<span class="hv">ay</span> - <span class="hv">by</span>) ** <span class="hd">2</span>) ** <span class="hd">0.5</span>
+
+
+<span class="hs">def</span> <span class="hf">new_ball</span>():
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hc">random</span>.<span class="hf">randint</span>(<span class="hd">100</span>, <span class="hd">400</span>)
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hd">50</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hc">random</span>.<span class="hf">choice</span>([-<span class="hd">3</span>, -<span class="hd">2</span>, <span class="hd">2</span>, <span class="hd">3</span>])
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hd">0</span>
+
+
+<span class="hc">pygame</span>.<span class="hf">init</span>()
+<span class="hv">screen</span> = <span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_mode</span>((<span class="hn">WIDTH</span>, <span class="hn">HEIGHT</span>))
+<span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">set_caption</span>(<span class="hq">"Pinball"</span>)
+<span class="hv">clock</span> = <span class="hc">pygame</span>.<span class="hc">time</span>.<span class="hc">Clock</span>()
+
+<span class="hv">ball</span> = [<span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>, <span class="hd">0</span>]
+<span class="hv">bumpers</span> = [[<span class="hd">150</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">350</span>, <span class="hd">250</span>, <span class="hd">30</span>], [<span class="hd">250</span>, <span class="hd">140</span>, <span class="hd">40</span>], [<span class="hd">250</span>, <span class="hd">400</span>, <span class="hd">25</span>]]
+<span class="hv">score</span> = <span class="hd">0</span>
+<span class="hv">balls</span> = <span class="hd">3</span>
+<span class="hf">new_ball</span>()
+
+<span class="hv">running</span> = <span class="hd">1</span>
+<span class="hk">while</span> <span class="hv">running</span>:
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">event</span> <span class="hs">in</span> <span class="hc">pygame</span>.<span class="hc">event</span>.<span class="hf">get</span>():
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">event</span>.<span class="hv">type</span> == <span class="hc">pygame</span>.<span class="hn">QUIT</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">running</span> = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># update</span>
+<span class="ig">    </span><span class="hv">keys</span> = <span class="hc">pygame</span>.<span class="hc">key</span>.<span class="hf">get_pressed</span>()
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] + <span class="hn">GRAVITY</span>
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">X</span>] = <span class="hv">ball</span>[<span class="hn">X</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_X</span>]
+<span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = <span class="hv">ball</span>[<span class="hn">Y</span>] + <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>]
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span> - <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = -<span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_X</span>])
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hf">abs</span>(<span class="hv">ball</span>[<span class="hn">SPEED_Y</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">gap</span> = <span class="hf">distance</span>(<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>], <span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>])
+<span class="ig">    </span><span class="ig">    </span><span class="hk">if</span> <span class="hv">gap</span> &lt; <span class="hn">BALL_R</span> + <span class="hv">bumper</span>[<span class="hn">RADIUS</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = (<span class="hv">ball</span>[<span class="hn">X</span>] - <span class="hv">bumper</span>[<span class="hn">X</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = (<span class="hv">ball</span>[<span class="hn">Y</span>] - <span class="hv">bumper</span>[<span class="hn">Y</span>]) / <span class="hv">gap</span> * <span class="hn">KICK</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hv">score</span> = <span class="hv">score</span> + <span class="hn">POINTS</span>
+<span class="ig">    </span><span class="ig">    </span><span class="ig">    </span><span class="hf">print</span>(<span class="hs">f</span><span class="hq">"Score: </span><span class="hs">{</span><span class="hv">score</span><span class="hs">}</span><span class="hq">"</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hv">on_left</span> = <span class="hv">ball</span>[<span class="hn">X</span>] &lt; <span class="hn">WIDTH</span> / <span class="hd">2</span> - <span class="hn">GAP</span> / <span class="hd">2</span>
+<span class="ig">    </span><span class="hv">on_right</span> = <span class="hv">ball</span>[<span class="hn">X</span>] &gt; <span class="hn">WIDTH</span> / <span class="hd">2</span> + <span class="hn">GAP</span> / <span class="hd">2</span>
+<span class="ig">    </span><span class="hv">falling</span> = <span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] &gt; <span class="hd">0</span>
+<span class="ig">    </span><span class="hv">at_flipper</span> = <span class="hv">falling</span> <span class="hs">and</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">FLIPPER_Y</span> - <span class="hn">BALL_R</span> <span class="hs">and</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &lt; <span class="hn">FLIPPER_Y</span> + <span class="hn">BALL_R</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_left</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = <span class="hd">2</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_right</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_X</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hd">2</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_left</span> <span class="hs">and</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hn">FLIP</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">at_flipper</span> <span class="hs">and</span> <span class="hv">on_right</span> <span class="hs">and</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = -<span class="hn">FLIP</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">ball</span>[<span class="hn">Y</span>] &gt; <span class="hn">HEIGHT</span> + <span class="hn">BALL_R</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">balls</span> = <span class="hv">balls</span> - <span class="hd">1</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hf">print</span>(<span class="hs">f</span><span class="hq">"Balls left: </span><span class="hs">{</span><span class="hv">balls</span><span class="hs">}</span><span class="hq">"</span>)
+<span class="ig">    </span><span class="ig">    </span><span class="hf">new_ball</span>()
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">balls</span> == <span class="hd">0</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">Y</span>] = -<span class="hd">100</span>
+<span class="ig">    </span><span class="ig">    </span><span class="hv">ball</span>[<span class="hn">SPEED_Y</span>] = <span class="hd">0</span>
+<span class="ig"></span>
+<span class="ig">    </span><span class="hm"># draw</span>
+<span class="ig">    </span><span class="hv">screen</span>.<span class="hf">fill</span>(<span class="hn">SKY</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hk">for</span> <span class="hv">bumper</span> <span class="hs">in</span> <span class="hv">bumpers</span>:
+<span class="ig">    </span><span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">ORANGE</span>, (<span class="hv">bumper</span>[<span class="hn">X</span>], <span class="hv">bumper</span>[<span class="hn">Y</span>]), <span class="hv">bumper</span>[<span class="hn">RADIUS</span>])
+<span class="ig"></span>
+<span class="ig">    </span><span class="hv">left_tip</span> = <span class="hn">FLIPPER_Y</span> + <span class="hd">15</span>
+<span class="ig">    </span><span class="hv">right_tip</span> = <span class="hn">FLIPPER_Y</span> + <span class="hd">15</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_LEFT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">left_tip</span> = <span class="hn">FLIPPER_Y</span> - <span class="hd">15</span>
+<span class="ig">    </span><span class="hk">if</span> <span class="hv">keys</span>[<span class="hc">pygame</span>.<span class="hn">K_RIGHT</span>]:
+<span class="ig">    </span><span class="ig">    </span><span class="hv">right_tip</span> = <span class="hn">FLIPPER_Y</span> - <span class="hd">15</span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">line</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hd">0</span>, <span class="hn">FLIPPER_Y</span>), (<span class="hn">WIDTH</span> / <span class="hd">2</span> - <span class="hn">GAP</span> / <span class="hd">2</span>, <span class="hv">left_tip</span>), <span class="hd">10</span>)
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">line</span>(<span class="hv">screen</span>, <span class="hn">WHITE</span>, (<span class="hn">WIDTH</span>, <span class="hn">FLIPPER_Y</span>), (<span class="hn">WIDTH</span> / <span class="hd">2</span> + <span class="hn">GAP</span> / <span class="hd">2</span>, <span class="hv">right_tip</span>), <span class="hd">10</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">draw</span>.<span class="hf">circle</span>(<span class="hv">screen</span>, <span class="hn">SILVER</span>, (<span class="hv">ball</span>[<span class="hn">X</span>], <span class="hv">ball</span>[<span class="hn">Y</span>]), <span class="hn">BALL_R</span>)
+<span class="ig"></span>
+<span class="ig">    </span><span class="hc">pygame</span>.<span class="hc">display</span>.<span class="hf">flip</span>()
+<span class="ig">    </span><span class="hv">clock</span>.<span class="hf">tick</span>(<span class="hd">60</span>)
+
+<span class="hc">pygame</span>.<span class="hf">quit</span>()</code></pre></div></div><h3>Check your run</h3><p>Fill in the Got column after you run your file.</p><table><tr><th>What to check</th><th>Expected</th><th>Got</th></tr><tr><td>Step 1</td><td>The ball bounces off the four bumpers</td><td class="fill"></td></tr><tr><td>Step 2, no key held</td><td>The ball bounces weakly off a flipper, toward the gap</td><td class="fill"></td></tr><tr><td>Step 2, arrow key held</td><td>The flipper tips up and sends the ball up the table</td><td class="fill"></td></tr><tr><td>Step 3</td><td>The terminal shows the score going up by 10 at each bumper, and the game ends after three balls</td><td class="fill"></td></tr></table><button class="rev" data-target="pygame-p4-b-shot" aria-controls="pygame-p4-b-shot" aria-expanded="false" data-show="Show the finished window" data-hide="Hide the finished window">Show the finished window</button><div class="ans" id="pygame-p4-b-shot"><p class="outlabel">After 500 frames with both arrow keys held, on one run</p><img class="shot" style="max-width:min(100%,360px)" alt="After 500 frames with both arrow keys held, on one run" src="data:image/png;base64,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"><p class="outlabel">The first lines in the terminal, on the same run</p><pre class="out">Score: 10
+Balls left: 2
+Score: 20
+Score: 30
+Score: 40
+Score: 50</pre></div></section><section><h2>Where you can stop</h2><p>All three are real places to stop. Nobody is behind for finishing at the floor.</p><div class="exits"><div class="exit floor"><p class="tag">Floor</p><p>Step 1: your table has four bumpers and the ball bounces off them.</p></div><div class="exit middle"><p class="tag">Middle</p><p>Step 2: your table has two flippers that work with the left and right arrow keys.</p></div><div class="exit stretch"><p class="tag">Stretch</p><p>Step 3: your table keeps a score and ends the game after three balls. Then make the table yours: move the bumpers, add a fifth bumper to the list, or change <code>GRAVITY</code>, <code>KICK</code> and <code>FLIP</code> one at a time.</p></div></div></section><section><h2>Big ideas in this part</h2><div class="idea"><p><b>Speed and gravity.</b> A position changes by a speed in every frame. Gravity changes the speed in every frame.</p></div><div class="idea"><p><b>Bounce by setting the direction.</b> At a wall, <code>abs</code> sets which way the ball goes. The ball cannot be turned back into the wall.</p></div><div class="idea"><p><b>Touching is a distance.</b> Two circles touch when the distance between their centres is less than their two radii added together.</p></div><p><a class="btn quiet" href="pygame_big_ideas.html?v=1">All the big ideas, and what else you can make with them</a></p></section><details class="teacher"><summary>Teacher panel</summary><h3>Timing, 55 minutes</h3><ul><li>0:00 Quick check, 3 min</li><li>0:03 Chunk 1, speed and gravity, 5 min</li><li>0:08 Chunk 2, walls, 6 min</li><li>0:14 Chunk 3, bumpers, 8 min</li><li>0:22 Chunk 4, flippers, 8 min</li><li>0:30 Hinge question, 2 min</li><li>0:32 Build, 23 min</li></ul><p class="note">Pacing: stopping at an exit is a finish. Most students will finish step 1 and some will finish step 2. A student who has lost their place can download the file for the start of the next step from the links under Files.</p><h3>What you will see, and what to do</h3><table><tr><th>In the room</th><th>Redirect</th></tr><tr><td>The ball passes through a bumper.</td><td>Check the gate: <code>gap &lt; BALL_R + bumper[RADIUS]</code>. Then check that the two speed lines are inside the gate.</td></tr><tr><td><code>NameError: name 'bumpers' is not defined</code></td><td>The line that makes the list <code>bumpers</code> goes above the frame loop, under the line that makes <code>ball</code>.</td></tr><tr><td><code>NameError: name 'keys' is not defined</code></td><td>The line <code>keys = pygame.key.get_pressed()</code> goes first in the update part.</td></tr><tr><td>Holding both arrow keys keeps the ball in play for a long time.</td><td>That is how this simple flipper works: it is up for as long as the key is held. The ball is still lost when it falls through the gap.</td></tr><tr><td>A student asks how <code>distance</code> works.</td><td>It is the Pythagorean theorem: the two differences are the short sides of a right triangle and the distance is the long side.</td></tr></table><h3>If time runs out</h3><p>Run chunks 1 to 4 on the projector and have every student do step 1 only. Play the finished table from the projector to end the block.</p><h3>Files</h3><p>Starter: <a href="pygame_pinball_starter.py">pygame_pinball_starter.py</a>. After step 1: <a href="pygame_pinball_bumpers.py">pygame_pinball_bumpers.py</a>. After step 2: <a href="pygame_pinball_flippers.py">pygame_pinball_flippers.py</a>. Finished: <a href="pygame_pinball.py">pygame_pinball.py</a>.</p></details></div></main><nav class="pager"><a href="pygame_part3_snowfall.html?v=1">&larr; Snowfall</a><a href="pygame_course_hub.html?v=1">Course home</a><span></span></nav><footer><div class="wrap"><p>Python pygame. A three-hour beginner course in four parts. Every program on these pages was run with pygame 2.6.1 when the pages were built, and each picture is what that run drew.</p></div></footer>
+<script>
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button.rev');
+  if(!b) return;
+  var t = document.getElementById(b.getAttribute('data-target'));
+  if(!t) return;
+  var open = t.classList.toggle('open');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = open ? b.getAttribute('data-hide') : b.getAttribute('data-show');
+  var group = b.closest('.choices');
+  if(!group || !open) return;
+  group.querySelectorAll('button.rev').forEach(function(o){
+    if(o === b) return;
+    var ot = document.getElementById(o.getAttribute('data-target'));
+    if(ot){ ot.classList.remove('open'); }
+    o.setAttribute('aria-expanded', 'false');
+  });
+});
+</script>
+</body>
+</html>
