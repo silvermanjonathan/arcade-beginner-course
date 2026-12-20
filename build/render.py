@@ -220,6 +220,7 @@ img.shot{display:block; width:100%; height:auto; border:2px solid var(--rule); b
   padding:14px 16px; margin:0 0 16px; background:#FFFDF7}
 .idea p:last-child{margin-bottom:0}
 ol.plan li{margin-bottom:10px}
+.ideatag{margin:-4px 0 14px; padding:6px 12px; border-left:6px solid var(--teal); background:#FFFDF7}
 .mcq{margin:0 0 22px}
 .mcq .q{margin-bottom:8px}
 .mcq .kind{font-weight:700; color:var(--teal)}
@@ -231,6 +232,44 @@ ul.key li{margin-bottom:10px}
 
 def finish(title, body):
     return page(title, body, head_extra='<style>' + EXTRA_CSS + '</style>\n')
+
+
+# ------------------------------------------------------------------ lessons and big ideas
+# Which big ideas (numbered from 1, as on the big ideas page) each chunk of each part
+# teaches, and which ones its build uses. The two libraries have the same chunks in the
+# same order, so one table serves both.
+CHUNK_IDEAS = {
+    1: dict(chunks=[[2], [], [], [1]], build=[1, 2]),
+    2: dict(chunks=[[], [2], [3]], build=[1, 2, 3]),
+    3: dict(chunks=[[2, 5], [4], [7]], build=[1, 2, 4, 7]),
+    4: dict(chunks=[[5], [3], [6], [7]], build=[1, 2, 3, 5, 6, 7]),
+}
+
+
+def idea_links(course, nums):
+    """Links from a lesson to the big ideas it uses."""
+    if not nums:
+        return ""
+    names = course["idea_titles"]
+    links = ['<a href="%s#idea-%d">%s</a>' % (link(course["ideas"]), n, html.escape(names[n - 1])) for n in nums]
+    word = "Big idea" if len(nums) == 1 else "Big ideas"
+    return '<p class="ideatag"><b>' + word + ':</b> ' + ", ".join(links) + '</p>'
+
+
+def lessons_using(course, n):
+    """Links from big idea n back to every chunk and build that uses it."""
+    out = []
+    for part in course["parts"]:
+        uses = CHUNK_IDEAS[part["num"]]
+        for i, (ch, ideas) in enumerate(zip(part["chunks"], uses["chunks"])):
+            if n in ideas:
+                out.append('<li><a href="%s#c%d">Part %d, chunk %d: %s</a></li>'
+                           % (link(part["slug"]), i + 1, part["num"], i + 1, html.escape(ch["title"])))
+        if n in uses["build"]:
+            out.append('<li><a href="%s#build">Part %d, build: %s</a></li>'
+                       % (link(part["slug"]), part["num"], html.escape(part["build"]["title"])))
+    assert out, "big idea %d is used by no lesson" % n
+    return '<h3>The lessons that teach it</h3><ul>' + "".join(out) + '</ul>'
 
 
 # ------------------------------------------------------------------ a part page
@@ -287,8 +326,9 @@ def render_part(course, part, prev_p, next_p):
         tag = "%s-c%d" % (tagp, i + 1)
         run = ch["run"]
         got = run_program(lib, ch["code"], run, part["file"])
-        b.append('<section class="chunk"><p class="chunk-no">Chunk %d of %d</p>' % (i + 1, len(part["chunks"])))
+        b.append('<section class="chunk" id="c%d"><p class="chunk-no">Chunk %d of %d</p>' % (i + 1, i + 1, len(part["chunks"])))
         b.append('<h2>' + html.escape(ch["title"]) + '</h2>')
+        b.append(idea_links(course, CHUNK_IDEAS[n]["chunks"][i]))
         b.append(paras(ch["teach"]))
         if ch.get("figure"):
             b.append(ch["figure"])
@@ -316,8 +356,9 @@ def render_part(course, part, prev_p, next_p):
     bd = part["build"]
     final = bd["passes"][-1]["program"]
     got = run_program(lib, final, bd["run"], part["file"])
-    b.append('<section class="brief"><p class="chunk-no">Build &middot; %d minutes</p><h2>%s</h2>'
+    b.append('<section class="brief" id="build"><p class="chunk-no">Build &middot; %d minutes</p><h2>%s</h2>'
              % (bd["minutes"], html.escape(bd["title"])))
+    b.append(idea_links(course, CHUNK_IDEAS[n]["build"]))
     b.append(paras(bd["intro"]).replace("FILE", part["file"]))
     b.append(bd.get("before", ""))
     first = bd["passes"][0]
@@ -458,8 +499,8 @@ def render_ideas(course, ideas):
     b.append('<section><h2>What a pattern is</h2>' + paras(course["ideas_intro"]) + '</section>')
     for i, idea in enumerate(ideas):
         tag = "%s-idea%d" % (lib, i + 1)
-        b.append('<section class="chunk"><p class="chunk-no">Big idea %d of %d</p><h2>%s</h2>'
-                 % (i + 1, len(ideas), html.escape(idea["title"])))
+        b.append('<section class="chunk" id="idea-%d"><p class="chunk-no">Big idea %d of %d</p><h2>%s</h2>'
+                 % (i + 1, i + 1, len(ideas), html.escape(idea["title"])))
         b.append(paras(idea["what"]))
         have = {l.strip() for l in idea["source"].split("\n")}
         for ln in idea["code"].split("\n"):
@@ -467,6 +508,7 @@ def render_ideas(course, ideas):
         b.append('<p class="outlabel">The pattern</p>' + code_block(idea["code"].rstrip("\n")))
         b.append('<h3>Where it appeared today</h3><ul>'
                  + "".join('<li>' + w + '</li>' for w in idea["where"]) + '</ul>')
+        b.append(lessons_using(course, i + 1))
         b.append('<h3>Make something of your own</h3>' + paras(idea["remix"]))
         if idea.get("program"):
             got = run_program(lib, idea["program"], idea["run"], "%s_remix.py" % STUDENT)
@@ -701,6 +743,10 @@ def write(name, text):
 
 def build(course, ideas):
     parts = course["parts"]
+    course["idea_titles"] = [idea["title"] for idea in ideas]
+    for p in parts:
+        assert len(CHUNK_IDEAS[p["num"]]["chunks"]) == len(p["chunks"]), p["slug"] + ": chunk count"
+
     write(course["hub"] + ".html", render_hub(course))
     for i, p in enumerate(parts):
         write(p["slug"] + ".html", render_part(course, p, parts[i - 1] if i else None,
