@@ -314,6 +314,13 @@ def render_part(course, part, prev_p, next_p):
              % (bd["minutes"], html.escape(bd["title"])))
     b.append(paras(bd["intro"]).replace("FILE", part["file"]))
     b.append(bd.get("before", ""))
+    first = bd["passes"][0]
+    if first.get("start"):
+        srun = dict(frames=120, shots=[120], random=True)
+        got0 = run_program(lib, first["start"], srun, part["file"])
+        cap = "The starter file after 120 %ss, before you add anything, on one run" % course["tick"]
+        b.append(toggle(tagp + "-b-start", "Show what the starter file draws", "Hide the starter window",
+                        '<p class="outlabel">' + cap + '</p>' + picture(got0["shots"][0], cap, bd["run"].get("wide", 640))))
     b.append('<p>' + bd.get("how", HOW).replace("FILE", part["file"]) + '</p>')
     if bd.get("layout"):
         b.append(bd["layout"])
@@ -323,9 +330,18 @@ def render_part(course, part, prev_p, next_p):
             b.append('<h3>' + html.escape(ps["name"]) + '</h3>' + paras(ps["says"]))
         if ps.get("start"):
             run_program(lib, ps["start"], dict(frames=30), part["file"])
-        if ps is not bd["passes"][-1]:
-            run_program(lib, ps["program"], dict(frames=120), part["file"])
         b.append(build_ladder(ptag, ps["program"], ps["steps"], ps.get("start")))
+        if ps is not bd["passes"][-1]:
+            prun = dict(bd["run"])
+            if "LEFT" not in ps["program"]:
+                prun["keys"] = []
+            f = prun["shots"][0]
+            cap = "After %d %ss%s%s" % (f, course["tick"], " with both arrow keys held" if prun.get("keys") else "",
+                                        ", on one run" if prun.get("random") else "")
+            got1 = run_program(lib, ps["program"], prun, part["file"])
+            b.append(toggle(ptag + "-shot", "Show the window after this step", "Hide the window after this step",
+                            "".join('<p class="outlabel">' + cap + '</p>' + picture(p, cap, prun.get("wide", 640))
+                                    for p in got1["shots"])))
     b.append('<h3>Check your run</h3><p>Fill in the Got column after you run your file.</p>'
              '<table><tr><th>What to check</th><th>Expected</th><th>Got</th></tr>')
     for what, expected in bd["sheet"]:
