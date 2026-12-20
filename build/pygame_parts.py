@@ -442,7 +442,7 @@ FILES = [
 
 COURSE = dict(
     lib="pygame", name="Python pygame", version_line="pygame 2.6.1", tick="frame",
-    hub="pygame_course_hub", ideas="pygame_big_ideas", break_after=2,
+    hub="pygame_course_hub", ideas="pygame_big_ideas", own="pygame_your_own_idea", break_after=2,
     hub_title="Make things move with pygame",
     hub_sub="Three hours, four programs: a night scene, a starry night, snowfall, and a pinball table.",
     hub_intro=[

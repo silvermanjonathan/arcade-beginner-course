@@ -220,6 +220,16 @@ img.shot{display:block; width:100%; height:auto; border:2px solid var(--rule); b
   padding:14px 16px; margin:0 0 16px; background:#FFFDF7}
 .idea p:last-child{margin-bottom:0}
 ol.plan li{margin-bottom:10px}
+.mcq{margin:0 0 22px}
+.mcq .q{margin-bottom:8px}
+.mcq .kind{font-weight:700; color:var(--teal)}
+ol.mc{list-style:none; padding:0; margin:0 0 8px}
+ol.mc li{margin:0 0 6px; padding-left:2.2em; text-indent:-2.2em}
+ol.mc .lt{display:inline-block; width:2.2em; text-indent:0; font-weight:700}
+.your{margin:0}
+.your .blank{display:inline-block; width:4em; border-bottom:2px solid var(--rule)}
+.lines{height:84px; background:repeating-linear-gradient(transparent 0 27px, var(--rule) 27px 28px)}
+ul.key li{margin-bottom:10px}
 """
 
 
@@ -427,6 +437,9 @@ def render_hub(course):
     b.append('<li class="bonus"><span class="n">&#9733;</span><div><a href="%s">Big ideas</a><span class="meta">'
              'no set time &middot; read after any part</span>The patterns in today&#39;s programs, where '
              'each one appeared, and what else you can make with it.</div></li>' % link(course["ideas"]))
+    b.append('<li class="bonus"><span class="n">&#9733;</span><div><a href="%s">Make your own idea</a><span class="meta">'
+             'no set time &middot; after part 4</span>Plan and build a program of your own, and write your own '
+             'drawing functions, with questions and an answer key.</div></li>' % link(course["own"]))
     b.append('</ul></section>')
     b.append('<section><h2>How each part runs</h2>' + paras(course["how"]) + '</section>')
     b.append('<section><h2>What you need to know already</h2>' + paras(course["prereq"]) + '</section>')
@@ -470,11 +483,188 @@ def render_ideas(course, ideas):
             b.append(toggle(tag + "-ex", "Show one way to do it", "Hide this example",
                             paras(idea["program_says"]) + code_block(idea["program"].rstrip("\n")) + shots))
         b.append('</section>')
-    b.append('<section class="brief"><h2>Plan your own program</h2>' + paras(course["ideas_plan"]) + '</section>')
+    b.append('<section class="brief"><h2>Plan your own program</h2>' + paras(course["ideas_plan"])
+             + '<p>The next page walks you through this plan with questions, a starter file and an answer key.</p>'
+             '<p><a class="btn" href="' + link(course["own"]) + '">Make your own idea</a></p></section>')
     b.append('</div></main>')
-    b.append('<nav class="pager"><span></span><a href="' + link(course["hub"]) + '">Course home</a><span></span></nav>')
+    b.append('<nav class="pager"><span></span><a href="' + link(course["hub"]) + '">Course home</a><a href="'
+             + link(course["own"]) + '">Make your own idea &rarr;</a></nav>')
     b.append(footer(course))
     return finish("Big ideas | " + course["name"], "".join(b))
+
+
+# ------------------------------------------------------------------ the make your own idea page
+LETTERS = "ABCD"
+
+
+def mcq(label, q, options, code=None):
+    """A multiple choice question with no reveal: the answer is in the key at the end."""
+    assert len(options) == 4, label
+    b = ['<div class="mcq"><p class="q"><b>' + label + '</b> ' + q + '</p>']
+    if code:
+        b.append(code_block(code))
+    b.append('<ol class="mc">')
+    for letter, opt in zip(LETTERS, options):
+        b.append('<li><span class="lt">' + letter + '</span> ' + opt + '</li>')
+    b.append('</ol><p class="your">Your answer: <span class="blank"></span></p></div>')
+    return "".join(b)
+
+
+def wq(label, q, code=None):
+    """A write-it question: room to write, and the answer in the key."""
+    return ('<div class="mcq"><p class="q"><b>' + label + '</b> <span class="kind">Write it.</span> ' + q + '</p>'
+            + (code_block(code) if code else "") + '<div class="lines"></div></div>')
+
+
+def run_shots(lib, code, run, fname):
+    got = run_program(lib, code, run, fname)
+    out = "".join('<p class="outlabel">' + cap + '</p>' + picture(p, cap, run.get("wide", 640))
+                  for p, cap in zip(got["shots"], run["captions"]))
+    if run.get("terminal"):
+        said = [l for l in got["out"].split("\n") if l.strip() and not l.startswith("frame")]
+        assert said, fname + ": printed nothing"
+        out += out_block("\n".join(said[:run["terminal"]]), "The first lines in the terminal, on the same run")
+    return out
+
+
+def render_own(course, own, fn):
+    import own_idea
+    lib = course["lib"]
+    key = {}       # part letter -> list of html items
+    count = [0]
+
+    def ask(part, n, item, code=None):
+        label = "%s%d." % (part, n)
+        count[0] += 1
+        if item.get("kind", "pick") == "write":
+            key.setdefault(part, []).append('<li><b>' + label + '</b> ' + item["answer_text"] + '</li>')
+            return wq(label, item["q"], code)
+        assert item["answer"] in LETTERS, label
+        assert item["why"].strip().endswith((".", "!", "?")), label
+        key.setdefault(part, []).append('<li><b>' + label + ' ' + item["answer"] + '.</b> '
+                                        + item["options"][LETTERS.index(item["answer"])] + '. ' + item["why"] + '</li>')
+        return mcq(label, item["q"], item["options"], code)
+
+    b = [header(course["name"] + ' &middot; Beginner &middot; Your own idea', "Make your own idea",
+                "Plan a program of your own with the big ideas, build it in six steps, and write your own "
+                "drawing functions. The answer key is at the end.",
+                [("Parts", "A to E"), ("Use it", "after part 4"), ("Starter file", "<code>" + own["starter_file"] + "</code>")])]
+    b.append('<main><div class="wrap">')
+    b.append('<section><h2>How this page works</h2>' + paras(own["intro"]) + '</section>')
+
+    # part A
+    b.append('<section class="chunk"><p class="chunk-no">Part A</p><h2>Spot the pattern</h2>'
+             '<p>Each question is about one of the seven <a href="' + link(course["ideas"]) + '">big ideas</a>. '
+             'Pick one letter.</p>')
+    for i, q in enumerate(own["part_a"]):
+        b.append(ask("A", i + 1, q, q.get("code")))
+    b.append('</section>')
+
+    # part B
+    b.append('<section class="chunk"><p class="chunk-no">Part B</p><h2>Plan one together: Fish tank</h2>'
+             '<p>' + own["fish_idea"] + '</p><p>Answer these questions about Fish tank. They are the same '
+             'questions you will answer about your own idea in Part C.</p>')
+    for i, q in enumerate(own["part_b"]):
+        b.append(ask("B", i + 1, q))
+    b.append('</section>')
+    fish_loop = code_block(own["pre"]["<pre-fish-loop>"])
+    key["B"][2] = key["B"][2].replace("<pre-fish-loop>", "")[:-5] + fish_loop + '</li>'
+
+    # part C
+    b.append('<section class="chunk"><p class="chunk-no">Part C</p><h2>Plan your own</h2>'
+             '<p>Fill in this plan for your own idea. Keep it small: three or four big ideas are plenty for a '
+             'first program. If you are stuck for an idea, pick one of these:</p>' + own["stuck"]
+             + '<table><tr><th>Question</th><th>My answer</th></tr>')
+    for row in own["plan_rows"]:
+        b.append('<tr><td>' + row + '</td><td class="fill"></td></tr>')
+    b.append('</table><h3>Check your thinking</h3>')
+    for i, q in enumerate(own["plan_checks"]):
+        b.append(ask("C", i + 1, q))
+    b.append('</section>')
+    ex = "".join('<tr><td>' + r + '</td><td>' + v + '</td></tr>' for r, v in own["example_plan"])
+    key["C"].insert(0, '<li><b>A plan for Fireflies</b>, to compare with yours. Yours will be different, and '
+                       'that is the point. Check that every row has an answer.<table><tr><th>Question</th>'
+                       '<th>Answer</th></tr>' + ex + '</table></li>')
+
+    # part D
+    starter_shots = run_shots(lib, own["starter"], own["starter_run"], own["starter_file"])
+    b.append('<section class="brief"><p class="chunk-no">Part D</p><h2>Build it, one step at a time</h2>'
+             '<p>Start from the starter file. It has a list of 20 things that are drawn but do not move. '
+             'Each step adds one big idea. Run the file after every step, and answer the check before you '
+             'go on. Skip a step your idea does not need.</p>'
+             '<p><a class="btn quiet" href="' + own["starter_file"] + '">The starter file, '
+             + own["starter_file"] + '</a></p>')
+    b.append(toggle(lib + "-own-start", "Show the starter file", "Hide the starter file",
+                    code_block(own["starter"].rstrip("\n")) + starter_shots))
+    for i, st in enumerate(own["steps"]):
+        b.append('<h3>Step %d. %s</h3>' % (i + 1, html.escape(st["title"])))
+        b.append(paras(st["says"]))
+        if st.get("code"):
+            b.append(code_block(st["code"]))
+        for part_text in st.get("says2", []):
+            if part_text in own["pre"]:
+                if own["pre"][part_text]:
+                    b.append(code_block(own["pre"][part_text]))
+            elif part_text:
+                b.append(paras(part_text))
+        b.append(ask("D", i + 1, st["check"]))
+    b.append('</section>')
+
+    # part E
+    b.append('<section class="chunk"><p class="chunk-no">Part E</p><h2>Make your own functions</h2>'
+             + paras(fn["intro"]) + '<p>' + fn["picture"] + '</p>')
+    n, filled = 0, 0
+    for st in fn["ladder"]:
+        n += 1
+        b.append(ask("E", n, st, own_idea.fill(fn["template"], fn["fills"], filled)))
+        filled = max(st["fills"])
+    b.append('<h3>Call the function</h3>')
+    for st in fn["after_ladder"]:
+        n += 1
+        b.append(ask("E", n, st))
+    b.append('<h3>A second function, with fewer blanks</h3><p>Now a snowman. This time most of the function is '
+             'yours to write.</p>')
+    filled = 0
+    for st in fn["snowman"]:
+        n += 1
+        code = own_idea.fill(fn["snow_template"], fn["snow_fills"], filled) if st.get("fills") else None
+        b.append(ask("E", n, st, code))
+        if st.get("fills"):
+            filled = max(st["fills"])
+    b.append('<h3>A function of your own</h3>' + paras(fn["own"]))
+    n += 1
+    b.append(ask("E", n, fn["own_check"]))
+    b.append('</section>')
+
+    # the answer key
+    fish_shots = run_shots(lib, own["fish"], own["fish_run"], "%s_fish.py" % STUDENT)
+    final_shots = run_shots(lib, own["final"], own["final_run"], "%s_idea.py" % STUDENT)
+    garden_shots = run_shots(lib, fn["garden"], fn["garden_run"], "%s_garden.py" % STUDENT)
+    names = dict(A="Part A, spot the pattern", B="Part B, Fish tank", C="Part C, your plan",
+                 D="Part D, the build checks", E="Part E, your own functions")
+    extra = dict(
+        B='<p>The whole Fish tank program:</p>' + code_block(own["fish"].rstrip("\n")) + fish_shots,
+        D='<p>The starter file after all six steps, with the circles kept:</p>'
+          + code_block(own["final"].rstrip("\n")) + final_shots,
+        E='<p>The finished flower function:</p>' + code_block(own_idea.fill(fn["template"], fn["fills"], 7))
+          + '<p>The finished snowman function:</p>' + code_block(own_idea.fill(fn["snow_template"], fn["snow_fills"], 2))
+          + '<p>Both functions in one program. The flowers come from a list of small lists and a '
+            '<code>for</code> loop, and the three snowmen are three calls:</p>'
+          + code_block(fn["garden"].rstrip("\n")) + garden_shots,
+    )
+    inner = ""
+    for part in "ABCDE":
+        inner += '<h3>' + names[part] + '</h3><ul class="key">' + "".join(key[part]) + '</ul>' + extra.get(part, "")
+    b.append('<section><h2>Answer key</h2><p>Try every question before you open the key. For a Write it '
+             'question, your answer is right if it does the same job, even when the words are different.</p>'
+             + toggle(lib + "-own-key", "Show the answer key", "Hide the answer key", inner) + '</section>')
+
+    b.append('</div></main>')
+    b.append('<nav class="pager"><a href="' + link(course["ideas"]) + '">&larr; Big ideas</a><a href="'
+             + link(course["hub"]) + '">Course home</a><span></span></nav>')
+    b.append(footer(course))
+    print("own idea page:", count[0], "questions")
+    return finish("Make your own idea | " + course["name"], "".join(b))
 
 
 # ------------------------------------------------------------------ main
@@ -491,6 +681,13 @@ def build(course, ideas):
         write(p["slug"] + ".html", render_part(course, p, parts[i - 1] if i else None,
                                                parts[i + 1] if i + 1 < len(parts) else None))
     write(course["ideas"] + ".html", render_ideas(course, ideas))
+    import own_idea
+    own, fn = own_idea.make(course["lib"]), own_idea.make_funcs(course["lib"])
+    write(course["own"] + ".html", render_own(course, own, fn))
+    run_program(course["lib"], own["starter"], dict(frames=30), own["starter_file"])
+    with open(os.path.join(OUT, own["starter_file"]), "w") as f:
+        f.write(own["starter"])
+    print("wrote", own["starter_file"])
     for name, code, run in course["files"]:
         if run is not None:
             run_program(course["lib"], code, run, name)

@@ -23,8 +23,9 @@ There is no `index.html`, so the bare site address shows nothing; use one of the
 | `arcade_part3_snowfall.html` | Part 3, 30 minutes. Movement, wrapping at an edge, the arrow keys. |
 | `arcade_part4_pinball.html` | Part 4, 55 minutes. Speed, gravity, walls, bumpers, flippers, a score. |
 | `arcade_big_ideas.html` | Seven patterns from the four programs: what each is, where it appeared, and something new to make with it. |
-| `pygame_*.html` | The same six pages for pygame. |
-| `arcade_*.py`, `pygame_*.py` | The finished programs, and the pinball starter and the file after each pinball step. |
+| `arcade_your_own_idea.html` | Make your own idea: multiple choice on the patterns, Fish tank planned with written questions, a plan sheet, a starter file built up in six steps with a check after each, writing your own drawing functions with blanks filled in one question at a time, and an answer key at the end. |
+| `pygame_*.html` | The same seven pages for pygame. |
+| `arcade_*.py`, `pygame_*.py` | The finished programs, and the pinball starter and the file after each pinball step, and the starter file for your own idea. |
 
 The parts add up to 170 minutes and the break after part 2 is 10, which makes the 180-minute block.
 
