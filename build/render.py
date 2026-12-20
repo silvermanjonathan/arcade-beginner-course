@@ -220,6 +220,8 @@ img.shot{display:block; width:100%; height:auto; border:2px solid var(--rule); b
   padding:14px 16px; margin:0 0 16px; background:#FFFDF7}
 .idea p:last-child{margin-bottom:0}
 ol.plan li{margin-bottom:10px}
+.named{padding:6px 12px; border-left:6px solid var(--ochre-line); background:#FFFDF7}
+.named .nm{font-weight:700}
 .ideatag{margin:-4px 0 14px; padding:6px 12px; border-left:6px solid var(--teal); background:#FFFDF7}
 .mcq{margin:0 0 22px}
 .mcq .q{margin-bottom:8px}
@@ -334,6 +336,8 @@ def render_part(course, part, prev_p, next_p):
             b.append(ch["figure"])
         if ch.get("teach2"):
             b.append(paras(ch["teach2"]))
+        for name, says in ch.get("named", []):
+            b.append('<p class="named"><span class="nm">A name programmers use: ' + name + '.</span> ' + says + '</p>')
         b.append(code_block(ch["code"].rstrip("\n")))
         if ch.get("note"):
             b.append('<p class="note">' + ch["note"] + '</p>')
@@ -344,6 +348,13 @@ def render_part(course, part, prev_p, next_p):
         if ch.get("after"):
             after += paras(ch["after"])
         b.append(choice(tag, "Predict.", ch["predict"]["q"], ch["predict"], after=after))
+        lp = ch.get("loop")
+        if lp:
+            b.append('<div class="idea"><h3>Where is the loop?</h3>' + paras(lp["teach"])
+                     + '<p class="outlabel">Roughly what arcade.run() does</p>' + code_block(lp["code"])
+                     + paras(lp["teach2"]) + idea_links(course, [2]) + '</div>')
+            for k, q in enumerate(lp["questions"]):
+                b.append(choice("%s-loop%d" % (tag, k + 1), "Loop question %d." % (k + 1), q["q"], q))
         b.append('</section>')
 
     hg = part["hinge"]

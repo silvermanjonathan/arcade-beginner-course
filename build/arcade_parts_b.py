@@ -13,6 +13,9 @@ P3C1 = dict(
         "<code>on_update</code> subtracts from its y. y is counted from the bottom edge, so a smaller y is lower in the window.",
         "The amount subtracted is the flake's own size, <code>flake[SIZE]</code>. A flake of size 4 moves down "
         "4 on every update and a flake of size 1 moves down 1, so the big flakes fall faster than the small ones.",
+        "Each call of <code>on_draw</code> draws a whole new picture, from the background up. That is why its first "
+        "line is <code>window.clear(...)</code>: it paints over the last picture. Without it, the old snowflakes "
+        "would not be wiped away before the new ones are drawn.",
     ],
     code=stage(A.SNOW, 1),
     run=dict(frames=700, shots=[60, 700], random=True),
@@ -28,6 +31,7 @@ P3C1 = dict(
 )
 
 P3C2 = dict(
+    named=[('Wrap-around', 'Sending a thing that leaves one edge back in at the opposite edge is called wrap-around, the same idea as a clock going from 12 back to 1.')],
     title="Wrap: leave at the bottom, come back at the top",
     teach=[
         "One gate keeps the snow falling for as long as the program runs. When a flake's y is less than 0, the "
@@ -50,6 +54,7 @@ P3C2 = dict(
 )
 
 P3C3 = dict(
+    named=[('Polling', 'Asking "is the key down right now?" on every update is called polling.')],
     title="Arrow keys: is the key down right now?",
     teach=[
         "<code>window.keyboard[arcade.key.LEFT]</code> is True while the left arrow key is held down and False "
@@ -187,6 +192,7 @@ PART3 = dict(
 
 # ------------------------------------------------------------------------------ part 4
 P4C1 = dict(
+    named=[('Physics step', 'Adding gravity to the speed, then the speed to the position, once per update is called a physics step; real game engines do the same thing, many times a second.')],
     title="Speed and gravity",
     teach=[
         "The ball is a list of four numbers: its x, its y, its <b>speed</b> across and its speed up or down. "
@@ -236,6 +242,7 @@ P4C2 = dict(
 )
 
 P4C3 = dict(
+    named=[('Collision detection', 'Checking whether two things touch is called collision detection, and comparing a distance with two radii is the simplest kind.')],
     title="Bumpers: are two circles touching?",
     teach=[
         "A bumper is a list of three numbers: its x, its y and its radius. All the bumpers are in the list <code>bumpers</code>.",
@@ -364,7 +371,12 @@ P4_BUILD = dict(
              says="This is the stretch exit. The list <code>game</code> holds two numbers: the score at position "
                   "<code>SCORE</code> and the balls you have left at position <code>BALLS</code>. "
                   "<code>arcade.draw_text</code> writes words in the window. Its values are the words, the x, the y, the colour and the size of the letters. "
-                  "The line <code>return</code> at the top of <code>on_update</code> ends the function early, so nothing moves once the last ball is lost.",
+                  "The line <code>return</code> at the top of <code>on_update</code> ends the function early, so nothing moves once the last ball is lost; a gate like this at the top of a function is called a <b>guard clause</b>. A number that keeps adding up, like the score, is called an <b>accumulator</b>, and a number that goes up or down by 1 each time, like the balls left, is called a <b>counter</b>. "
+                  "<b>Why a list, and not a plain variable called <code>score</code>?</b> <code>on_update</code> is a function. "
+                  "Inside a function, a line like <code>score = score + 10</code> makes Python treat <code>score</code> as a "
+                  "new variable that belongs only to that function, and the program stops with an UnboundLocalError. "
+                  "Changing a number inside a list, as <code>game[SCORE] = game[SCORE] + POINTS</code> does, makes no new "
+                  "variable, so it works. That is why every number that changes in today's arcade programs is kept in a list.",
              steps=[
                  dict(line="            game[SCORE] = game[SCORE] + POINTS",
                       q="Each time the ball touches a bumper, the score goes up by <code>POINTS</code>.",

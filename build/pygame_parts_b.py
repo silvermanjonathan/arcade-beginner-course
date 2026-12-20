@@ -13,6 +13,9 @@ P3C1 = dict(
         "part adds to its y. y is counted from the top edge, so a bigger y is lower in the window.",
         "The amount added is the flake's own size, <code>flake[SIZE]</code>. A flake of size 4 moves down "
         "4 in every frame and a flake of size 1 moves down 1, so the big flakes fall faster than the small ones.",
+        "Each frame draws a whole new picture, from the background up. That is why the draw part starts with "
+        "<code>screen.fill(SKY)</code>: it paints over the last picture. Without it, every old snowflake would "
+        "stay where it was drawn, and the flakes would leave white streaks down the window.",
     ],
     code=stage(G.SNOW, 1),
     run=dict(frames=700, shots=[60, 700], random=True),
@@ -28,6 +31,7 @@ P3C1 = dict(
 )
 
 P3C2 = dict(
+    named=[('Wrap-around', 'Sending a thing that leaves one edge back in at the opposite edge is called wrap-around, the same idea as a clock going from 12 back to 1.')],
     title="Wrap: leave at the bottom, come back at the top",
     teach=[
         "One gate keeps the snow falling for as long as the program runs. When a flake's y is more than "
@@ -50,6 +54,7 @@ P3C2 = dict(
 )
 
 P3C3 = dict(
+    named=[('Polling', 'Asking "is the key down right now?" in every frame is called polling.')],
     title="Arrow keys: is the key down right now?",
     teach=[
         "<code>keys = pygame.key.get_pressed()</code> asks pygame which keys are down in this frame. Then "
@@ -188,6 +193,7 @@ PART3 = dict(
 
 # ------------------------------------------------------------------------------ part 4
 P4C1 = dict(
+    named=[('Physics step', 'Adding gravity to the speed, then the speed to the position, once per frame is called a physics step; real game engines do the same thing, many times a second.')],
     title="Speed and gravity",
     teach=[
         "The ball is a list of four numbers: its x, its y, its <b>speed</b> across and its speed up or down. "
@@ -238,6 +244,7 @@ P4C2 = dict(
 )
 
 P4C3 = dict(
+    named=[('Collision detection', 'Checking whether two things touch is called collision detection, and comparing a distance with two radii is the simplest kind.')],
     title="Bumpers: are two circles touching?",
     teach=[
         "A bumper is a list of three numbers: its x, its y and its radius. All the bumpers are in the list <code>bumpers</code>.",
@@ -367,7 +374,10 @@ P4_BUILD = dict(
              says="This is the stretch exit. Two new variables are made above the frame loop: <code>score</code> and "
                   "<code>balls</code>, the number of balls you have left. The score is printed in the terminal "
                   "each time it changes, so keep the terminal where you can see it. "
-                  "When <code>balls</code> is 0, the last gate holds the ball above the window, out of sight, so the game is over.",
+                  "When <code>balls</code> is 0, the last gate holds the ball above the window, out of sight, so the game is over. A number that keeps adding up, like the score, is called an <b>accumulator</b>, and a number that goes up or down by 1 each time, like <code>balls</code>, is called a <b>counter</b>. "
+                  "Plain variables work here because the frame loop is not inside a function. The arcade version keeps "
+                  "the score in a list, because its update code is a function, and a function cannot change a plain "
+                  "variable from outside it without extra work.",
              steps=[
                  dict(line="            score = score + POINTS",
                       q="Each time the ball touches a bumper, the score goes up by <code>POINTS</code>.",
