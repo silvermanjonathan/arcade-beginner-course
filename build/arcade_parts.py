@@ -102,7 +102,7 @@ P1C3 = dict(
 )
 
 P1C4 = dict(
-    named=[('List of records', 'One small list per thing, all in one big list, is what programmers call a list of records: each small list is one record.')],
+    named=[('List of records', 'One small list per thing, all in one big list, is what programmers call a list of records: each small list is one record.'), ('Counted loop', '<code>for i in range(STAR_COUNT):</code> runs its lines a set number of times; programmers call it a counted loop, or counter-controlled repetition.'), ('Building a list', 'Starting with an empty list and adding one item each time round a loop with <code>append</code> is called building a list.'), ('For-each loop', '<code>for star in stars:</code> visits every item of a list in turn, so it is called a for-each loop.'), ('Indexing', 'Getting one number out of a list by its position, as <code>star[X]</code> does, is called indexing; a name like <code>X</code> for a position makes the index easy to read.')],
     title="A hundred stars: a list of small lists",
     teach=[
         "One star needs two numbers, its x and its y. We keep them together in a small list, such as "
