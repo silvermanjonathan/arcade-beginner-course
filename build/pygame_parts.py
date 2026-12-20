@@ -31,6 +31,7 @@ SETUP = (
 )
 
 P1C1 = dict(
+    named=[('Game loop', 'The frame loop is what programmers call the game loop. Almost every game ever written has one.'), ("Flag", "<code>running</code> is a flag: a variable that only says yes (1) or no (0). The loop keeps going while it is 1, and closing the window sets it to 0."), ('Event loop', 'The <code>for</code> loop over <code>pygame.event.get()</code> handles events, things that happen such as a click on the close button, so it is called the event loop.'), ('Named constant', 'Writing <code>WIDTH</code> in place of a bare 800 is called using a named constant; a bare number with no name is called a magic number, and programmers try to avoid them.')],
     title="Open a window",
     teach=[
         "This program opens an empty window. A colour is three numbers in round brackets: how much red, green "
@@ -100,6 +101,7 @@ P1C3 = dict(
 )
 
 P1C4 = dict(
+    named=[('List of records', 'One small list per thing, all in one big list, is what programmers call a list of records: each small list is one record.')],
     title="A hundred stars: a list of small lists",
     teach=[
         "One star needs two numbers, its x and its y. We keep them together in a small list, such as "
@@ -264,6 +266,7 @@ P2C1 = dict(
 )
 
 P2C2 = dict(
+    named=[('State', "The numbers a program keeps from one update to the next, like the star's glow, are called its state."), ('Updating a variable', 'A line that sets a variable to a new value worked out from its old value, like <code>star[GLOW] = star[GLOW] - 2</code>, is called updating a variable; repeated in a loop, it is how state changes a step at a time.'), ('Update, then draw', 'Changing every number first and drawing the picture after, once per frame, is called update-then-draw.')],
     title="Update, then draw",
     teach=[
         "This program has one big star, kept in a list: <code>[400, 300, 60, 250]</code>. Those are its x, its y, "
@@ -287,6 +290,33 @@ P2C2 = dict(
         wrong=[("248", "That is the glow after one frame. The frame loop runs again and again, 60 times a second."),
                ("190", "That would be right if each frame subtracted 1. Each frame subtracts 2.")],
     ),
+    loop=dict(
+        teach=[
+            "Where is the loop that makes the star change again and again? Here it is in your file: "
+            "<code>while running:</code>. Each trip round the loop is one <b>frame</b>, and "
+            "<code>clock.tick(60)</code> makes it go round 60 times a second.",
+            "The arcade version of this course looks different, because the loop is hidden. arcade has a loop just "
+            "like this one inside <code>arcade.run()</code>, and you give it two functions to call on each trip "
+            "round. It works roughly like this:",
+        ],
+        code="while the_window_is_open:\n    on_update(1 / 60)\n    on_draw()\n    wait_until_a_60th_of_a_second_has_passed()",
+        teach2=[
+            "So the two libraries do the same thing. In pygame you write the loop yourself. In arcade the loop is "
+            "written for you, and you fill in what happens on each trip round.",
+        ],
+        questions=[
+            dict(q="Which line makes the glow change again and again?",
+                 right="while running:",
+                 why="Everything indented under <code>while running:</code> runs once per frame, 60 times a second, until you close the window.",
+                 wrong=[("for event in pygame.event.get():", "That loop goes through the things that happened in one frame, such as a click on the close button."),
+                        ("clock.tick(60)", "That line sets how fast the loop goes round. Without the while loop there would be nothing to go round.")]),
+            dict(q="You move the line <code>star[GLOW] = star[GLOW] - 2</code> up, above <code>while running:</code>, with no indent. What happens?",
+                 right="The glow goes down by 2 once, and then the star never changes",
+                 why="A line above the loop runs one time, before the loop starts. Only lines inside the loop run on every frame.",
+                 wrong=[("The star gets dimmer faster", "The line now runs one time, not 60 times a second."),
+                        ("The program stops with an error", "The line is still fine Python. It just runs once, before the loop.")]),
+        ],
+    ),
 )
 
 P2C3 = dict(
@@ -297,6 +327,8 @@ P2C3 = dict(
         "Two gates in the update part keep the glow between two limits. When the glow is more than "
         "<code>BRIGHTEST</code>, the change is set to <code>-FADE</code>, so the star starts to get dimmer. When "
         "the glow is less than <code>DIMMEST</code>, the change is set to <code>FADE</code>, so the star starts to get brighter.",
+        "The star twinkles for ever because the <code>while running:</code> loop goes round 60 times a second. "
+        "Each frame moves the glow one step, and the gates turn it round at the limits.",
     ],
     code=stage(G.ONE_STAR, 2),
     run=dict(frames=60, shots=[60], probe="star[GLOW], star[CHANGE]", probe_at=[1, 2, 3, 4, 5, 6, 7],

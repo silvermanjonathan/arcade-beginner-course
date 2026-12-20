@@ -6,7 +6,7 @@ import re
 
 from hl import highlight
 
-VERSION = "3"
+VERSION = "4"
 
 # ------------------------------------------------------------------ code colors
 # The hues VS Code's light theme gives Python tokens, each darkened until it clears

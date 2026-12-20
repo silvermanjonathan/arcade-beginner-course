@@ -31,6 +31,7 @@ SETUP = (
 )
 
 P1C1 = dict(
+    named=[('Callback', 'A function you hand to a library for the library to call later, like <code>on_draw</code>, is called a callback.'), ('Named constant', 'Writing <code>WIDTH</code> in place of a bare 800 is called using a named constant; a bare number with no name is called a magic number, and programmers try to avoid them.')],
     title="Open a window",
     teach=[
         "This program opens an empty window. Read it from the bottom up, because the last three lines do the work.",
@@ -40,7 +41,9 @@ P1C1 = dict(
         "<code>window.clear(arcade.color.MIDNIGHT_BLUE)</code>, fills the whole window with one colour.",
         "<code>window.on_draw = on_draw</code> tells arcade which function draws the window. arcade calls that "
         "function every time it draws the window, about 60 times a second.",
-        "<code>arcade.run()</code> keeps the window open until you close it. It is always the last line of the file.",
+        "<code>arcade.run()</code> keeps the window open until you close it. It is always the last line of the file. "
+        "There is no <code>while</code> loop in this file: the loop that calls <code>on_draw</code> again and again "
+        "is inside <code>arcade.run()</code>. Part 2 shows how it works.",
     ],
     code=stage(A.NIGHT, 1),
     run=dict(frames=30, shots=[30], caption="What the window shows"),
@@ -99,6 +102,7 @@ P1C3 = dict(
 )
 
 P1C4 = dict(
+    named=[('List of records', 'One small list per thing, all in one big list, is what programmers call a list of records: each small list is one record.')],
     title="A hundred stars: a list of small lists",
     teach=[
         "One star needs two numbers, its x and its y. We keep them together in a small list, such as "
@@ -260,6 +264,7 @@ P2C1 = dict(
 )
 
 P2C2 = dict(
+    named=[('Game loop', 'The loop that updates and draws again and again until the window closes is called the game loop. Almost every game ever written has one.'), ('State', "The numbers a program keeps from one update to the next, like the star's glow, are called its state."), ('Updating a variable', 'A line that sets a variable to a new value worked out from its old value, like <code>star[GLOW] = star[GLOW] - 2</code>, is called updating a variable; repeated in a loop, it is how state changes a step at a time.'), ('Update, then draw', 'Changing every number first and drawing the picture after, once per update, is called update-then-draw.')],
     title="on_update changes a number, on_draw shows it",
     teach=[
         "This program has one big star, kept in a list: <code>[400, 300, 60, 250]</code>. Those are its x, its y, "
@@ -287,6 +292,35 @@ P2C2 = dict(
         wrong=[("248", "That is the glow after one call. on_update is called again and again, about 60 times a second."),
                ("190", "That would be right if each call subtracted 1. Each call subtracts 2.")],
     ),
+    loop=dict(
+        teach=[
+            "You may know <code>while</code> loops: a loop is how a program does something again and again. "
+            "So where is the loop here? <code>on_update</code> runs about 60 times a second, but no line in this "
+            "file says <code>while</code>.",
+            "The loop is inside <code>arcade.run()</code>. arcade wrote it for you. It works roughly like the lines "
+            "below. You never type these; they are only here to show what <code>arcade.run()</code> does.",
+        ],
+        code="while the_window_is_open:\n    on_update(1 / 60)\n    on_draw()\n    wait_until_a_60th_of_a_second_has_passed()",
+        teach2=[
+            "That is why the last lines of the file hand arcade your two functions: "
+            "<code>window.on_update = on_update</code> and <code>window.on_draw = on_draw</code>. arcade's loop "
+            "calls them on every trip round. One trip round is one <b>update</b>.",
+            "The pygame version of this course has no hidden loop. Its file has the loop in it, "
+            "<code>while running:</code>, with an update part and a draw part, which is the same idea written out.",
+        ],
+        questions=[
+            dict(q="The star keeps getting dimmer, but there is no <code>while</code> loop around <code>on_update</code>. What makes it run again and again?",
+                 right="The loop inside arcade.run()",
+                 why="<code>arcade.run()</code> has a loop that calls <code>on_update</code> and then <code>on_draw</code> about 60 times a second, until you close the window.",
+                 wrong=[("Python runs every function again and again on its own", "A function runs only when something calls it. Here the caller is arcade's loop."),
+                        ("The line window.on_update = on_update", "That line runs once. It tells arcade which function to call; it does not call it.")]),
+            dict(q="You delete the line <code>window.on_update = on_update</code> and run the program. What happens?",
+                 right="The star is drawn but never changes",
+                 why="arcade's loop still calls <code>on_draw</code>, so the star shows. It no longer knows about your <code>on_update</code>, so nothing changes the glow.",
+                 wrong=[("The program stops with an error", "Nothing goes wrong: arcade simply has no update function to call."),
+                        ("The star changes once and then stops", "Without that line, arcade never calls on_update at all, not even once.")]),
+        ],
+    ),
 )
 
 P2C3 = dict(
@@ -297,6 +331,8 @@ P2C3 = dict(
         "Two gates in <code>on_update</code> keep the glow between two limits. When the glow is more than "
         "<code>BRIGHTEST</code>, the change is set to <code>-FADE</code>, so the star starts to get dimmer. When "
         "the glow is less than <code>DIMMEST</code>, the change is set to <code>FADE</code>, so the star starts to get brighter.",
+        "The star twinkles for ever because arcade's loop calls <code>on_update</code> 60 times a second. Each "
+        "call moves the glow one step, and the gates turn it round at the limits.",
     ],
     code=stage(A.ONE_STAR, 2),
     run=dict(frames=60, shots=[60], probe="star[GLOW], star[CHANGE]", probe_at=[1, 2, 3, 4, 5, 6, 7],
