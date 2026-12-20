@@ -341,9 +341,11 @@ def make(lib):
     intro = [
         "On this page you plan a program of your own and then build it one step at a time. The questions "
         "check your thinking as you go. There are two kinds:",
-        '<ul><li><b>Multiple choice.</b> Pick one letter and write it down.</li>'
-        '<li><b>Write it.</b> Write a short answer on paper, in words or in code.</li></ul>',
-        "The answer key is at the end of the page. Try every question before you look at it.",
+        '<ul><li><b>Pick one.</b> Think it over, choose a letter, then click it. The button says whether it '
+        'is right and why.</li>'
+        '<li><b>Think about it.</b> Think of an answer, or talk it over with the person next to you, then click '
+        '<b>Show the answer</b>.</li></ul>',
+        "Every answer is also in the answer key at the end of the page.",
         '<ol class="plan">'
         '<li><b>Part A, spot the pattern.</b> Eight questions on the seven big ideas.</li>'
         '<li><b>Part B, plan one together.</b> A fish tank, planned with the five planning questions.</li>'
@@ -428,17 +430,17 @@ def make(lib):
                  "diver, so the diver is one small list, <code>diver = [x, y]</code>. The hello count goes in "
                  + L("one more small list, <code>game = [0]</code>, so the functions can change it.",
                      "a variable, <code>hellos</code>.")),
-        dict(kind="write", q="What numbers does one fish need? Write them in order and give each position a name.",
+        dict(kind="write", q="What numbers does one fish need? Say them in order and give each position a name.",
              answer_text="An x, a y, a size and a speed: <code>[x, y, size, speed]</code>. The names are <code>X = 0</code>, "
                  "<code>Y = 1</code>, <code>SIZE = 2</code> and <code>SPEED = 3</code>."),
-        dict(kind="write", q="Write the loop that makes 12 fish. Pick each number at random.",
+        dict(kind="write", q="What loop makes 12 fish, with each number picked at random?",
              answer_text="<pre-fish-loop>"),
-        dict(kind="write", q="What changes " + every + "? Which big ideas is that?",
+        dict(kind="write", q="What changes " + every + "? Which big ideas are those?",
              answer_text="Each fish's x gets bigger by that fish's speed, and the diver moves while an arrow key is held. "
                  "Big idea 2 says these lines go in " + update_place + ". Moving by a speed is big idea 5, and the keys are big idea 7."),
         dict(kind="write", q="What happens when a fish reaches the right edge? Which big idea is that?",
              answer_text="The fish wraps: a gate sets its x back to 0, so it comes back on the left. That is big idea 4."),
-        dict(kind="write", q="What happens when the diver touches a fish? Write the gate in words.",
+        dict(kind="write", q="What happens when the diver touches a fish? Say the gate in words.",
              answer_text="If the distance between the fish and the diver is less than the diver's radius plus the fish's "
                  "size, add 1 to the hello count and set the fish's x to 0. That is big idea 6."),
         dict(kind="pick", q="Which big idea does Fish tank <b>not</b> use?",
@@ -829,7 +831,7 @@ def make_funcs(lib):
         "a flower anywhere.",
         "Below, the flower function starts with seven blanks, counted from the top: blank 1 is the first ____ you come to. Each question fills one or two of them, and the "
         "next code box shows the function with those blanks filled in. The first questions are multiple "
-        "choice. Later ones ask you to write the blank yourself.",
+        "choice. Later ones ask you to think of the blank yourself before you show the answer.",
     ]
     picture = ("The flower is five circles: four pink petals, one each side of the centre, and a yellow "
                "centre. Each petal's centre is <code>size</code> away from the flower's centre, at "
@@ -852,14 +854,14 @@ def make_funcs(lib):
              answer="D",
              why="The right petal is <code>size</code> to the right of the centre. <code>x + 1</code> is almost on "
                  "top of the centre, and <code>size</code> alone puts the petal near the left edge of the window."),
-        dict(fills=[4], kind="write", q="Blank 4 is the x of the left-hand petal. Write what goes there.",
+        dict(fills=[4], kind="write", q="Blank 4 is the x of the left-hand petal. What goes there?",
              answer_text="<code>x - size</code>. The left petal is <code>size</code> to the left of the centre."),
         dict(fills=[5, 6], kind="write", q="Blanks 5 and 6 are the y of the two petals above and below the "
-             "centre. Write both.",
+             "centre. What goes in each?",
              answer_text="<code>y + size</code> and <code>y - size</code>. Either order is right, because one petal is "
                          "above the centre and one is below, and the function draws both."),
         dict(fills=[7], kind="write", q="Blank 7 is the radius of the yellow centre. It should be half the size "
-             "of a petal. Write it.",
+             "of a petal. What goes there?",
              answer_text="<code>size / 2</code>. A petal's radius is <code>size</code>, and half of it is "
                          "<code>size / 2</code>. <code>size * 0.5</code> is right too."),
     ]
@@ -914,21 +916,21 @@ def make_funcs(lib):
                    "snowman the right shape at any size; <code>+ 1.4</code> moves the ball only 1.4 pixels.")),
         dict(fills=[2], kind="write",
              q="Blank 2 is a whole line: the head. Its centre is <code>size * 2.4</code> above the bottom ball's "
-               "centre and its radius is <code>size * 0.45</code>. Write the line.",
+               "centre and its radius is <code>size * 0.45</code>. What is the whole line?",
              answer_text="<code>" + snow_fills[2] + "</code>"),
         dict(kind="write",
-             q="Write the call that draws a snowman whose bottom ball has a radius of 40, at x 600 and y "
+             q="What call draws a snowman whose bottom ball has a radius of 40, at x 600 and y "
                + L("150", "450") + ".",
              answer_text="<code>draw_snowman(600, " + L("150", "450") + ", 40)</code>, in " + draw_place + "."),
     ]
 
     own = [
         "Now write a drawing function of your own. Pick a thing made of a few shapes: a tree, a house, a car, "
-        "a face, a rocket, a cat. Plan it on paper first:",
+        "a face, a rocket, a cat. Plan it first:",
         '<ol class="plan">'
-        '<li>Draw the thing on squared paper and mark its centre. That point is (x, y).</li>'
+        '<li>Sketch the thing and mark its centre. That point is (x, y).</li>'
         '<li>Name the function <code>draw_</code> and the thing, with parameters <code>x, y, size</code>.</li>'
-        '<li>For each shape, write where it is from the centre, using <code>size</code>: <code>x + size</code>, '
+        '<li>For each shape, work out where it is from the centre, using <code>size</code>: <code>x + size</code>, '
         '<code>y ' + L("+", "-") + ' size * 2</code>, and so on. No fixed numbers inside the function.</li>'
         '<li>Call it three times in ' + draw_place + ' with different numbers. Three things at three places '
         'and sizes means the function works.</li>'
