@@ -449,7 +449,7 @@ FILES = [
 
 COURSE = dict(
     lib="arcade", name="Python arcade", version_line="arcade 3.3.3", tick="update",
-    hub="arcade_course_hub", ideas="arcade_big_ideas", break_after=2,
+    hub="arcade_course_hub", ideas="arcade_big_ideas", own="arcade_your_own_idea", break_after=2,
     hub_title="Make things move with arcade",
     hub_sub="Three hours, four programs: a night scene, a starry night, snowfall, and a pinball table.",
     hub_intro=[
