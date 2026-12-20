@@ -546,7 +546,10 @@ def render_own(course, own, fn):
     key = {}       # part letter -> list of html items
     count = [0]
 
-    def ask(part, n, item, code=None):
+    nums = {}
+
+    def ask(part, item, code=None):
+        nums[part] = n = nums.get(part, 0) + 1
         label = "%s%d." % (part, n)
         count[0] += 1
         sid = "%s-own-%s%d" % (lib, part, n)
@@ -562,6 +565,21 @@ def render_own(course, own, fn):
                                         + item["options"][LETTERS.index(item["answer"])] + '. ' + item["why"] + '</li>')
         return mcq(sid, label, item["q"], item["options"], item["answer"], item["why"], code)
 
+    def run_ladder(part, lad):
+        """The whole code from the first question on, its blanks filled in one question at a time."""
+        if not isinstance(lad, dict):
+            return code_block(lad) if lad else ""
+        out = [paras(lad["intro"])] if lad.get("intro") else []
+        done = set()
+        for it in lad["items"]:
+            out.append(ask(part, it, own_idea.fill(lad["template"], lad["fills"], done)))
+            done |= set(it["fills"])
+        nums["L"] = nums.get("L", 0) + 1
+        out.append('<div class="whole">' + toggle("%s-own-done%d" % (lib, nums["L"]), "Show the code with every blank filled in",
+                                               "Hide the finished code",
+                                               code_block(own_idea.fill(lad["template"], lad["fills"], True))) + '</div>')
+        return "".join(out)
+
     b = [header(course["name"] + ' &middot; Beginner &middot; Your own idea', "Make your own idea",
                 "Plan a program of your own with the big ideas, build it in six steps, and write your own "
                 "drawing functions. The answer key is at the end.",
@@ -573,16 +591,16 @@ def render_own(course, own, fn):
     b.append('<section class="chunk"><p class="chunk-no">Part A</p><h2>Spot the pattern</h2>'
              '<p>Each question is about one of the seven <a href="' + link(course["ideas"]) + '">big ideas</a>. '
              'Pick one letter.</p>')
-    for i, q in enumerate(own["part_a"]):
-        b.append(ask("A", i + 1, q, q.get("code")))
+    for q in own["part_a"]:
+        b.append(ask("A", q, q.get("code")))
     b.append('</section>')
 
     # part B
     b.append('<section class="chunk"><p class="chunk-no">Part B</p><h2>Plan one together: Fish tank</h2>'
              '<p>' + own["fish_idea"] + '</p><p>Answer these questions about Fish tank. They are the same '
              'questions you will answer about your own idea in Part C.</p>')
-    for i, q in enumerate(own["part_b"]):
-        b.append(ask("B", i + 1, q))
+    for q in own["part_b"]:
+        b.append(run_ladder("B", q) if q.get("ladder") else ask("B", q))
     b.append('</section>')
 
     # part C
@@ -596,8 +614,8 @@ def render_own(course, own, fn):
                  % (k + 1, row, toggle("%s-own-plan%d" % (lib, k + 1), "Show the Fireflies answer",
                                        "Hide the Fireflies answer", '<div class="said">' + said + '</div>')))
     b.append('<h3>Check your thinking</h3>')
-    for i, q in enumerate(own["plan_checks"]):
-        b.append(ask("C", i + 1, q))
+    for q in own["plan_checks"]:
+        b.append(ask("C", q))
     b.append('</section>')
     ex = "".join('<tr><td>' + r + '</td><td>' + v + '</td></tr>' for r, v in own["example_plan"])
     key["C"].insert(0, '<li><b>A plan for Fireflies</b>, to compare with yours. Yours will be different, and '
@@ -617,41 +635,30 @@ def render_own(course, own, fn):
     for i, st in enumerate(own["steps"]):
         b.append('<h3>Step %d. %s</h3>' % (i + 1, html.escape(st["title"])))
         b.append(paras(st["says"]))
-        if st.get("code"):
-            b.append(code_block(st["code"]))
+        b.append(run_ladder("D", st.get("code")))
         for part_text in st.get("says2", []):
             if part_text in own["pre"]:
-                if own["pre"][part_text]:
-                    b.append(code_block(own["pre"][part_text]))
+                b.append(run_ladder("D", own["pre"][part_text]))
             elif part_text:
                 b.append(paras(part_text))
-        b.append(ask("D", i + 1, st["check"]))
+        b.append(run_ladder("D", st.get("code2")))
+        b.append('<p class="outlabel">Check</p>' + ask("D", st["check"]))
     b.append('</section>')
 
     # part E
     b.append('<section class="chunk"><p class="chunk-no">Part E</p><h2>Make your own functions</h2>'
              + paras(fn["intro"]) + '<p>' + fn["picture"] + '</p>')
-    n, filled = 0, 0
-    for st in fn["ladder"]:
-        n += 1
-        b.append(ask("E", n, st, own_idea.fill(fn["template"], fn["fills"], filled)))
-        filled = max(st["fills"])
+    b.append(run_ladder("E", fn["flower"]))
     b.append('<h3>Call the function</h3>')
     for st in fn["after_ladder"]:
-        n += 1
-        b.append(ask("E", n, st))
-    b.append('<h3>A second function, with fewer blanks</h3><p>Now a snowman. This time most of the function is '
-             'yours to write.</p>')
-    filled = 0
-    for st in fn["snowman"]:
-        n += 1
-        code = own_idea.fill(fn["snow_template"], fn["snow_fills"], filled) if st.get("fills") else None
-        b.append(ask("E", n, st, code))
-        if st.get("fills"):
-            filled = max(st["fills"])
+        b.append(ask("E", st))
+    b.append('<h3>A second function: a snowman</h3><p>The same idea again, and this time more of the blanks '
+             'are for you to think of before you show the answer.</p>')
+    b.append(run_ladder("E", fn["snowman"]))
+    for st in fn["call_snowman"]:
+        b.append(ask("E", st))
     b.append('<h3>A function of your own</h3>' + paras(fn["own"]))
-    n += 1
-    b.append(ask("E", n, fn["own_check"]))
+    b.append(ask("E", fn["own_check"]))
     b.append('</section>')
 
     # the answer key
@@ -664,8 +671,8 @@ def render_own(course, own, fn):
         B='<p>The whole Fish tank program:</p>' + code_block(own["fish"].rstrip("\n")) + fish_shots,
         D='<p>The starter file after all six steps, with the circles kept:</p>'
           + code_block(own["final"].rstrip("\n")) + final_shots,
-        E='<p>The finished flower function:</p>' + code_block(own_idea.fill(fn["template"], fn["fills"], 7))
-          + '<p>The finished snowman function:</p>' + code_block(own_idea.fill(fn["snow_template"], fn["snow_fills"], 2))
+        E='<p>The finished flower function:</p>' + code_block(own_idea.fill(fn["flower"]["template"], fn["flower"]["fills"], True))
+          + '<p>The finished snowman function:</p>' + code_block(own_idea.fill(fn["snowman"]["template"], fn["snowman"]["fills"], True))
           + '<p>Both functions in one program. The flowers come from a list of small lists and a '
             '<code>for</code> loop, and the three snowmen are three calls:</p>'
           + code_block(fn["garden"].rstrip("\n")) + garden_shots,

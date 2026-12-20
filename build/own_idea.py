@@ -8,6 +8,8 @@ which way y goes, how the score is shown).
 Programs here use the tags from stages.py: the starter file is stage 0, and the file
 after step n of the build is stage n.
 """
+import re
+
 from stages import stage
 
 # ------------------------------------------------------------------ programs: arcade
@@ -433,8 +435,55 @@ def make(lib):
         dict(kind="write", q="What numbers does one fish need? Say them in order and give each position a name.",
              answer_text="An x, a y, a size and a speed: <code>[x, y, size, speed]</code>. The names are <code>X = 0</code>, "
                  "<code>Y = 1</code>, <code>SIZE = 2</code> and <code>SPEED = 3</code>."),
-        dict(kind="write", q="What loop makes 12 fish, with each number picked at random?",
-             answer_text="<pre-fish-loop>"),
+        ladder(
+            "{1} = {2}\n"
+            "{3} i in range({4}):\n"
+            "    x = random.{5}(0, {6})\n"
+            "    y = random.randint(40, {7} - 40)\n"
+            "    size = random.randint({8}, {9})\n"
+            "    speed = random.randint(1, 4)\n"
+            "    {10}.{11}([{12}])",
+            {1: "school", 2: "[]", 3: "for", 4: "FISH_COUNT", 5: "randint", 6: "WIDTH", 7: "HEIGHT",
+             8: "10", 9: "25", 10: "school", 11: "append", 12: "x, y, size, speed"},
+            [dict(fills=[1, 2], kind="pick",
+                  q="Blanks 1 and 2 make the list of fish. It starts with no fish in it. What goes in them?",
+                  options=["<code>school</code> and <code>0</code>", "<code>school</code> and <code>[]</code>",
+                           "<code>fish</code> and <code>[]</code>", "<code>[]</code> and <code>school</code>"],
+                  answer="B",
+                  why="The list is called <code>school</code>, and <code>[]</code> is a list with nothing in it. "
+                      "The name always goes on the left of the <code>=</code>."),
+             dict(fills=[3, 4], kind="pick",
+                  q="Blanks 3 and 4 start a loop that runs once for each fish. What goes in them?",
+                  options=["<code>while</code> and <code>FISH_COUNT</code>", "<code>if</code> and <code>FISH_COUNT</code>",
+                           "<code>for</code> and <code>FISH_COUNT</code>", "<code>for</code> and <code>school</code>"],
+                  answer="C",
+                  why="<code>for i in range(FISH_COUNT):</code> runs the lines under it 12 times, because "
+                      "<code>FISH_COUNT</code> is 12. The list is still empty here, so it cannot set how many times."),
+             dict(fills=[5, 6], kind="pick",
+                  q="Blanks 5 and 6 pick an x anywhere from the left edge to the right edge. What goes in them?",
+                  options=["<code>randint</code> and <code>WIDTH</code>", "<code>randint</code> and <code>HEIGHT</code>",
+                           "<code>choice</code> and <code>WIDTH</code>", "<code>randint</code> and <code>x</code>"],
+                  answer="A",
+                  why="<code>random.randint(0, WIDTH)</code> picks a whole number from 0 to the window's width. "
+                      "x goes across, so it uses <code>WIDTH</code>, not <code>HEIGHT</code>."),
+             dict(fills=[7], kind="write",
+                  q="Blank 7: the y keeps each fish at least 40 away from the top and the bottom of the tank. What goes there?",
+                  answer_text="<code>HEIGHT</code>. y goes up and down, so it runs from 40 to <code>HEIGHT - 40</code>."),
+             dict(fills=[8, 9], kind="write",
+                  q="Blanks 8 and 9: the smallest fish has a size of 10 and the biggest 25. What goes in them?",
+                  answer_text="<code>10</code> and <code>25</code>, smallest first."),
+             dict(fills=[10, 11], kind="pick",
+                  q="Blanks 10 and 11 add the new fish to the end of the list. What goes in them?",
+                  options=["<code>fish</code> and <code>append</code>", "<code>school</code> and <code>add</code>",
+                           "<code>list</code> and <code>append</code>", "<code>school</code> and <code>append</code>"],
+                  answer="D",
+                  why="<code>append</code> adds to the end of a list, and the list is <code>school</code>."),
+             dict(fills=[12], kind="write",
+                  q="Blank 12 is the small list for one fish: its four numbers, in order. What goes there?",
+                  answer_text="<code>x, y, size, speed</code>. The order matters, because <code>X = 0</code>, "
+                              "<code>Y = 1</code>, <code>SIZE = 2</code> and <code>SPEED = 3</code> name the positions.")],
+            fish, intro="The loop that makes 12 fish. It is shown whole, with blanks. Each question fills some of "
+                        "them, and the next code box has those filled in."),
         dict(kind="write", q="What changes " + every + "? Which big ideas are those?",
              answer_text="Each fish's x gets bigger by that fish's speed, and the diver moves while an arrow key is held. "
                  "Big idea 2 says these lines go in " + update_place + ". Moving by a speed is big idea 5, and the keys are big idea 7."),
@@ -538,7 +587,19 @@ def make(lib):
              code=snippet("SPEED = 3", 2),
              says2=["Then, in the loop that makes the things, pick a speed and put it in the small list. These two "
                     "lines take the place of the old <code>things.append</code> line:"],
-             code2=snippet("    speed = random.randint(1, 5)\n    things.append([x, y, size, speed])", 2),
+             code2=ladder("    speed = random.randint({1}, {2})\n    things.append([x, y, size, {3}])",
+                          {1: "1", 2: "5", 3: "speed"},
+                          [dict(fills=[1, 2], kind="write",
+                                q="Blanks 1 and 2: the slowest thing moves 1 pixel on each update and the fastest 5. "
+                                  "What goes in them?",
+                                answer_text="<code>1</code> and <code>5</code>, smallest first."),
+                           dict(fills=[3], kind="pick",
+                                q="Blank 3 puts the speed at the end of the small list. What goes there?",
+                                options=["<code>SPEED</code>", "<code>speed</code>", "<code>3</code>", "<code>size</code>"],
+                                answer="B",
+                                why="<code>speed</code> is the number just picked. <code>SPEED</code> is the name of "
+                                    "the position, which is always 3, so every thing would get the same speed.")],
+                          stage(mine, 2)),
              check=dict(q="Each thing is now <code>[x, y, size, speed]</code>. What is <code>thing[2]</code>?",
                         options=["The x", "The y", "The size", "The speed"],
                         answer="C",
@@ -547,7 +608,17 @@ def make(lib):
         dict(title="Make them move", stage=3,
              says=["In " + update_place + ", the starter file has the line <code>thing[X] = thing[X] + 0</code>. "
                    "Adding 0 changes nothing, so nothing moves. Change it so each thing moves by its own speed:"],
-             code=snippet("        thing[X] = thing[X] + thing[SPEED]", 3),
+             code=ladder("        thing[{1}] = thing[X] + {2}",
+                         {1: "X", 2: "thing[SPEED]"},
+                         [dict(fills=[1], kind="pick", q="Blank 1: the things move across the window. Which number changes?",
+                               options=["<code>Y</code>", "<code>SIZE</code>", "<code>X</code>", "<code>SPEED</code>"],
+                               answer="C", why="Across is x. The right side of the line reads the old x, so the left "
+                                               "side stores the new one in the same place."),
+                          dict(fills=[2], kind="pick", q="Blank 2: each thing moves by its own speed. What goes there?",
+                               options=["<code>thing[SPEED]</code>", "<code>SPEED</code>", "<code>speed</code>", "<code>0</code>"],
+                               answer="A", why="<code>thing[SPEED]</code> is this thing's own speed. <code>SPEED</code> is "
+                                               "always 3, and <code>speed</code> was only used while making the list.")],
+                         stage(mine, 3)),
              says2=["Run it. The things move to the right and leave the window. To move them up or down instead, "
                     "change <code>thing[Y]</code> in place of <code>thing[X]</code>. " +
                     L("In arcade, + goes up and - goes down.", "In pygame, + goes down and - goes up.")],
@@ -563,7 +634,18 @@ def make(lib):
         dict(title="Decide what happens at the edge", stage=4,
              says=["Right now the things leave the window and never come back. Add a gate under the line that "
                    "moves them, inside the same <code>for</code> loop, so they wrap from the right edge to the left:"],
-             code=snippet("        if thing[X] > WIDTH:\n            thing[X] = 0", 4),
+             code=ladder("        if thing[X] {1} {2}:\n            thing[X] = {3}",
+                         {1: ">", 2: "WIDTH", 3: "0"},
+                         [dict(fills=[1, 2], kind="pick",
+                               q="Blanks 1 and 2: the gate is True once the thing has gone past the right edge. What goes in them?",
+                               options=["<code>&lt;</code> and <code>0</code>", "<code>&gt;</code> and <code>HEIGHT</code>",
+                                        "<code>==</code> and <code>WIDTH</code>", "<code>&gt;</code> and <code>WIDTH</code>"],
+                               answer="D", why="Past the right edge, x is more than <code>WIDTH</code>. With "
+                                               "<code>==</code>, a thing that moves 3 at a time can jump right over "
+                                               "<code>WIDTH</code> and never make the gate True."),
+                          dict(fills=[3], kind="write", q="Blank 3 puts the thing back at the left edge. What goes there?",
+                               answer_text="<code>0</code>. The left edge is where x is 0.")],
+                         stage(mine, 4)),
              says2=["If your things move a different way, check the edge they leave through. If they should turn "
                     "round and not wrap, use big idea 3, back and forth, on their x or y."],
              check=dict(q="Your things leave on the right and never come back. Your gate is "
@@ -617,30 +699,62 @@ def make(lib):
     ]
     pre = {
         "<pre-player>": snippet("player = [400, 300]", 5),
-        "<pre-keys>": snippet(L(
-            "    if window.keyboard[arcade.key.LEFT]:\n        player[X] = player[X] - PLAYER_SPEED\n"
-            "    if window.keyboard[arcade.key.RIGHT]:\n        player[X] = player[X] + PLAYER_SPEED\n"
-            "    if window.keyboard[arcade.key.UP]:\n        player[Y] = player[Y] + PLAYER_SPEED\n"
-            "    if window.keyboard[arcade.key.DOWN]:\n        player[Y] = player[Y] - PLAYER_SPEED",
+        "<pre-keys>": ladder(L(
+            "    if window.keyboard[arcade.key.LEFT]:\n        player[{1}] = player[{1}] {2} PLAYER_SPEED\n"
+            "    if window.keyboard[arcade.key.RIGHT]:\n        player[X] = player[X] {3} PLAYER_SPEED\n"
+            "    if window.keyboard[arcade.key.{4}]:\n        player[{5}] = player[{5}] + PLAYER_SPEED\n"
+            "    if window.keyboard[arcade.key.{6}]:\n        player[Y] = player[Y] {7} PLAYER_SPEED",
             "    keys = pygame.key.get_pressed()\n"
-            "    if keys[pygame.K_LEFT]:\n        player[X] = player[X] - PLAYER_SPEED\n"
-            "    if keys[pygame.K_RIGHT]:\n        player[X] = player[X] + PLAYER_SPEED\n"
-            "    if keys[pygame.K_UP]:\n        player[Y] = player[Y] - PLAYER_SPEED\n"
-            "    if keys[pygame.K_DOWN]:\n        player[Y] = player[Y] + PLAYER_SPEED"), 5),
+            "    if keys[pygame.K_LEFT]:\n        player[{1}] = player[{1}] {2} PLAYER_SPEED\n"
+            "    if keys[pygame.K_RIGHT]:\n        player[X] = player[X] {3} PLAYER_SPEED\n"
+            "    if keys[pygame.K_{4}]:\n        player[{5}] = player[{5}] - PLAYER_SPEED\n"
+            "    if keys[pygame.K_{6}]:\n        player[Y] = player[Y] {7} PLAYER_SPEED"),
+            {1: "X", 2: "-", 3: "+", 4: "UP", 5: "Y", 6: "DOWN", 7: L("-", "+")},
+            [dict(fills=[1, 2], kind="pick",
+                  q="Blanks 1 and 2: the left arrow key moves the player to the left. What goes in them?",
+                  options=["<code>X</code> and <code>-</code>", "<code>X</code> and <code>+</code>",
+                           "<code>Y</code> and <code>-</code>", "<code>LEFT</code> and <code>-</code>"],
+                  answer="A", why="Left and right change x, and x gets smaller going left."),
+             dict(fills=[3], kind="write", q="Blank 3: the right arrow key moves the player to the right. What goes there?",
+                  answer_text="<code>+</code>. x gets bigger going right."),
+             dict(fills=[4, 5], kind="pick",
+                  q="Blanks 4 and 5: this gate " + L("adds to", "takes away from") + " y. Which key, and which number?",
+                  options=["<code>DOWN</code> and <code>Y</code>", "<code>UP</code> and <code>X</code>",
+                           "<code>UP</code> and <code>Y</code>", "<code>SPACE</code> and <code>Y</code>"],
+                  answer="C", why=L("In arcade, y gets bigger going up, so adding to y is the up key.",
+                                    "In pygame, y gets smaller going up, so taking away from y is the up key.")),
+             dict(fills=[6, 7], kind="write", q="Blanks 6 and 7: the last gate moves the player down. What goes in them?",
+                  answer_text="<code>DOWN</code> and <code>" + L("-", "+") + "</code>. " +
+                              L("In arcade, y gets smaller going down.", "In pygame, y gets bigger going down."))],
+            stage(mine, 5)),
         "<pre-draw-player>": snippet(L(
             "    arcade.draw_circle_filled(player[X], player[Y], PLAYER_R, arcade.color.WHITE)",
             "    pygame.draw.circle(screen, WHITE, (player[X], player[Y]), PLAYER_R)"), 5)
             + L("", "\n\n# and with the colours at the top:\nWHITE = (255, 255, 255)"),
-        "<pre-touch>": snippet(L(
-            "        gap = distance(thing[X], thing[Y], player[X], player[Y])\n"
-            "        if gap < PLAYER_R + thing[SIZE]:\n            game[SCORE] = game[SCORE] + 1\n            thing[X] = 0",
-            "        gap = distance(thing[X], thing[Y], player[X], player[Y])\n"
-            "        if gap < PLAYER_R + thing[SIZE]:\n            score = score + 1\n"
-            "            print(f\"Score: {score}\")\n            thing[X] = 0"), 6),
+        "<pre-touch>": ladder(
+            "        gap = {1}(thing[X], thing[Y], player[X], player[Y])\n"
+            "        if gap {2} PLAYER_R + thing[{3}]:\n" + L(
+                "            game[SCORE] = game[SCORE] {4}\n",
+                "            score = score {4}\n            print(f\"Score: {score}\")\n")
+            + "            thing[X] = {5}",
+            {1: "distance", 2: "<", 3: "SIZE", 4: "+ 1", 5: "0"},
+            [dict(fills=[1], kind="pick", q="Blank 1 works out how far apart the thing and the player are. What goes there?",
+                  options=["<code>gap</code>", "<code>abs</code>", "<code>random.randint</code>", "<code>distance</code>"],
+                  answer="D", why="<code>distance</code> is the function you just added. It takes the two x's and y's "
+                                  "and gives back how far apart the centres are."),
+             dict(fills=[2, 3], kind="pick", q="Blanks 2 and 3: the two circles touch when the gap is less than the two radii added together. What goes in them?",
+                  options=["<code>&gt;</code> and <code>SIZE</code>", "<code>&lt;</code> and <code>SIZE</code>",
+                           "<code>&lt;</code> and <code>SPEED</code>", "<code>==</code> and <code>SIZE</code>"],
+                  answer="B", why="Less than is <code>&lt;</code>. A thing's radius is its size, at position "
+                                  "<code>SIZE</code>; the player's radius is <code>PLAYER_R</code>."),
+             dict(fills=[4], kind="write", q="Blank 4 adds one point to the score. What goes there?",
+                  answer_text="<code>+ 1</code>."),
+             dict(fills=[5], kind="write", q="Blank 5 sends the thing back to the left edge, so one touch counts once. What goes there?",
+                  answer_text="<code>0</code>. If the thing stayed put, it would still be touching on the next update, "
+                              "and the score would keep going up.")],
+            stage(mine, 6)),
         "<pre-score>": snippet('    arcade.draw_text(f"Score: {game[SCORE]}", 20, HEIGHT - 40, arcade.color.WHITE, 18)', 6) if a else "",
-        "<pre-fish-loop>": "\n".join(fish.split("\n")[fish.split("\n").index("school = []"):][:7]),
     }
-    assert pre["<pre-fish-loop>"].endswith("school.append([x, y, size, speed])"), pre["<pre-fish-loop>"]
 
     example_plan = [
         ("My idea, in one sentence", "Fireflies glow brighter and dimmer as they drift up the window, and I move a jar to catch them."),
@@ -787,12 +901,31 @@ pygame.quit()
 '''.lstrip("\n")
 
 
-def fill(template, fills, upto):
-    """The template with blanks 1 to upto filled in, and the rest shown as ____."""
+def fill(template, fills, done):
+    """The template with the blanks in done filled in, and the rest shown as ____.
+
+    done is a set of blank numbers, or True for all of them.
+    """
     out = template
     for n, text in fills.items():
-        out = out.replace("{%d}" % n, text if n <= upto else "____")
+        out = out.replace("{%d}" % n, text if done is True or n in done else "____")
+    assert "{" not in re.sub(r"\{[a-z][^}]*\}", "", out), out
     return out
+
+
+def ladder(template, fills, items, program, intro=None):
+    """Code shown whole from the first question, with blanks that fill in one question at a time.
+
+    Every blank is filled by exactly one question, in the order the questions come, and
+    the finished code must be in the program it was taken from.
+    """
+    got = [n for it in items for n in it["fills"]]
+    assert sorted(got) == sorted(fills) and len(got) == len(set(got)), template
+    done = fill(template, fills, True)
+    have = {l.strip() for l in program.split("\n")}
+    for ln in done.split("\n"):
+        assert not ln.strip() or ln.strip() in have, "ladder line not in the program: " + ln
+    return dict(ladder=True, template=template, fills=fills, items=items, intro=intro)
 
 
 def make_funcs(lib):
@@ -818,8 +951,6 @@ def make_funcs(lib):
         "    pygame.draw.circle(screen, YELLOW, (x, y), {7})")
     fills = {1: "draw_flower", 2: "x, y, size", 3: "x + size", 4: "x - size", 5: "y + size",
              6: "y - size", 7: "size / 2"}
-    done = fill(template, fills, 7)
-    assert done in garden, lib + ": the finished flower function is not in the garden program"
 
     intro = [
         "A <b>function</b> is a name for a few lines of code. You made the function <code>distance</code> in "
@@ -837,7 +968,7 @@ def make_funcs(lib):
                "centre. Each petal's centre is <code>size</code> away from the flower's centre, at "
                "(x + size, y), (x - size, y), (x, y + size) and (x, y - size).")
 
-    ladder = [
+    flower_items = [
         dict(fills=[1], kind="pick", q="The function draws a flower. What goes in blank 1, its name?",
              options=["<code>draw flower</code>", "<code>draw-flower</code>", "<code>draw_flower</code>",
                       "<code>1flower</code>"],
@@ -893,15 +1024,13 @@ def make_funcs(lib):
         "def draw_snowman(x, y, size):\n"
         "    arcade.draw_circle_filled(x, y, size, arcade.color.WHITE)\n"
         "    arcade.draw_circle_filled(x, y {1}, size * 0.7, arcade.color.WHITE)\n"
-        "    {2}",
+        "    arcade.draw_circle_filled({2}, y {3}, {4}, arcade.color.{5})",
         "def draw_snowman(x, y, size):\n"
         "    pygame.draw.circle(screen, WHITE, (x, y), size)\n"
         "    pygame.draw.circle(screen, WHITE, (x, y {1}), size * 0.7)\n"
-        "    {2}")
-    snow_fills = {1: L("+ size * 1.4", "- size * 1.4"),
-                  2: L("arcade.draw_circle_filled(x, y + size * 2.4, size * 0.45, arcade.color.WHITE)",
-                       "pygame.draw.circle(screen, WHITE, (x, y - size * 2.4), size * 0.45)")}
-    assert fill(snow_template, snow_fills, 2) in garden, lib + ": the snowman is not in the garden program"
+        "    pygame.draw.circle(screen, {5}, ({2}, y {3}), {4})")
+    snow_fills = {1: L("+ size * 1.4", "- size * 1.4"), 2: "x", 3: L("+ size * 2.4", "- size * 2.4"),
+                  4: "size * 0.45", 5: "WHITE"}
     snowman = [
         dict(fills=[1], kind="pick",
              q="A snowman is three white balls, each smaller than the one under it. The first line draws the "
@@ -914,13 +1043,19 @@ def make_funcs(lib):
                    "snowman the right shape at any size; <code>+ 1.4</code> moves the ball only 1.4 pixels.",
                    "In pygame, y gets smaller going up, so above is -. Moving by <code>size * 1.4</code> keeps the "
                    "snowman the right shape at any size; <code>+ 1.4</code> moves the ball only 1.4 pixels.")),
-        dict(fills=[2], kind="write",
-             q="Blank 2 is a whole line: the head. Its centre is <code>size * 2.4</code> above the bottom ball's "
-               "centre and its radius is <code>size * 0.45</code>. What is the whole line?",
-             answer_text="<code>" + snow_fills[2] + "</code>"),
+        dict(fills=[2, 3], kind="write",
+             q="The last line draws the head. Blanks 2 and 3 are where its centre is: straight above the bottom "
+               "ball's centre, <code>size * 2.4</code> higher. What goes in them?",
+             answer_text="<code>x</code> and <code>" + snow_fills[3] + "</code>. Straight above means the same x."),
+        dict(fills=[4, 5], kind="write",
+             q="Blanks 4 and 5: the head's radius is <code>size * 0.45</code>, and it is white like the rest. "
+               "What goes in them?",
+             answer_text="<code>size * 0.45</code> and <code>WHITE</code>."),
+    ]
+    call_snowman = [
         dict(kind="write",
              q="What call draws a snowman whose bottom ball has a radius of 40, at x 600 and y "
-               + L("150", "450") + ".",
+               + L("150", "450") + "?",
              answer_text="<code>draw_snowman(600, " + L("150", "450") + ", 40)</code>, in " + draw_place + "."),
     ]
 
@@ -947,8 +1082,9 @@ def make_funcs(lib):
                      answer="A",
                      why="If a line inside says 400 and not <code>x</code>, the number given in the call is never "
                          "used. Work every position and size out from the parameters.")
-    return dict(intro=intro, picture=picture, template=template, fills=fills, ladder=ladder,
-                after_ladder=after_ladder, snow_template=snow_template, snow_fills=snow_fills,
-                snowman=snowman, own=own, own_check=own_check, garden=garden,
+    return dict(intro=intro, picture=picture,
+                flower=ladder(template, fills, flower_items, garden),
+                after_ladder=after_ladder,
+                snowman=ladder(snow_template, snow_fills, snowman, garden), call_snowman=call_snowman, own=own, own_check=own_check, garden=garden,
                 garden_run=dict(frames=10, shots=[10], random=True,
                                 captions=["The garden program, on one run"]))
