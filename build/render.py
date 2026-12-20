@@ -223,12 +223,8 @@ ol.plan li{margin-bottom:10px}
 .mcq{margin:0 0 22px}
 .mcq .q{margin-bottom:8px}
 .mcq .kind{font-weight:700; color:var(--teal)}
-ol.mc{list-style:none; padding:0; margin:0 0 8px}
-ol.mc li{margin:0 0 6px; padding-left:2.2em; text-indent:-2.2em}
-ol.mc .lt{display:inline-block; width:2.2em; text-indent:0; font-weight:700}
-.your{margin:0}
-.your .blank{display:inline-block; width:4em; border-bottom:2px solid var(--rule)}
-.lines{height:84px; background:repeating-linear-gradient(transparent 0 27px, var(--rule) 27px 28px)}
+.predict .said{padding:4px 0 2px 14px; border-left:8px solid var(--green)}
+.choices .lt{font-weight:700; margin-right:6px}
 ul.key li{margin-bottom:10px}
 """
 
@@ -497,23 +493,40 @@ def render_ideas(course, ideas):
 LETTERS = "ABCD"
 
 
-def mcq(label, q, options, code=None):
-    """A multiple choice question with no reveal: the answer is in the key at the end."""
+def mcq(sid, label, q, options, answer, why, code=None):
+    """A multiple choice question with a button for each answer.
+
+    A click on the right answer opens Yes and the reason; a click on a wrong one
+    opens Not this one. The same answers are also in the key at the end.
+    """
     assert len(options) == 4, label
-    b = ['<div class="mcq"><p class="q"><b>' + label + '</b> ' + q + '</p>']
+    b = ['<div class="predict ladder"><p class="q"><b>' + label + '</b> ' + q + '</p>']
     if code:
         b.append(code_block(code))
-    b.append('<ol class="mc">')
+    mono = all(re.fullmatch(r"<code>[^<]*</code>", o) for o in options)
+    b.append('<p>Pick one answer.</p><div class="choices' + (' code' if mono else '') + '">')
     for letter, opt in zip(LETTERS, options):
-        b.append('<li><span class="lt">' + letter + '</span> ' + opt + '</li>')
-    b.append('</ol><p class="your">Your answer: <span class="blank"></span></p></div>')
+        cid = sid + "-" + letter.lower()
+        if letter == answer:
+            kind, body = "yes", '<p><b>Yes.</b> ' + why + '</p>'
+        else:
+            kind, body = "no", '<p><b>Not this one.</b> Think again and try another letter.</p>'
+        # the page's script puts data-show back as plain text after a click, so the
+        # button holds plain text from the start: the option without its code tags
+        text = letter + ".  " + html.unescape(re.sub(r"<[^>]+>", "", opt))
+        shown = html.escape(text, quote=True)
+        b.append('<button class="rev" data-target="' + cid + '" aria-controls="' + cid + '" aria-expanded="false" '
+                 'data-show="' + shown + '" data-hide="' + shown + '">' + shown + '</button>'
+                 '<div class="ans ' + kind + '" id="' + cid + '">' + body + '</div>')
+    b.append('</div></div>')
     return "".join(b)
 
 
-def wq(label, q, code=None):
-    """A write-it question: room to write, and the answer in the key."""
-    return ('<div class="mcq"><p class="q"><b>' + label + '</b> <span class="kind">Write it.</span> ' + q + '</p>'
-            + (code_block(code) if code else "") + '<div class="lines"></div></div>')
+def wq(sid, label, q, answer, code=None):
+    """A think-about-it question: time to think, then one button shows the answer."""
+    return ('<div class="predict"><p class="q"><b>' + label + '</b> <span class="kind">Think about it.</span> '
+            + q + '</p>' + (code_block(code) if code else "")
+            + toggle(sid, "Show the answer", "Hide the answer", '<div class="said">' + answer + '</div>') + '</div>')
 
 
 def run_shots(lib, code, run, fname):
@@ -536,14 +549,18 @@ def render_own(course, own, fn):
     def ask(part, n, item, code=None):
         label = "%s%d." % (part, n)
         count[0] += 1
+        sid = "%s-own-%s%d" % (lib, part, n)
         if item.get("kind", "pick") == "write":
-            key.setdefault(part, []).append('<li><b>' + label + '</b> ' + item["answer_text"] + '</li>')
-            return wq(label, item["q"], code)
+            said = item["answer_text"]
+            if said in own["pre"]:
+                said = code_block(own["pre"][said])
+            key.setdefault(part, []).append('<li><b>' + label + '</b> ' + said + '</li>')
+            return wq(sid, label, item["q"], said, code)
         assert item["answer"] in LETTERS, label
         assert item["why"].strip().endswith((".", "!", "?")), label
         key.setdefault(part, []).append('<li><b>' + label + ' ' + item["answer"] + '.</b> '
                                         + item["options"][LETTERS.index(item["answer"])] + '. ' + item["why"] + '</li>')
-        return mcq(label, item["q"], item["options"], code)
+        return mcq(sid, label, item["q"], item["options"], item["answer"], item["why"], code)
 
     b = [header(course["name"] + ' &middot; Beginner &middot; Your own idea', "Make your own idea",
                 "Plan a program of your own with the big ideas, build it in six steps, and write your own "
@@ -567,17 +584,18 @@ def render_own(course, own, fn):
     for i, q in enumerate(own["part_b"]):
         b.append(ask("B", i + 1, q))
     b.append('</section>')
-    fish_loop = code_block(own["pre"]["<pre-fish-loop>"])
-    key["B"][2] = key["B"][2].replace("<pre-fish-loop>", "")[:-5] + fish_loop + '</li>'
 
     # part C
     b.append('<section class="chunk"><p class="chunk-no">Part C</p><h2>Plan your own</h2>'
-             '<p>Fill in this plan for your own idea. Keep it small: three or four big ideas are plenty for a '
-             'first program. If you are stuck for an idea, pick one of these:</p>' + own["stuck"]
-             + '<table><tr><th>Question</th><th>My answer</th></tr>')
-    for row in own["plan_rows"]:
-        b.append('<tr><td>' + row + '</td><td class="fill"></td></tr>')
-    b.append('</table><h3>Check your thinking</h3>')
+             '<p>Now answer the same questions for your own idea. Keep it small: three or four big ideas are '
+             'plenty for a first program. If you are stuck for an idea, pick one of these:</p>' + own["stuck"]
+             + '<p>Talk through each question. Then click the button to see how one idea, Fireflies, answers '
+             'it. Yours will be different, and that is the point.</p>')
+    for k, (row, (_, said)) in enumerate(zip(own["plan_rows"], own["example_plan"])):
+        b.append('<div class="predict"><p class="q"><b>Plan %d.</b> %s</p>%s</div>'
+                 % (k + 1, row, toggle("%s-own-plan%d" % (lib, k + 1), "Show the Fireflies answer",
+                                       "Hide the Fireflies answer", '<div class="said">' + said + '</div>')))
+    b.append('<h3>Check your thinking</h3>')
     for i, q in enumerate(own["plan_checks"]):
         b.append(ask("C", i + 1, q))
     b.append('</section>')
@@ -655,8 +673,8 @@ def render_own(course, own, fn):
     inner = ""
     for part in "ABCDE":
         inner += '<h3>' + names[part] + '</h3><ul class="key">' + "".join(key[part]) + '</ul>' + extra.get(part, "")
-    b.append('<section><h2>Answer key</h2><p>Try every question before you open the key. For a Write it '
-             'question, your answer is right if it does the same job, even when the words are different.</p>'
+    b.append('<section><h2>Answer key</h2><p>Every answer on this page in one place. For a Think about it '
+             'question, an answer is right if it does the same job, even when the words are different.</p>'
              + toggle(lib + "-own-key", "Show the answer key", "Hide the answer key", inner) + '</section>')
 
     b.append('</div></main>')
