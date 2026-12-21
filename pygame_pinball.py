@@ -83,13 +83,17 @@ while running:
         ball[SPEED_X] = -2
         ball[SPEED_Y] = -2
     if at_flipper and on_left and keys[pygame.K_LEFT]:
+        ball[SPEED_X] = random.randint(1, 4)
         ball[SPEED_Y] = -FLIP
     if at_flipper and on_right and keys[pygame.K_RIGHT]:
+        ball[SPEED_X] = -random.randint(1, 4)
         ball[SPEED_Y] = -FLIP
 
     if ball[Y] > HEIGHT + BALL_R:
         balls = balls - 1
         print(f"Balls left: {balls}")
+        if balls == 0:
+            print("Game over")
         new_ball()
     if balls == 0:
         ball[Y] = -100

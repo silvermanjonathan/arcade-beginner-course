@@ -272,8 +272,10 @@ def on_update(delta_time):
         ball[SPEED_X] = -2  #@4
         ball[SPEED_Y] = 2  #@4
     if at_flipper and on_left and window.keyboard[arcade.key.LEFT]:  #@4
+        ball[SPEED_X] = random.randint(1, 4)  #@4
         ball[SPEED_Y] = FLIP  #@4
     if at_flipper and on_right and window.keyboard[arcade.key.RIGHT]:  #@4
+        ball[SPEED_X] = -random.randint(1, 4)  #@4
         ball[SPEED_Y] = FLIP  #@4
 #@2
     if ball[Y] < -BALL_R:  #@2

@@ -345,6 +345,8 @@ def render_part(course, part, prev_p, next_p):
         for extra in ch.get("extra", []):
             got2 = run_program(lib, extra.get("code", ch["code"]), extra["run"], part["file"])
             after += paras(extra["says"]) + show_run(tag, got2, extra["run"], course["tick"])
+        for name, says in ch.get("named_after", []):
+            after += '<p class="named"><span class="nm">A name programmers use: ' + name + '.</span> ' + says + '</p>'
         if ch.get("after"):
             after += paras(ch["after"])
         b.append(choice(tag, "Predict.", ch["predict"]["q"], ch["predict"], after=after))
@@ -400,10 +402,11 @@ def render_part(course, part, prev_p, next_p):
             b.append(toggle(ptag + "-shot", "Show the window after this step", "Hide the window after this step",
                             "".join('<p class="outlabel">' + cap + '</p>' + picture(p, cap, prun.get("wide", 640))
                                     for p in got1["shots"])))
-    b.append('<h3>Check your run</h3><p>Fill in the Got column after you run your file.</p>'
-             '<table><tr><th>What to check</th><th>Expected</th><th>Got</th></tr>')
-    for what, expected in bd["sheet"]:
-        b.append('<tr><td>' + what + '</td><td>' + expected + '</td><td class="fill"></td></tr>')
+    b.append('<h3>Check your run</h3><p>Run your file. For each row, say what you see, then click the button '
+             'to check it.</p><table><tr><th>What to check</th><th>What you should see</th></tr>')
+    for k, (what, expected) in enumerate(bd["sheet"]):
+        b.append('<tr><td>' + what + '</td><td>' + toggle("%s-sheet%d" % (tagp, k + 1), "Show what you should see",
+                                                          "Hide it", '<p>' + expected + '</p>') + '</td></tr>')
     b.append('</table>')
     shots = "".join('<p class="outlabel">' + cap + '</p>' + picture(p, cap, bd["run"].get("wide", 640))
                     for p, cap in zip(got["shots"], bd["run"]["captions"]))
@@ -521,6 +524,8 @@ def render_ideas(course, ideas):
                  + "".join('<li>' + w + '</li>' for w in idea["where"]) + '</ul>')
         b.append(lessons_using(course, i + 1))
         b.append('<h3>Make something of your own</h3>' + paras(idea["remix"]))
+        if idea.get("remix_answer"):
+            b.append(toggle(tag + "-remix", "Show one answer", "Hide the answer", paras(idea["remix_answer"])))
         if idea.get("program"):
             got = run_program(lib, idea["program"], idea["run"], "%s_remix.py" % STUDENT)
             shots = "".join('<p class="outlabel">' + cap + '</p>' + picture(p, cap, idea["run"].get("wide", 640))
@@ -532,7 +537,12 @@ def render_ideas(course, ideas):
             b.append(toggle(tag + "-ex", "Show one way to do it", "Hide this example",
                             paras(idea["program_says"]) + code_block(idea["program"].rstrip("\n")) + shots))
         b.append('</section>')
-    b.append('<section class="brief"><h2>Plan your own program</h2>' + paras(course["ideas_plan"])
+    plan = course["ideas_plan"]
+    items = "".join('<li><b>%s</b> %s%s</li>' % (q, hint, toggle("%s-plan%d" % (lib, k + 1), "Show the Fish tank answer",
+                                                                  "Hide the Fish tank answer", '<p>' + ans + '</p>'))
+                    for k, (q, hint, ans) in enumerate(plan["questions"]))
+    b.append('<section class="brief"><h2>Plan your own program</h2>' + paras(plan["intro"])
+             + '<ol class="plan">' + items + '</ol>' + paras(plan["outro"])
              + '<p>The next page walks you through this plan with questions, a starter file and an answer key.</p>'
              '<p><a class="btn" href="' + link(course["own"]) + '">Make your own idea</a></p></section>')
     b.append('</div></main>')
@@ -711,6 +721,8 @@ def render_own(course, own, fn):
     for st in fn["call_snowman"]:
         b.append(ask("E", st))
     b.append('<h3>A function of your own</h3>' + paras(fn["own"]))
+    b.append(toggle(lib + "-own-tree", "Show one plan, for a tree", "Hide the tree plan",
+                    paras(fn["own_example"]) + code_block(fn["tree_program"].rstrip("\n")) + run_shots(lib, fn["tree_program"], fn["tree_run"], "%s_tree.py" % STUDENT)))
     b.append(ask("E", fn["own_check"]))
     b.append('</section>')
 

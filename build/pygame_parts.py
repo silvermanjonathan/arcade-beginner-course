@@ -2,6 +2,7 @@
 timing and same four programs as the arcade version, for a room where arcade will not
 install. Edit here, then run render.py."""
 from stages import stage
+from style import link
 import pygame_programs as G
 import figures
 from pygame_parts_b import PART3, PART4
@@ -101,7 +102,8 @@ P1C3 = dict(
 )
 
 P1C4 = dict(
-    named=[('List of records', 'One small list per thing, all in one big list, is what programmers call a list of records: each small list is one record.'), ('Counted loop', '<code>for i in range(STAR_COUNT):</code> runs its lines a set number of times; programmers call it a counted loop, or counter-controlled repetition.'), ('Building a list', 'Starting with an empty list and adding one item each time round a loop with <code>append</code> is called building a list.'), ('For-each loop', '<code>for star in stars:</code> visits every item of a list in turn, so it is called a for-each loop.'), ('Indexing', 'Getting one number out of a list by its position, as <code>star[X]</code> does, is called indexing; a name like <code>X</code> for a position makes the index easy to read.')],
+    named=[('List of records', 'One small list for each thing, all in one big list, is called a list of records. Each small list is one record.'), ('Counted loop', '<code>for i in range(STAR_COUNT):</code> runs its lines a set number of times, so it is called a counted loop.'), ('For-each loop', '<code>for star in stars:</code> visits every item of a list in turn, so it is called a for-each loop.')],
+    named_after=[('Building a list', 'Starting with an empty list and adding one item each time round a loop with <code>append</code> is called building a list.'), ('Indexing', 'Getting one number out of a list by its position, as <code>star[X]</code> does, is called indexing. A name like <code>X</code> for a position makes it easy to read.')],
     title="A hundred stars: a list of small lists",
     teach=[
         "One star needs two numbers, its x and its y. We keep them together in a small list, such as "
@@ -447,7 +449,7 @@ PART2 = dict(
     teacher=dict(
         timing=[("Quick check", 3), ("Chunk 1, greys", 5), ("Chunk 2, update then draw", 6),
                 ("Chunk 3, two limits", 7), ("Hinge question", 2), ("Build", 17)],
-        pacing="The build is 51 lines. A student who types slowly can stop once the stars show and twinkle.",
+        pacing="The build is %d lines. A student who types slowly can stop once the stars show and twinkle." % len(STARS_FINAL.rstrip("\n").split("\n")),
         see=[("<code>ValueError: invalid color argument</code>",
               "A glow has gone past 255 or below 0. Check the two gates and that the first sets <code>-FADE</code> and the second <code>FADE</code>."),
              ("The stars show but do not twinkle.",
@@ -498,7 +500,7 @@ COURSE = dict(
     ],
     other=('<section><h2>The arcade version</h2><p>The same four programs are also written with the arcade '
            'library, with the same parts and the same timing. These pygame pages are for a room where arcade will not install.</p>'
-           '<p><a class="btn quiet" href="arcade_course_hub.html?v=1">The arcade version of this course</a></p></section>'),
+           '<p><a class="btn quiet" href="' + link("arcade_course_hub") + '">The arcade version of this course</a></p></section>'),
     ideas_intro=IDEAS_INTRO, ideas_plan=IDEAS_PLAN,
     parts=[PART1, PART2, PART3, PART4],
     files=FILES,

@@ -245,17 +245,25 @@ P4C3 = dict(
     named=[('Collision detection', 'Checking whether two things touch is called collision detection, and comparing a distance with two radii is the simplest kind.')],
     title="Bumpers: are two circles touching?",
     teach=[
-        "A bumper is a list of three numbers: its x, its y and its radius. All the bumpers are in the list <code>bumpers</code>.",
+        "A bumper is a list of three numbers: its x, its y and its radius. All the bumpers are in the list <code>bumpers</code>. "
+        "<code>RADIUS = 2</code> names the radius's position in a bumper's list.",
+        "<code>SPEED_X</code> is 2 as well, and that is fine. <code>ball[SPEED_X]</code> is position 2 of the list "
+        "<code>ball</code>, and <code>bumper[RADIUS]</code> is position 2 of a bumper's list. Two different lists, so "
+        "the two names never get mixed up.",
         "The function <code>distance</code> takes two points and returns how far apart they are. Use it as it is. "
         "The loop calls it with the ball's centre and one bumper's centre, and saves the result in <code>gap</code>.",
         "Two circles are touching when the distance between their centres is less than their two radii added together.",
     ],
     figure=figures.touching(),
     teach2=[
-        "When the ball touches a bumper, the bumper kicks it away. <code>ball[X] - bumper[X]</code> is how far the "
-        "ball is to the right of the bumper's centre, and <code>ball[Y] - bumper[Y]</code> is how far it is above. "
-        "Dividing both by <code>gap</code> and multiplying by <code>KICK</code> gives the ball a speed of "
-        "<code>KICK</code> in the direction away from the centre of the bumper.",
+        "When the ball touches a bumper, the bumper kicks it away from the bumper's centre. "
+        "<code>ball[X] - bumper[X]</code> is how far the ball is to the right of the bumper's centre, and "
+        "<code>ball[Y] - bumper[Y]</code> is how far it is above.",
+        "Here is one kick, worked out. The ball is 6 to the right of the centre and 8 above it, so "
+        "<code>gap</code> is 10. Across: 6 / 10 * 8 is 4.8. Up: 8 / 10 * 8 is 6.4. The ball leaves going "
+        "right and up, straight away from the bumper.",
+        "Dividing by <code>gap</code> and multiplying by <code>KICK</code> means the ball always leaves at the same "
+        "speed, 8, whether it hit the bumper near the middle or near the edge.",
     ],
     code=stage(A.PINBALL, 3),
     run=dict(frames=200, shots=[200], wide=360, random=True,
@@ -280,6 +288,9 @@ P4C4 = dict(
         "<code>falling</code> when it is moving down, and <code>at_flipper</code> when it is falling and is at the height of the flippers.",
         "The first two gates are for a flipper that is down. The ball gets a small speed up and a speed across "
         "toward the gap. The last two gates are for a flipper whose arrow key is held: the ball's speed up is set to <code>FLIP</code>, which is much bigger.",
+        "A held flipper also gives the ball a random speed across, from 1 to 4, toward the middle. Without it, a "
+        "ball sent up from one flipper would always land in the same place on the other flipper. With both keys "
+        "held, it could bounce from flipper to flipper for ever and never reach a bumper.",
     ],
     code=stage(A.PINBALL, 4),
     run=dict(frames=400, shots=[400], wide=360, random=True, keys=[["LEFT", 1, 400], ["RIGHT", 1, 400]],
@@ -361,22 +372,29 @@ P4_BUILD = dict(
                       wrong=[("or", "Then holding the left arrow key would be enough, wherever the ball was, and the ball would be sent up on every update."),
                              ("not", "not goes in front of one value. It cannot join two values, so Python would stop with a SyntaxError.")]),
                  dict(line="        ball[SPEED_Y] = FLIP",
-                      q="The flipper hits the ball hard, straight up.",
+                      q="The flipper hits the ball hard, up the table.",
                       blank="        ball[SPEED_Y] = ____", right="FLIP",
-                      why="<code>FLIP</code> is 11. A speed up of 11 sends the ball most of the way up the table.",
+                      why="<code>FLIP</code> is 11. A speed up of 11 sends the ball about halfway up the table, about 300 pixels.",
                       wrong=[("-FLIP", "A negative speed moves the ball down, so the flipper would throw the ball out of the bottom."),
                              ("2", "That is the same small speed as a flipper that is down, so holding the arrow key would make no difference.")]),
              ]),
         dict(name="Step 3 of 3: a score and three balls", start=PIN4, program=PIN5,
-             says="This is the stretch exit. The list <code>game</code> holds two numbers: the score at position "
-                  "<code>SCORE</code> and the balls you have left at position <code>BALLS</code>. "
-                  "<code>arcade.draw_text</code> writes words in the window. Its values are the words, the x, the y, the colour and the size of the letters. "
-                  "The line <code>return</code> at the top of <code>on_update</code> ends the function early, so nothing moves once the last ball is lost; a gate like this at the top of a function is called a <b>guard clause</b>. A number that keeps adding up, like the score, is called an <b>accumulator</b>, and a number that goes up or down by 1 each time, like the balls left, is called a <b>counter</b>. "
-                  "<b>Why a list, and not a plain variable called <code>score</code>?</b> <code>on_update</code> is a function. "
-                  "Inside a function, a line like <code>score = score + 10</code> makes Python treat <code>score</code> as a "
-                  "new variable that belongs only to that function, and the program stops with an UnboundLocalError. "
-                  "Changing a number inside a list, as <code>game[SCORE] = game[SCORE] + POINTS</code> does, makes no new "
-                  "variable, so it works. That is why every number that changes in today's arcade programs is kept in a list.",
+             says=["This is the stretch exit. The list <code>game</code> holds two numbers: the score at position "
+                   "<code>SCORE</code> and the balls you have left at position <code>BALLS</code>.",
+                   "<code>arcade.draw_text</code> writes words in the window. Its values are the words, the x, the y, "
+                   "the colour and the size of the letters. When you run it, the terminal may show a PerformanceWarning "
+                   "about <code>draw_text</code>. That is a warning, not an error. The game still runs.",
+                   "When no balls are left, the line <code>return</code> at the top of <code>on_update</code> ends the "
+                   "function straight away. Nothing moves any more, and the game is over.",
+                   "<b>Why a list, and not a plain variable called <code>score</code>?</b> <code>on_update</code> is a "
+                   "function. Inside a function, the line <code>score = score + 10</code> cannot change a variable made "
+                   "outside the function. Python stops with an error called UnboundLocalError.",
+                   "Changing a number inside a list works: <code>game[SCORE] = game[SCORE] + POINTS</code>. That is why "
+                   "every number that changes in today's arcade programs is kept in a list.",
+                   "Three names programmers use:",
+                   "<ul><li>The gate with <code>return</code> at the top of <code>on_update</code> is a <b>guard clause</b>.</li>"
+                   "<li>A number that keeps adding up, like the score, is an <b>accumulator</b>.</li>"
+                   "<li>A number that goes up or down by 1 each time, like the balls left, is a <b>counter</b>.</li></ul>"],
              steps=[
                  dict(line="            game[SCORE] = game[SCORE] + POINTS",
                       q="Each time the ball touches a bumper, the score goes up by <code>POINTS</code>.",
@@ -450,7 +468,11 @@ PART4 = dict(
              ("The flippers do not move.",
               "Click on the window first. Then check that the two <code>draw_line</code> lines use <code>left_tip</code> and <code>right_tip</code>."),
              ("Holding both arrow keys keeps the ball in play for a long time.",
-              "That is how this simple flipper works: it is up for as long as the key is held. The ball is still lost when it falls through the gap."),
+              "That is how this simple flipper works: it is up for as long as the key is held. The random speed across sends the ball somewhere new each time, so it still reaches the bumpers, and it is still lost when it falls through the gap."),
+             ("After step 3 the terminal shows <code>PerformanceWarning: draw_text is an extremely slow function</code>.",
+              "It is a warning, not an error, and the game runs as it should. arcade suggests Text objects for programs "
+              "that write a lot of words; for two or three lines of text, <code>draw_text</code> is fine. The Catch, Fish tank "
+              "and Make your own idea programs show the same warning."),
              ("A student asks how <code>distance</code> works.",
               "It is the Pythagorean theorem: the two differences are the short sides of a right triangle and the distance is the long side.")],
         short="Run chunks 1 to 4 on the projector and have every student do step 1 only. Play the finished table from the projector to end the block.",

@@ -22,8 +22,8 @@ There is no `index.html`, so the bare site address shows nothing; use one of the
 | `arcade_part2_starry_night.html` | Part 2, 40 minutes. `on_update`, a colour as four numbers, 150 twinkling stars. |
 | `arcade_part3_snowfall.html` | Part 3, 30 minutes. Movement, wrapping at an edge, the arrow keys. |
 | `arcade_part4_pinball.html` | Part 4, 55 minutes. Speed, gravity, walls, bumpers, flippers, a score. |
-| `arcade_big_ideas.html` | Seven patterns from the four programs: what each is, where it appeared, and something new to make with it. |
-| `arcade_your_own_idea.html` | Make your own idea: multiple choice on the patterns, Fish tank planned with written questions, a plan sheet, a starter file built up in six steps with a check after each, writing your own drawing functions with blanks filled in one question at a time, and an answer key at the end. |
+| `arcade_big_ideas.html` | Seven patterns from the four programs: what each is, where it appeared, something new to make with it and a button that shows one answer, and five planning questions with the Fish tank answers. |
+| `arcade_your_own_idea.html` | Make your own idea: multiple choice on the patterns, Fish tank planned with think-about-it questions that each have a Show the answer button, a plan sheet, a starter file built up in six steps with a check after each, writing your own drawing functions with blanks filled in one question at a time, and an answer key at the end. |
 | `pygame_*.html` | The same seven pages for pygame. |
 | `arcade_*.py`, `pygame_*.py` | The finished programs, and the pinball starter and the file after each pinball step, and the starter file for your own idea. |
 
@@ -43,7 +43,8 @@ Part 1 of each version opens with a setup check and a short table of what can go
   programs use one frame loop with an update part and a draw part.
 - Things on screen are lists of small lists with named positions (`star[GLOW]`), so no
   function needs `global`.
-- Pinball physics is written by hand. A flipper is up for as long as its arrow key is held.
+- Pinball physics is written by hand. A flipper is up for as long as its arrow key is held, and a
+  raised flipper sends the ball up with a random speed across.
 
 ## Build
 
@@ -76,3 +77,12 @@ on all twelve pages; the reason given for each wrong choice that names an error 
 running the program with that choice; pages looked at in a browser at 1280px and 390px with
 the reveals open. Not checked: the programs on a real Mac with a real window, since the build
 machine has no screen. No standards are mapped yet.
+
+## Printing of 21 December 2026
+
+Fixes from a review of the whole course. Checked: 66 program runs at build time with no failures;
+`validate.py` passes on all fourteen pages. In a 40,000-frame run of the pygame table with both
+arrow keys held, the score kept going up (it had stuck for over 36,000 frames before the flippers
+gave a random speed across). The build's held keys are now held for every frame they are meant to
+be, so the pictures with keys come out the same on every rebuild.
+
