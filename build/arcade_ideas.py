@@ -1,5 +1,6 @@
 """The big ideas page for the arcade course: seven patterns, where each appeared, and a remix."""
 from stages import stage
+from style import code_block
 import arcade_programs as A
 
 IDEAS_INTRO = [
@@ -10,18 +11,34 @@ IDEAS_INTRO = [
     "change from program to program. The shape of the lines stays the same.",
 ]
 
-IDEAS_PLAN = [
-    "Before you type a program of your own, answer these five questions on paper. Each answer tells you which pattern to use.",
-    '<ol class="plan">'
-    '<li><b>What things are in the window?</b> One kind of thing that there are many of is a list of small lists (big idea 1).</li>'
-    '<li><b>What numbers does one thing need?</b> Write them in order and give each position a name, such as <code>X</code>, <code>Y</code> and <code>SIZE</code>.</li>'
-    '<li><b>What changes on every update?</b> Those lines go in <code>on_update</code> (big ideas 2 and 5).</li>'
-    '<li><b>What happens at an edge?</b> The thing can turn round (big idea 3) or wrap (big idea 4).</li>'
-    '<li><b>What does the player do, and what happens when two things touch?</b> Keys are big idea 7 and touching is big idea 6.</li>'
-    '</ol>',
-    "Then type the program in the same order as every file today: the names at the top, the functions, "
-    "the lines that make the lists, and the last lines that open the window.",
-]
+IDEAS_PLAN = dict(
+    intro=["Before you type a program of your own, answer these five questions on paper. Each answer tells you "
+           "which pattern to use. To see how the questions work, each one has a button with its answer for Fish "
+           "tank: fish that swim across a tank, and a diver you move to say hello to them."],
+    questions=[
+        ("What things are in the window?",
+         "One kind of thing that there are many of is a list of small lists (big idea 1). ",
+         "Many fish, so the fish are a list of small lists called <code>school</code>. One diver, so the diver is "
+         "one small list, <code>diver = [x, y]</code>."),
+        ("What numbers does one thing need?",
+         "Write them in order and give each position a name, such as <code>X</code>, <code>Y</code> and <code>SIZE</code>. ",
+         "A fish needs an x, a y, a size and a speed: <code>[x, y, size, speed]</code>, with <code>X = 0</code>, "
+         "<code>Y = 1</code>, <code>SIZE = 2</code> and <code>SPEED = 3</code>."),
+        ("What changes on every update?",
+         "Those lines go in <code>on_update</code> (big ideas 2 and 5). ",
+         "Each fish's x gets bigger by its own speed, which is big idea 5. The diver moves while an arrow key is "
+         "held. These lines go in <code>on_update</code>."),
+        ("What happens at an edge?",
+         "The thing can turn round (big idea 3) or wrap (big idea 4). ",
+         "A fish that swims out on the right comes back on the left. That is wrapping, big idea 4."),
+        ("What does the player do, and what happens when two things touch?",
+         "Keys are big idea 7 and touching is big idea 6. ",
+         "The diver moves with the four arrow keys (big idea 7). When the diver touches a fish, the hello count "
+         "goes up by 1 and the fish goes back to the left edge (big idea 6)."),
+    ],
+    outro=["Then type the program in the same order as every file today: the names at the top, the functions, "
+    "the lines that make the lists, and the last lines that open the window.",],
+)
 
 BUBBLES = '''
 import arcade
@@ -163,6 +180,12 @@ for i in range(STAR_COUNT):
         remix=["Pick a thing that there could be many of: fireflies, fish, raindrops, cars, balloons. Write down "
                "the numbers one of them needs. A fish might need an x, a y, a size and a speed. Name the positions, "
                "then write the loop that makes 20 of them."],
+        remix_answer=["Fish. One fish needs an x, a y, a size and a speed, so the positions are named:",
+                      code_block("X = 0\nY = 1\nSIZE = 2\nSPEED = 3"),
+                      "And the loop that makes 20 of them:",
+                      code_block("school = []\nfor i in range(20):\n    x = random.randint(0, WIDTH)\n"
+                                 "    y = random.randint(0, HEIGHT)\n    size = random.randint(10, 25)\n"
+                                 "    speed = random.randint(1, 4)\n    school.append([x, y, size, speed])")],
     ),
     dict(
         title="Set up once, then update and draw",
@@ -192,6 +215,12 @@ arcade.run()
         remix=["When you plan a program, sort every line you think of into one of the three places. Does it happen "
                "one time at the start? Does it change a number? Does it draw? If a drawing line is in "
                "<code>on_update</code> or a line that changes a number is in <code>on_draw</code>, move it."],
+        remix_answer=["Three lines from a Fireflies program, sorted:",
+                      "<ul><li><code>fireflies.append([x, y, size, glow, change])</code> happens one time at the start, "
+                      "in the lines near the bottom of the file.</li>"
+                      "<li><code>fly[Y] = fly[Y] + 1</code> changes a number, so it goes in <code>on_update</code>.</li>"
+                      "<li><code>arcade.draw_circle_filled(fly[X], fly[Y], fly[SIZE], color)</code> draws, so it goes in "
+                      "<code>on_draw</code>.</li></ul>"],
     ),
     dict(
         title="Back and forth between two limits",
@@ -211,6 +240,12 @@ if star[GLOW] < DIMMEST:
         remix=["Use the pattern on a different number. On a size, a circle grows and shrinks like a balloon being "
                "blown up and let down. On an x, a guard walks back and forth along a wall. On the red number of "
                "a colour, a light fades from red to black and back."],
+        remix_answer=["A balloon that grows and shrinks. The balloon is <code>[x, y, size, change]</code>, and these "
+                      "lines go in <code>on_update</code>:",
+                      code_block("balloon[SIZE] = balloon[SIZE] + balloon[CHANGE]\n\n"
+                                 "if balloon[SIZE] > 80:\n    balloon[CHANGE] = -1\n"
+                                 "if balloon[SIZE] < 20:\n    balloon[CHANGE] = 1"),
+                      "The shape is the same as the star's glow: add the change, then one gate at each limit."],
     ),
     dict(
         title="Wrap at an edge",
@@ -246,6 +281,13 @@ ball[Y] = ball[Y] + ball[SPEED_Y]
         remix=["Make a fountain: a list of drops that each start at the bottom with a random speed up and a small "
                "random speed across, and are sent back to the start when they fall out. Or make a character jump: "
                "when the up arrow key is down and the character is on the ground, set its speed up to 10."],
+        remix_answer=["A jump. The character is <code>hero = [x, y, speed_y]</code>, with <code>SPEED_Y = 2</code>, and <code>GROUND</code> is the y of the "
+                      "ground. These lines go in <code>on_update</code>:",
+                      code_block("if window.keyboard[arcade.key.UP] and hero[Y] == GROUND:\n    hero[SPEED_Y] = 10\n\n"
+                                 "hero[SPEED_Y] = hero[SPEED_Y] - GRAVITY\nhero[Y] = hero[Y] + hero[SPEED_Y]\n\n"
+                                 "if hero[Y] < GROUND:\n    hero[Y] = GROUND\n    hero[SPEED_Y] = 0"),
+                      "The last gate stops the fall at the ground. It also puts the character exactly on "
+                      "<code>GROUND</code>, so the first gate lets it jump again."],
     ),
     dict(
         title="Touching is a distance",
@@ -265,7 +307,7 @@ if gap < BALL_R + bumper[RADIUS]:
         program=CATCH,
         program_says=["Catch. This one program uses five of today's patterns: a list of small lists, update and "
                       "draw, wrapping, the arrow keys, and touching."],
-        run=dict(frames=240, shots=[240], random=True, keys=[["RIGHT", 1, 40], ["LEFT", 80, 200]],
+        run=dict(frames=240, shots=[240], random=True, keys=[["RIGHT", 1, 40], ["LEFT", 80, 150]],
                  captions=["After 240 updates with the arrow keys used, on one run"]),
     ),
     dict(
@@ -282,5 +324,11 @@ if window.keyboard[arcade.key.RIGHT]:
         remix=["Move one thing with four keys. <code>arcade.key.UP</code> and <code>arcade.key.DOWN</code> are the "
                "other two arrow keys, and <code>arcade.key.SPACE</code> is the space bar. Put a circle in a list "
                "<code>[x, y]</code> and write four gates, one for each arrow key."],
+        remix_answer=["The circle is <code>dot = [x, y]</code>. These four gates go in <code>on_update</code>:",
+                      code_block("if window.keyboard[arcade.key.LEFT]:\n    dot[X] = dot[X] - 5\n"
+                                 "if window.keyboard[arcade.key.RIGHT]:\n    dot[X] = dot[X] + 5\n"
+                                 "if window.keyboard[arcade.key.UP]:\n    dot[Y] = dot[Y] + 5\n"
+                                 "if window.keyboard[arcade.key.DOWN]:\n    dot[Y] = dot[Y] - 5"),
+                      "In arcade, y gets bigger going up, so the up gate adds."],
     ),
 ]

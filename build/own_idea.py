@@ -337,6 +337,8 @@ def make(lib):
     draw_place = L("<code>on_draw</code>", "the draw part of the frame loop, under <code># draw</code>")
     clear_line = L("<code>window.clear</code>", "<code>screen.fill</code>")
     every = L("on every update", "in every frame")
+    each = L("on each update", "in each frame")
+    next_one = L("on the next update", "in the next frame")
     up_sign = L("+", "-")
     down_sign = L("-", "+")
 
@@ -493,9 +495,11 @@ def make(lib):
              answer_text="If the distance between the fish and the diver is less than the diver's radius plus the fish's "
                  "size, add 1 to the hello count and set the fish's x to 0. That is big idea 6."),
         dict(kind="pick", q="Which big idea does Fish tank <b>not</b> use?",
-             options=["Speed and gravity", "Wrap at an edge", "Touching is a distance", "Is the key down right now?"],
+             options=["Back and forth between two limits", "Wrap at an edge", "Touching is a distance", "Is the key down right now?"],
              answer="A",
-             why="Nothing in the tank falls, so there is no gravity. The fish do have a speed, but nothing changes it."),
+             why="Nothing in the tank turns round at a limit: a fish that reaches the right edge wraps back to the "
+                 "left. Fish tank does use big idea 5, speed, because each fish moves by its own speed. It has no "
+                 "gravity, since nothing falls."),
         dict(kind="pick", q="Which line makes each fish swim at its own speed?",
              options=["<code>fish[X] = fish[X] + SPEED</code>",
                       "<code>fish[X] = fish[X] + fish[SPEED]</code>",
@@ -590,7 +594,7 @@ def make(lib):
              code2=ladder("    speed = random.randint({1}, {2})\n    things.append([x, y, size, {3}])",
                           {1: "1", 2: "5", 3: "speed"},
                           [dict(fills=[1, 2], kind="write",
-                                q="Blanks 1 and 2: the slowest thing moves 1 pixel on each update and the fastest 5. "
+                                q="Blanks 1 and 2: the slowest thing moves 1 pixel " + each + " and the fastest 5. "
                                   "What goes in them?",
                                 answer_text="<code>1</code> and <code>5</code>, smallest first."),
                            dict(fills=[3], kind="pick",
@@ -685,12 +689,14 @@ def make(lib):
                       "Make the score under the player: <code>score = 0</code>. Then add this gate in the "
                       "<code>for</code> loop in the update part, under the edge gate:"),
                     "<pre-touch>",
-                    L("Last, show the score in <code>on_draw</code>:", "The score is printed in the terminal each time it goes up."),
+                    L("Last, show the score in <code>on_draw</code>. When you run it, the terminal may show a "
+                      "PerformanceWarning about <code>draw_text</code>. That is a warning, not an error, and the "
+                      "program still runs.", "The score is printed in the terminal each time it goes up."),
                     L("<pre-score>", "")],
              check=dict(q="When the player touches one thing, the score jumps by 20 or 30, not by 1. Why?",
                         options=["<code>PLAYER_R</code> is too small",
                                  "The <code>distance</code> function gives the wrong answer",
-                                 "Nothing moves the thing away, so it is still touching on the next update, and the next",
+                                 "Nothing moves the thing away, so it is still touching " + next_one + ", and the next",
                                  "The score line is in the wrong function"],
                         answer="C",
                         why="The gate is checked " + every + ", about 60 times a second. While the two still touch, "
@@ -750,7 +756,7 @@ def make(lib):
              dict(fills=[4], kind="write", q="Blank 4 adds one point to the score. What goes there?",
                   answer_text="<code>+ 1</code>."),
              dict(fills=[5], kind="write", q="Blank 5 sends the thing back to the left edge, so one touch counts once. What goes there?",
-                  answer_text="<code>0</code>. If the thing stayed put, it would still be touching on the next update, "
+                  answer_text="<code>0</code>. If the thing stayed put, it would still be touching " + next_one + ", "
                               "and the score would keep going up.")],
             stage(mine, 6)),
         "<pre-score>": snippet('    arcade.draw_text(f"Score: {game[SCORE]}", 20, HEIGHT - 40, arcade.color.WHITE, 18)', 6) if a else "",
@@ -902,13 +908,14 @@ pygame.quit()
 
 
 def fill(template, fills, done):
-    """The template with the blanks in done filled in, and the rest shown as ____.
+    """The template with the blanks in done filled in, and the rest shown as __1__, __2__ and so on,
+    so a question can name its blank by number.
 
     done is a set of blank numbers, or True for all of them.
     """
     out = template
     for n, text in fills.items():
-        out = out.replace("{%d}" % n, text if done is True or n in done else "____")
+        out = out.replace("{%d}" % n, text if done is True or n in done else "__%d__" % n)
     assert "{" not in re.sub(r"\{[a-z][^}]*\}", "", out), out
     return out
 
@@ -926,6 +933,70 @@ def ladder(template, fills, items, program, intro=None):
     for ln in done.split("\n"):
         assert not ln.strip() or ln.strip() in have, "ladder line not in the program: " + ln
     return dict(ladder=True, template=template, fills=fills, items=items, intro=intro)
+
+
+# ------------------------------------------------------------------ part E: an example plan, a tree
+ARCADE_TREES = '''
+import arcade
+
+WIDTH = 800
+HEIGHT = 600
+
+
+def draw_tree(x, y, size):
+    arcade.draw_lrbt_rectangle_filled(x - size / 4, x + size / 4, y - size, y + size, arcade.color.BROWN)
+    arcade.draw_circle_filled(x, y + size * 1.8, size, arcade.color.FOREST_GREEN)
+
+
+def on_draw():
+    window.clear(arcade.color.SKY_BLUE)
+    draw_tree(150, 150, 40)
+    draw_tree(400, 200, 60)
+    draw_tree(650, 120, 25)
+
+
+window = arcade.open_window(WIDTH, HEIGHT, "Trees")
+window.on_draw = on_draw
+arcade.run()
+'''.lstrip("\n")
+
+PYGAME_TREES = '''
+import pygame
+
+WIDTH = 800
+HEIGHT = 600
+SKY = (135, 206, 235)
+BROWN = (139, 69, 19)
+GREEN = (34, 139, 34)
+
+
+def draw_tree(x, y, size):
+    pygame.draw.rect(screen, BROWN, (x - size / 4, y - size, size / 2, size * 2))
+    pygame.draw.circle(screen, GREEN, (x, y - size * 1.8), size)
+
+
+pygame.init()
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Trees")
+clock = pygame.time.Clock()
+
+running = 1
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = 0
+
+    # draw
+    screen.fill(SKY)
+    draw_tree(150, 450, 40)
+    draw_tree(400, 400, 60)
+    draw_tree(650, 480, 25)
+
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
+'''.lstrip("\n")
 
 
 def make_funcs(lib):
@@ -960,7 +1031,8 @@ def make_funcs(lib):
         "are the names the function uses for the numbers it is given. Every shape inside the function is "
         "worked out from those three names, never from fixed numbers. That is what lets one function draw "
         "a flower anywhere.",
-        "Below, the flower function starts with seven blanks, counted from the top: blank 1 is the first ____ you come to. Each question fills one or two of them, and the "
+        "Below, the flower function starts with seven blanks. Each blank shows its number, so <code>__3__</code> "
+        "is blank 3. Each question fills one or two of them, and the "
         "next code box shows the function with those blanks filled in. The first questions are multiple "
         "choice. Later ones ask you to think of the blank yourself before you show the answer.",
     ]
@@ -1063,7 +1135,8 @@ def make_funcs(lib):
         "Now write a drawing function of your own. Pick a thing made of a few shapes: a tree, a house, a car, "
         "a face, a rocket, a cat. Plan it first:",
         '<ol class="plan">'
-        '<li>Sketch the thing and mark its centre. That point is (x, y).</li>'
+        '<li>Sketch the thing and mark its centre. That point is (x, y). The button under this list shows a '
+        'sketch plan for a tree.</li>'
         '<li>Name the function <code>draw_</code> and the thing, with parameters <code>x, y, size</code>.</li>'
         '<li>For each shape, work out where it is from the centre, using <code>size</code>: <code>x + size</code>, '
         '<code>y ' + L("+", "-") + ' size * 2</code>, and so on. No fixed numbers inside the function.</li>'
@@ -1082,7 +1155,21 @@ def make_funcs(lib):
                      answer="A",
                      why="If a line inside says 400 and not <code>x</code>, the number given in the call is never "
                          "used. Work every position and size out from the parameters.")
-    return dict(intro=intro, picture=picture,
+    own_example = [
+        "A tree is a brown trunk with a green circle of leaves on top. Mark (x, y) in the middle of the trunk, "
+        "and let <code>size</code> be the radius of the leaves.",
+        '<ul><li>The trunk is half a <code>size</code> wide, so it runs from <code>x - size / 4</code> to '
+        '<code>x + size / 4</code> across. It is two <code>size</code>s tall, so it runs from one <code>size</code> '
+        'below the centre to one <code>size</code> above it.</li>'
+        '<li>The leaves are a circle of radius <code>size</code>, straight above the centre, <code>size * 1.8</code> '
+        + L("higher: <code>y + size * 1.8</code>.", "higher: <code>y - size * 1.8</code>, because up is - in pygame.")
+        + '</li></ul>',
+        "The function, and a program that calls it three times:",
+    ]
+    tree_program = ARCADE_TREES if a else PYGAME_TREES
+    tree = "\n".join(tree_program.split("\n")[[i for i, l in enumerate(tree_program.split("\n")) if l.startswith("def draw_tree")][0]:][:3])
+    return dict(intro=intro, picture=picture, own_example=own_example, tree=tree, tree_program=tree_program,
+                tree_run=dict(frames=10, shots=[10], captions=["Three calls to draw_tree, at three places and sizes"]),
                 flower=ladder(template, fills, flower_items, garden),
                 after_ladder=after_ladder,
                 snowman=ladder(snow_template, snow_fills, snowman, garden), call_snowman=call_snowman, own=own, own_check=own_check, garden=garden,

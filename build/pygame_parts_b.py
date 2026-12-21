@@ -247,17 +247,25 @@ P4C3 = dict(
     named=[('Collision detection', 'Checking whether two things touch is called collision detection, and comparing a distance with two radii is the simplest kind.')],
     title="Bumpers: are two circles touching?",
     teach=[
-        "A bumper is a list of three numbers: its x, its y and its radius. All the bumpers are in the list <code>bumpers</code>.",
+        "A bumper is a list of three numbers: its x, its y and its radius. All the bumpers are in the list <code>bumpers</code>. "
+        "<code>RADIUS = 2</code> names the radius's position in a bumper's list.",
+        "<code>SPEED_X</code> is 2 as well, and that is fine. <code>ball[SPEED_X]</code> is position 2 of the list "
+        "<code>ball</code>, and <code>bumper[RADIUS]</code> is position 2 of a bumper's list. Two different lists, so "
+        "the two names never get mixed up.",
         "The function <code>distance</code> takes two points and returns how far apart they are. Use it as it is. "
         "The loop calls it with the ball's centre and one bumper's centre, and saves the result in <code>gap</code>.",
         "Two circles are touching when the distance between their centres is less than their two radii added together.",
     ],
     figure=figures.touching(),
     teach2=[
-        "When the ball touches a bumper, the bumper kicks it away. <code>ball[X] - bumper[X]</code> is how far the "
-        "ball is to the right of the bumper's centre, and <code>ball[Y] - bumper[Y]</code> is how far it is below. "
-        "Dividing both by <code>gap</code> and multiplying by <code>KICK</code> gives the ball a speed of "
-        "<code>KICK</code> in the direction away from the centre of the bumper.",
+        "When the ball touches a bumper, the bumper kicks it away from the bumper's centre. "
+        "<code>ball[X] - bumper[X]</code> is how far the ball is to the right of the bumper's centre, and "
+        "<code>ball[Y] - bumper[Y]</code> is how far it is below.",
+        "Here is one kick, worked out. The ball is 6 to the right of the centre and 8 below it, so "
+        "<code>gap</code> is 10. Across: 6 / 10 * 8 is 4.8. Down: 8 / 10 * 8 is 6.4. The ball leaves going "
+        "right and down, straight away from the bumper.",
+        "Dividing by <code>gap</code> and multiplying by <code>KICK</code> means the ball always leaves at the same "
+        "speed, 8, whether it hit the bumper near the middle or near the edge.",
     ],
     code=stage(G.PINBALL, 3),
     run=dict(frames=200, shots=[200], wide=360, random=True,
@@ -283,6 +291,9 @@ P4C4 = dict(
         "The first two gates are for a flipper that is down. The ball gets a small speed up, which is a negative "
         "<code>ball[SPEED_Y]</code>, and a speed across toward the gap. The last two gates are for a flipper whose "
         "arrow key is held: the ball's speed is set to <code>-FLIP</code>, a much bigger speed up.",
+        "A held flipper also gives the ball a random speed across, from 1 to 4, toward the middle. Without it, a "
+        "ball sent up from one flipper would always land in the same place on the other flipper. With both keys "
+        "held, it could bounce from flipper to flipper for ever and never reach a bumper.",
     ],
     code=stage(G.PINBALL, 4),
     run=dict(frames=400, shots=[400], wide=360, random=True, keys=[["LEFT", 1, 400], ["RIGHT", 1, 400]],
@@ -364,20 +375,24 @@ P4_BUILD = dict(
                       wrong=[("or", "Then holding the left arrow key would be enough, wherever the ball was, and the ball would be sent up in every frame."),
                              ("not", "not goes in front of one value. It cannot join two values, so Python would stop with a SyntaxError.")]),
                  dict(line="        ball[SPEED_Y] = -FLIP",
-                      q="The flipper hits the ball hard, straight up.",
+                      q="The flipper hits the ball hard, up the table.",
                       blank="        ball[SPEED_Y] = ____", right="-FLIP",
-                      why="<code>FLIP</code> is 11. A speed of -11 moves the ball up fast, most of the way up the table.",
+                      why="<code>FLIP</code> is 11. A speed of -11 moves the ball up fast, about halfway up the table, about 300 pixels.",
                       wrong=[("FLIP", "A positive speed moves the ball down, so the flipper would throw the ball out of the bottom."),
                              ("-2", "That is the same small speed as a flipper that is down, so holding the arrow key would make no difference.")]),
              ]),
         dict(name="Step 3 of 3: a score and three balls", start=PIN4, program=PIN5,
-             says="This is the stretch exit. Two new variables are made above the frame loop: <code>score</code> and "
-                  "<code>balls</code>, the number of balls you have left. The score is printed in the terminal "
-                  "each time it changes, so keep the terminal where you can see it. "
-                  "When <code>balls</code> is 0, the last gate holds the ball above the window, out of sight, so the game is over. A number that keeps adding up, like the score, is called an <b>accumulator</b>, and a number that goes up or down by 1 each time, like <code>balls</code>, is called a <b>counter</b>. "
-                  "Plain variables work here because the frame loop is not inside a function. The arcade version keeps "
-                  "the score in a list, because its update code is a function, and a function cannot change a plain "
-                  "variable from outside it without extra work.",
+             says=["This is the stretch exit. Two new variables are made above the frame loop: <code>score</code> and "
+                   "<code>balls</code>, the number of balls you have left. The score is printed in the terminal "
+                   "each time it changes, so keep the terminal where you can see it.",
+                   "When the last ball is lost, the terminal says <code>Game over</code>. From then on, the last gate "
+                   "holds the ball above the window, out of sight.",
+                   "Plain variables work here because the frame loop is not inside a function. The arcade version keeps "
+                   "the score in a list, because its update code is a function, and a function cannot change a plain "
+                   "variable made outside it without extra work.",
+                   "Two names programmers use:",
+                   "<ul><li>A number that keeps adding up, like the score, is an <b>accumulator</b>.</li>"
+                   "<li>A number that goes up or down by 1 each time, like <code>balls</code>, is a <b>counter</b>.</li></ul>"],
              steps=[
                  dict(line="            score = score + POINTS",
                       q="Each time the ball touches a bumper, the score goes up by <code>POINTS</code>.",
@@ -404,7 +419,7 @@ P4_BUILD = dict(
     sheet=[("Step 1", "The ball bounces off the four bumpers"),
            ("Step 2, no key held", "The ball bounces weakly off a flipper, toward the gap"),
            ("Step 2, arrow key held", "The flipper tips up and sends the ball up the table"),
-           ("Step 3", "The terminal shows the score going up by 10 at each bumper, and the game ends after three balls")],
+           ("Step 3", "The terminal shows the score going up by 10 at each bumper, and says Game over after three balls")],
 )
 
 PART4 = dict(
@@ -451,7 +466,7 @@ PART4 = dict(
              ("<code>NameError: name 'keys' is not defined</code>",
               "The line <code>keys = pygame.key.get_pressed()</code> goes first in the update part."),
              ("Holding both arrow keys keeps the ball in play for a long time.",
-              "That is how this simple flipper works: it is up for as long as the key is held. The ball is still lost when it falls through the gap."),
+              "That is how this simple flipper works: it is up for as long as the key is held. The random speed across sends the ball somewhere new each time, so it still reaches the bumpers, and it is still lost when it falls through the gap."),
              ("A student asks how <code>distance</code> works.",
               "It is the Pythagorean theorem: the two differences are the short sides of a right triangle and the distance is the long side.")],
         short="Run chunks 1 to 4 on the projector and have every student do step 1 only. Play the finished table from the projector to end the block.",

@@ -22,10 +22,13 @@ _probe = _cfg.get("probe")
 def _update(dt):
     _state["n"] += 1
     for name, a, b in _cfg["keys"]:
-        if _state["n"] == a:
-            window.dispatch_event("on_key_press", getattr(arcade.key, name), 0)
+        k = getattr(arcade.key, name)
+        # pressed again on any frame where the window has dropped it: a window that gains
+        # focus after it opens clears its held keys, at a moment that differs from run to run
+        if a <= _state["n"] <= b and not window.keyboard[k]:
+            window.dispatch_event("on_key_press", k, 0)
         if _state["n"] == b + 1:
-            window.dispatch_event("on_key_release", getattr(arcade.key, name), 0)
+            window.dispatch_event("on_key_release", k, 0)
     _user_update(1 / 60)
     if _probe and _state["n"] in _cfg["probe_at"]:
         print("frame", _state["n"], eval(_probe))

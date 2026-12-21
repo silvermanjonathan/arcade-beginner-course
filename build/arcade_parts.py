@@ -1,5 +1,6 @@
 """The arcade course: the hub text and the four parts. Edit here, then run render.py."""
 from stages import stage
+from style import link
 import arcade_programs as A
 import figures
 from arcade_parts_b import PART3, PART4
@@ -102,7 +103,8 @@ P1C3 = dict(
 )
 
 P1C4 = dict(
-    named=[('List of records', 'One small list per thing, all in one big list, is what programmers call a list of records: each small list is one record.'), ('Counted loop', '<code>for i in range(STAR_COUNT):</code> runs its lines a set number of times; programmers call it a counted loop, or counter-controlled repetition.'), ('Building a list', 'Starting with an empty list and adding one item each time round a loop with <code>append</code> is called building a list.'), ('For-each loop', '<code>for star in stars:</code> visits every item of a list in turn, so it is called a for-each loop.'), ('Indexing', 'Getting one number out of a list by its position, as <code>star[X]</code> does, is called indexing; a name like <code>X</code> for a position makes the index easy to read.')],
+    named=[('List of records', 'One small list for each thing, all in one big list, is called a list of records. Each small list is one record.'), ('Counted loop', '<code>for i in range(STAR_COUNT):</code> runs its lines a set number of times, so it is called a counted loop.'), ('For-each loop', '<code>for star in stars:</code> visits every item of a list in turn, so it is called a for-each loop.')],
+    named_after=[('Building a list', 'Starting with an empty list and adding one item each time round a loop with <code>append</code> is called building a list.'), ('Indexing', 'Getting one number out of a list by its position, as <code>star[X]</code> does, is called indexing. A name like <code>X</code> for a position makes it easy to read.')],
     title="A hundred stars: a list of small lists",
     teach=[
         "One star needs two numbers, its x and its y. We keep them together in a small list, such as "
@@ -191,7 +193,7 @@ P1_BUILD = dict(
              q="This line tells arcade which function draws the window.",
              blank="window.on_draw = ____", right="on_draw",
              why="The name with no brackets is the function itself. arcade keeps it and calls it each time it draws the window.",
-             wrong=[("on_draw()", "The brackets call the function one time, right now, and save what it returns, which is None. arcade would have no function to call."),
+             wrong=[("on_draw()", "The brackets call the function one time, right now, and save what it returns, which is None. When arcade goes to draw the window, it tries to call None, and the program stops with a TypeError."),
                     ("draw", "There is no function called draw in this file, so Python would stop with a NameError.")]),
     ])],
     run=dict(frames=30, shots=[30], random=True, captions=["The finished window, on one run"]),
@@ -458,7 +460,7 @@ PART2 = dict(
     teacher=dict(
         timing=[("Quick check", 3), ("Chunk 1, four numbers", 5), ("Chunk 2, on_update", 6),
                 ("Chunk 3, two limits", 7), ("Hinge question", 2), ("Build", 17)],
-        pacing="The build is 44 lines. A student who types slowly can stop once the stars show and twinkle.",
+        pacing="The build is %d lines. A student who types slowly can stop once the stars show and twinkle." % len(STARS_FINAL.rstrip("\n").split("\n")),
         see=[("<code>ByteRangeError: a must be between 0 and 255</code>",
               "A glow has gone past a limit. Check the two gates and that the first sets <code>-FADE</code> and the second <code>FADE</code>."),
              ("The stars show but do not twinkle.",
@@ -509,7 +511,7 @@ COURSE = dict(
     ],
     other=('<section><h2>If arcade will not install</h2><p>The same four programs are also written with the '
            'pygame library, with the same parts and the same timing. Use those pages if arcade does not work on '
-           'the computers in the room.</p><p><a class="btn quiet" href="pygame_course_hub.html?v=1">The pygame version of this course</a></p></section>'),
+           'the computers in the room.</p><p><a class="btn quiet" href="' + link("pygame_course_hub") + '">The pygame version of this course</a></p></section>'),
     ideas_intro=IDEAS_INTRO, ideas_plan=IDEAS_PLAN,
     parts=[PART1, PART2, PART3, PART4],
     files=FILES,
