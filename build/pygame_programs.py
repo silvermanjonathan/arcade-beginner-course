@@ -9,8 +9,8 @@ WIDTH = 800
 HEIGHT = 600
 SKY = (25, 25, 112)
 MOON = (255, 255, 224)  #@2
-HILL = (34, 139, 34)  #@3
-GROUND = (1, 50, 32)  #@3
+HILL = (40, 110, 60)  #@3
+NEAR_HILL = (12, 62, 40)  #@3
 WHITE = (255, 255, 255)  #@4
 WALL = (165, 42, 42)  #@5
 ROOF = (101, 67, 33)  #@5
@@ -43,8 +43,8 @@ while running:
         pygame.draw.circle(screen, WHITE, (star[X], star[Y]), 2)  #@4
 #@2
     pygame.draw.circle(screen, MOON, (650, 120), 50)  #@2
-    pygame.draw.circle(screen, HILL, (200, 500), 180)  #@3
-    pygame.draw.rect(screen, GROUND, (0, 480, WIDTH, 120))  #@3
+    pygame.draw.circle(screen, HILL, (0, 1000), 640)  #@3
+    pygame.draw.circle(screen, NEAR_HILL, (600, 1300), 830)  #@3
 #@5
     pygame.draw.rect(screen, WALL, (480, 400, 120, 80))  #@5
     pygame.draw.polygon(screen, ROOF, [(460, 400), (620, 400), (540, 330)])  #@5

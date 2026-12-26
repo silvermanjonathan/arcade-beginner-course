@@ -20,8 +20,8 @@ def on_draw():
         arcade.draw_circle_filled(star[X], star[Y], 2, arcade.color.WHITE)  #@4
 #@2
     arcade.draw_circle_filled(650, 480, 50, arcade.color.LIGHT_YELLOW)  #@2
-    arcade.draw_circle_filled(200, 100, 180, arcade.color.FOREST_GREEN)  #@3
-    arcade.draw_lrbt_rectangle_filled(0, WIDTH, 0, 120, arcade.color.DARK_GREEN)  #@3
+    arcade.draw_circle_filled(0, -400, 640, arcade.color.FOREST_GREEN)  #@3
+    arcade.draw_circle_filled(600, -700, 830, arcade.color.DARK_GREEN)  #@3
 #@5
     arcade.draw_lrbt_rectangle_filled(480, 600, 120, 200, arcade.color.BROWN)  #@5
     arcade.draw_triangle_filled(460, 200, 620, 200, 540, 270, arcade.color.DARK_BROWN)  #@5
