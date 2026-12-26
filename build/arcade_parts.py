@@ -81,24 +81,25 @@ P1C2 = dict(
 )
 
 P1C3 = dict(
-    title="A hill and the ground: what is drawn last is on top",
+    title="Two hills: what is drawn last is on top",
     teach=[
-        "<code>arcade.draw_lrbt_rectangle_filled(0, WIDTH, 0, 120, arcade.color.DARK_GREEN)</code> draws a filled "
-        "rectangle. The letters <code>lrbt</code> give the order of the first four values: left, right, bottom, top. "
-        "This rectangle goes from x = 0 to x = <code>WIDTH</code> and from y = 0 to y = 120, so it covers the bottom of the window.",
-        "arcade draws the shapes in the order of the lines in <code>on_draw</code>. A shape drawn later covers "
-        "any part of an earlier shape that is in the same place.",
+        "A hill can be the top of a very big circle. <code>arcade.draw_circle_filled(0, -400, 640, arcade.color.FOREST_GREEN)</code> "
+        "has its centre at y = -400. The bottom edge of the window is at y = 0, so the centre is below the window. "
+        "The radius is 640, so the top of the circle is at -400 + 640 = 240. You see only that top part, and it "
+        "looks like the side of a hill.",
+        "The second circle is even bigger, and its colour is a darker green. The top of it is at -700 + 830 = 130.",
+        "arcade draws the shapes in the order of the lines in <code>on_draw</code>. A shape drawn later "
+        "covers any part of an earlier shape that is in the same place.",
     ],
     code=stage(A.NIGHT, 3),
     run=dict(frames=30, shots=[30], caption="What the window shows"),
     predict=dict(
-        q="The hill is a whole circle with its centre at (200, 100) and a radius of 180. The ground rectangle is "
-          "drawn after the hill and covers y = 0 to y = 120. How much of the circle will you see?",
-        right="Only the part of the circle above y = 120",
-        why="The ground is drawn after the hill, so the ground covers the part of the circle below y = 120. "
-            "The part above y = 120 is left showing, and it looks like a hill.",
-        wrong=[("The whole circle", "The ground is drawn after the circle, so it covers the bottom of the circle."),
-               ("None of the circle", "The top of the circle is at y = 280, which is above the top of the ground at y = 120.")],
+        q="The dark hill's line comes after the first hill's line. In the place where the two hills overlap, which hill will you see?",
+        right="The dark hill",
+        why="The dark hill is drawn after the first hill, so it covers a part of the first hill. That makes the "
+            "dark hill look closer to you.",
+        wrong=[("The first hill", "The first hill is drawn first, and then the dark hill is drawn over a part of it."),
+               ("A mix of the two greens", "arcade does not mix the two colours. The shape drawn later covers the shape under it.")],
     ),
 )
 
@@ -146,9 +147,12 @@ NIGHT_FINAL = stage(A.NIGHT, 5)
 P1_BUILD = dict(
     minutes=15, title="Your night scene",
     intro=[
-        "You are drawing what you would see from a window at night: a dark sky, stars, a moon, a hill, the "
-        "ground, and a small house with one lit window.",
-        "The house is new. Its wall is a rectangle. Its roof is a triangle, drawn with "
+        "You are drawing what you would see from a window at night: a dark sky, stars, a moon, two hills, "
+        "and a small house with one lit window.",
+        "The house is new. Its wall is a rectangle. "
+        "<code>arcade.draw_lrbt_rectangle_filled(480, 600, 120, 200, arcade.color.BROWN)</code> draws it. The letters "
+        "<code>lrbt</code> give the order of the first four values: left, right, bottom, top.",
+        "The roof is a triangle, drawn with "
         "<code>arcade.draw_triangle_filled</code>, which takes the x and y of three corners and then a colour. "
         "The lit window is a small yellow rectangle drawn after the wall, so it is on top of the wall.",
     ],
@@ -165,12 +169,12 @@ P1_BUILD = dict(
              why="<code>draw_circle_filled</code> takes the x first and the y second. <code>star[X]</code> is this star's x and <code>star[Y]</code> is its y.",
              wrong=[(("Y", "X"), "This gives the star's y where the x belongs and its x where the y belongs, so every star is drawn in the wrong place."),
                     (("X", "X"), "This uses the star's x for both values, so every star is drawn on one slanted line.")]),
-        dict(line="    arcade.draw_lrbt_rectangle_filled(0, WIDTH, 0, 120, arcade.color.DARK_GREEN)",
-             q="The ground goes from the left edge of the window to the right edge.",
-             blank="    arcade.draw_lrbt_rectangle_filled(0, ____, 0, 120, arcade.color.DARK_GREEN)", right="WIDTH",
-             why="The second value is the right side of the rectangle. <code>WIDTH</code> is 800, the x of the window's right edge.",
-             wrong=[("HEIGHT", "HEIGHT is 600, so the ground would stop 200 short of the right edge."),
-                    ("120", "120 is the top of the ground. As the right side it would make the ground only 120 wide.")]),
+        dict(line="    arcade.draw_lrbt_rectangle_filled(480, 600, 120, 200, arcade.color.BROWN)",
+             q="The left side of the wall is at x = 480, and the wall is 120 wide. The second value is its right side.",
+             blank="    arcade.draw_lrbt_rectangle_filled(480, ____, 120, 200, arcade.color.BROWN)", right="600",
+             why="The values go left, right, bottom, top. The left side is at 480 and the wall is 120 wide, so its right side is at 480 + 120 = 600.",
+             wrong=[("120", "120 is how wide the wall is. The right side has to be a bigger number than the left side, which is 480."),
+                    ("WIDTH", "WIDTH is 800, so the wall would go all the way to the right edge of the window.")]),
         dict(line="    arcade.draw_triangle_filled(460, 200, 620, 200, 540, 270, arcade.color.DARK_BROWN)",
              q="The roof is a triangle. Its first two corners are at (460, 200) and (620, 200), along the top of the wall. The third corner is the point of the roof.",
              blank="    arcade.draw_triangle_filled(460, 200, 620, 200, 540, ____, arcade.color.DARK_BROWN)", right="270",
@@ -198,8 +202,8 @@ P1_BUILD = dict(
     ])],
     run=dict(frames=30, shots=[30], random=True, captions=["The finished window, on one run"]),
     sheet=[("The moon", "Near the top right corner"),
-           ("The hill", "Only its top shows above the ground"),
-           ("The stars", "100 small white dots, all above y = 130"),
+           ("The hills", "A dark green hill in front of a lighter one"),
+           ("The stars", "Small white dots all over the sky. The hills cover a few of them"),
            ("The house", "A wall, a roof with its point at the top, one yellow window")],
 )
 
@@ -213,9 +217,9 @@ PART1 = dict(
     setup=SETUP,
     chunks=[P1C1, P1C2, P1C3, P1C4], hinge=P1_HINGE, build=P1_BUILD,
     exits=dict(
-        floor="Your file runs with no error and shows the sky, the stars, the moon, the hill and the ground.",
+        floor="Your file runs with no error and shows the sky, the stars, the moon and the two hills.",
         middle="Your scene also has the house, with its roof and its lit window.",
-        stretch="Change the scene so it is yours. Add a second hill, or a door on the house. For a crescent moon, "
+        stretch="Change the scene so it is yours. Add a third hill, or a door on the house. For a crescent moon, "
                 "draw a second circle in the sky colour a little to one side of the moon, after the moon's line."),
     ideas=[("A list of small lists",
             "Each star is a small list, <code>[x, y]</code>, and all the stars are in one big list. One loop makes "
@@ -451,7 +455,7 @@ PART2 = dict(
         middle="Change <code>STAR_COUNT</code>, <code>FADE</code>, <code>DIMMEST</code> and <code>BRIGHTEST</code>, one "
                "at a time, and run after each change. Say what each one did.",
         stretch="Make the sky yours. Give the stars a colour other than white by changing the first three numbers "
-                "of <code>color</code>. Or bring the hill and the ground from your night scene into <code>on_draw</code>, after the loop that draws the stars."),
+                "of <code>color</code>. Or bring the two hills from your night scene into <code>on_draw</code>, after the loop that draws the stars."),
     ideas=[("Update, then draw",
             "<code>on_update</code> changes the numbers and <code>on_draw</code> draws them. arcade calls the two, "
             "one after the other, about 60 times a second. Small changes that fast look like smooth movement."),

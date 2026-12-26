@@ -81,23 +81,25 @@ P1C2 = dict(
 )
 
 P1C3 = dict(
-    title="A hill and the ground: what is drawn last is on top",
+    title="Two hills: what is drawn last is on top",
     teach=[
-        "<code>pygame.draw.rect(screen, GROUND, (0, 480, WIDTH, 120))</code> draws a filled rectangle. The four "
-        "numbers in the inner brackets are its left side, its top, its width and its height. This rectangle "
-        "starts at the left edge, has its top at y = 480, is <code>WIDTH</code> wide and is 120 tall, so it covers the bottom of the window.",
-        "pygame draws the shapes in the order of the lines. A shape drawn later covers any part of an earlier shape that is in the same place.",
+        "A hill can be the top of a very big circle. <code>pygame.draw.circle(screen, HILL, (0, 1000), 640)</code> "
+        "has its centre at y = 1000, and the window stops at y = 600, so the centre is below the window. The "
+        "radius is 640, so the top of the circle is at 1000 - 640 = 360. You see only that top part, and it "
+        "looks like the side of a hill.",
+        "The second circle is even bigger, and its colour is a darker green. The top of it is at 1300 - 830 = 470.",
+        "pygame draws the shapes in the order of the lines. A shape drawn later "
+        "covers any part of an earlier shape that is in the same place.",
     ],
     code=stage(G.NIGHT, 3),
     run=dict(frames=30, shots=[30], caption="What the window shows"),
     predict=dict(
-        q="The hill is a whole circle with its centre at (200, 500) and a radius of 180. The ground rectangle is "
-          "drawn after the hill and covers everything from y = 480 down. How much of the circle will you see?",
-        right="Only the part of the circle above y = 480",
-        why="The ground is drawn after the hill, so the ground covers the part of the circle below y = 480. "
-            "The part above y = 480 is left showing, and it looks like a hill.",
-        wrong=[("The whole circle", "The ground is drawn after the circle, so it covers the bottom of the circle."),
-               ("None of the circle", "The top of the circle is at y = 320, which is above the top of the ground at y = 480.")],
+        q="The dark hill's line comes after the first hill's line. In the place where the two hills overlap, which hill will you see?",
+        right="The dark hill",
+        why="The dark hill is drawn after the first hill, so it covers a part of the first hill. That makes the "
+            "dark hill look closer to you.",
+        wrong=[("The first hill", "The first hill is drawn first, and then the dark hill is drawn over a part of it."),
+               ("A mix of the two greens", "pygame does not mix the two colours. The shape drawn later covers the shape under it.")],
     ),
 )
 
@@ -145,9 +147,11 @@ NIGHT_FINAL = stage(G.NIGHT, 5)
 P1_BUILD = dict(
     minutes=15, title="Your night scene",
     intro=[
-        "You are drawing what you would see from a window at night: a dark sky, stars, a moon, a hill, the "
-        "ground, and a small house with one lit window.",
-        "The house is new. Its wall is a rectangle. Its roof is a triangle, drawn with "
+        "You are drawing what you would see from a window at night: a dark sky, stars, a moon, two hills, "
+        "and a small house with one lit window.",
+        "The house is new. Its wall is a rectangle. <code>pygame.draw.rect(screen, WALL, (480, 400, 120, 80))</code> "
+        "draws it. The four numbers in the inner brackets are its left side, its top, its width and its height.",
+        "The roof is a triangle, drawn with "
         "<code>pygame.draw.polygon</code>, which takes a list of corners, each one an (x, y) pair. "
         "The lit window is a small yellow rectangle drawn after the wall, so it is on top of the wall.",
     ],
@@ -182,12 +186,12 @@ P1_BUILD = dict(
              why="The centre is written as (x, y). <code>star[X]</code> is this star's x and <code>star[Y]</code> is its y.",
              wrong=[(("Y", "X"), "This gives the star's y where the x belongs and its x where the y belongs, so every star is drawn in the wrong place."),
                     (("X", "X"), "This uses the star's x for both numbers, so every star is drawn on one slanted line.")]),
-        dict(line="    pygame.draw.rect(screen, GROUND, (0, 480, WIDTH, 120))",
-             q="The ground is 120 tall and sits along the bottom of the window, which is 600 tall. The second number is the y of its top.",
-             blank="    pygame.draw.rect(screen, GROUND, (0, ____, WIDTH, 120))", right="480",
-             why="The bottom edge is at y = 600 and the ground is 120 tall, so its top is at 600 - 120 = 480.",
-             wrong=[("0", "y = 0 is the top edge, so the ground would be a strip along the top of the window."),
-                    ("600", "y = 600 is the bottom edge, so the whole rectangle would be below the window where you cannot see it.")]),
+        dict(line="    pygame.draw.rect(screen, WALL, (480, 400, 120, 80))",
+             q="The wall is 80 tall and its bottom is at y = 480, so that it stands on the dark hill. The second number is the y of its top.",
+             blank="    pygame.draw.rect(screen, WALL, (480, ____, 120, 80))", right="400",
+             why="The bottom of the wall is at y = 480 and the wall is 80 tall, so its top is at 480 - 80 = 400.",
+             wrong=[("0", "y = 0 is the top edge, so the wall would hang from the top of the window."),
+                    ("480", "y = 480 is where the bottom of the wall should be. With its top there, the wall would be on the hill and not above it.")]),
         dict(line="    pygame.draw.polygon(screen, ROOF, [(460, 400), (620, 400), (540, 330)])",
              q="The roof is a triangle. Its first two corners are at (460, 400) and (620, 400), along the top of the wall. The third corner is the point of the roof.",
              blank="    pygame.draw.polygon(screen, ROOF, [(460, 400), (620, 400), (540, ____)])", right="330",
@@ -203,8 +207,8 @@ P1_BUILD = dict(
     ])],
     run=dict(frames=30, shots=[30], random=True, captions=["The finished window, on one run"]),
     sheet=[("The moon", "Near the top right corner"),
-           ("The hill", "Only its top shows above the ground"),
-           ("The stars", "100 small white dots, all above the ground"),
+           ("The hills", "A dark green hill in front of a lighter one"),
+           ("The stars", "Small white dots all over the sky. The hills cover a few of them"),
            ("The house", "A wall, a roof with its point at the top, one yellow window")],
 )
 
@@ -218,9 +222,9 @@ PART1 = dict(
     setup=SETUP,
     chunks=[P1C1, P1C2, P1C3, P1C4], hinge=P1_HINGE, build=P1_BUILD,
     exits=dict(
-        floor="Your file runs with no error and shows the sky, the stars, the moon, the hill and the ground.",
+        floor="Your file runs with no error and shows the sky, the stars, the moon and the two hills.",
         middle="Your scene also has the house, with its roof and its lit window.",
-        stretch="Change the scene so it is yours. Add a second hill, or a door on the house. For a crescent moon, "
+        stretch="Change the scene so it is yours. Add a third hill, or a door on the house. For a crescent moon, "
                 "draw a second circle in the sky colour a little to one side of the moon, after the moon's line."),
     ideas=[("A list of small lists",
             "Each star is a small list, <code>[x, y]</code>, and all the stars are in one big list. One loop makes "
@@ -440,7 +444,7 @@ PART2 = dict(
         middle="Change <code>STAR_COUNT</code>, <code>FADE</code>, <code>DIMMEST</code> and <code>BRIGHTEST</code>, one "
                "at a time, and run after each change. Say what each one did.",
         stretch="Make the sky yours. Give the stars a colour other than grey by using a fixed number for one of the "
-                "three numbers of <code>color</code>. Or bring the hill and the ground from your night scene into the draw part, after the loop that draws the stars."),
+                "three numbers of <code>color</code>. Or bring the two hills from your night scene into the draw part, after the loop that draws the stars."),
     ideas=[("Update, then draw",
             "Every frame changes the numbers and then draws them. The frame loop does this 60 times a second. "
             "Small changes that fast look like smooth movement."),
