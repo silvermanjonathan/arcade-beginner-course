@@ -1,8 +1,5 @@
-"""The pygame version of the course: the hub text and parts 1 and 2. Same parts, same
-timing and same four programs as the arcade version, for a room where arcade will not
-install. Edit here, then run render.py."""
+"""The course: the hub text and parts 1 and 2. Edit here, then run render.py."""
 from stages import stage
-from style import link
 import pygame_programs as G
 import figures
 from pygame_parts_b import PART3, PART4
@@ -66,7 +63,7 @@ P1C2 = dict(
         "<code>pygame.draw.circle(screen, MOON, (650, 120), 50)</code> draws a filled circle. The four values are "
         "the window to draw on, the colour, the centre as an (x, y) pair, and the radius.",
     ],
-    figure=figures.coords(False, py=120),
+    figure=figures.coords(py=120),
     code=stage(G.NIGHT, 2),
     run=dict(frames=30, shots=[30], caption="What the window shows"),
     predict=dict(
@@ -301,14 +298,13 @@ P2C2 = dict(
             "Where is the loop that makes the star change again and again? Here it is in your file: "
             "<code>while running:</code>. Each trip round the loop is one <b>frame</b>, and "
             "<code>clock.tick(60)</code> makes it go round 60 times a second.",
-            "The arcade version of this course looks different, because the loop is hidden. arcade has a loop just "
-            "like this one inside <code>arcade.run()</code>, and you give it two functions to call on each trip "
-            "round. It works roughly like this:",
+            "Here is the same loop with each job written in words. The names are descriptions, not real Python "
+            "functions, so do not type this one:",
         ],
-        code="while the_window_is_open:\n    on_update(1 / 60)\n    on_draw()\n    wait_until_a_60th_of_a_second_has_passed()",
+        code="while the_window_is_open:\n    check_if_someone_closed_the_window()\n    update_the_numbers()\n    draw_the_picture()\n    wait_until_a_60th_of_a_second_has_passed()",
         teach2=[
-            "So the two libraries do the same thing. In pygame you write the loop yourself. In arcade the loop is "
-            "written for you, and you fill in what happens on each trip round.",
+            "Each trip round the loop does these jobs in this order. The numbers change, the picture is drawn from "
+            "the new numbers, and then the next trip starts.",
         ],
         questions=[
             dict(q="Which line makes the glow change again and again?",
@@ -502,9 +498,6 @@ COURSE = dict(
         "You can already use variables, <code>if</code>, loops, lists, and functions made with <code>def</code>. "
         "Everything else is taught on these pages when it is first needed.",
     ],
-    other=('<section><h2>The arcade version</h2><p>The same four programs are also written with the arcade '
-           'library, with the same parts and the same timing. These pygame pages are for a room where arcade will not install.</p>'
-           '<p><a class="btn quiet" href="' + link("arcade_course_hub") + '">The arcade version of this course</a></p></section>'),
     ideas_intro=IDEAS_INTRO, ideas_plan=IDEAS_PLAN,
     parts=[PART1, PART2, PART3, PART4],
     files=FILES,

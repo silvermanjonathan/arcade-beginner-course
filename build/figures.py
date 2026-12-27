@@ -6,21 +6,20 @@ CLAY = "#9C2B22"
 FONT = "font-family=\"'JetBrains Mono',monospace\" font-weight=\"700\""
 
 
-def coords(y_up, width=800, height=600, px=650, py=480, name="the moon"):
+def coords(width=800, height=600, px=650, py=480, name="the moon"):
     """The window with its four corners labelled and one point marked.
 
-    y_up is True where y is counted from the bottom edge (arcade) and False where it
-    is counted from the top edge (pygame).
+    pygame counts y from the top edge.
     """
     s = 0.5
     ox, oy = 90, 50
     w, h = width * s, height * s
-    bottom, top = (0, height) if y_up else (height, 0)
+    bottom, top = height, 0
     mx = ox + px * s
-    my = oy + (height - py) * s if y_up else oy + py * s
-    zero_y = oy + h if y_up else oy
+    my = oy + py * s
+    zero_y = oy
     t = ['<div class="figure"><svg viewBox="0 0 600 420" role="img" aria-label="The window with its '
-         'corners labelled. The point (0, 0) is the %s left corner.">' % ("bottom" if y_up else "top")]
+         'corners labelled. The point (0, 0) is the top left corner.">']
     t.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#191970" stroke="%s" stroke-width="3"/>'
              % (ox, oy, w, h, INK))
     corners = [(ox, oy, "(0, %d)" % top, "end", -8, -8), (ox + w, oy, "(%d, %d)" % (width, top), "start", 8, -8),
@@ -40,9 +39,9 @@ def coords(y_up, width=800, height=600, px=650, py=480, name="the moon"):
     t.append('<text x="%d" y="%d" text-anchor="end" font-size="14" fill="#FFFDF7" %s>y = %d</text>'
              % (mx - 8, (zero_y + my) / 2 + 5, FONT, py))
     t.append('<text x="%d" y="%d" text-anchor="middle" font-size="14" fill="#FFFDF7" %s>%s (%d, %d)</text>'
-             % (mx - 20, my - 30 if y_up else my + 34, FONT, name, px, py))
+             % (mx - 20, my + 34, FONT, name, px, py))
     t.append('<text x="300" y="400" text-anchor="middle" font-size="15" fill="%s" %s>x is counted from the left '
-             'edge. y is counted from the %s edge.</text>' % (TEAL, FONT, "bottom" if y_up else "top"))
+             'edge. y is counted from the top edge.</text>' % (TEAL, FONT))
     t.append('</svg></div>')
     return "".join(t)
 

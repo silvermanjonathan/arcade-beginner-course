@@ -1,9 +1,9 @@
 """Build every page of the course. Run: python3 build/render.py
 
-Pages are generated, never hand-edited. The content is in arcade_parts.py and
-pygame_parts.py (one list of parts each), bigideas.py and the staged programs in
-arcade_programs.py and pygame_programs.py. Every program a page shows is run here,
-for real and with no screen, and the pictures on the pages are what those runs drew.
+Pages are generated, never hand-edited. The content is in pygame_parts.py,
+pygame_parts_b.py, pygame_ideas.py and own_idea.py, and the staged programs are in
+pygame_programs.py. Every program a page shows is run here, for real and with no
+screen, and the pictures on the pages are what those runs drew.
 """
 import base64
 import difflib
@@ -33,7 +33,7 @@ VERIFY_LOG = []
 
 
 # ------------------------------------------------------------------ running programs
-def run_program(lib, code, run, fname):
+def run_program(code, run, fname):
     """Run one program headless and return (pictures, stdout, stderr, returncode).
 
     run is a dict: frames, shots (frame numbers), keys ([name, first, last] holds),
@@ -44,14 +44,14 @@ def run_program(lib, code, run, fname):
     cfg = dict(frames=run.get("frames", 30), shots=list(run.get("shots", [])),
                keys=[list(k) for k in run.get("keys", [])], probe=run.get("probe"),
                probe_at=list(run.get("probe_at", [])), seed=run.get("seed", 7))
-    key = hashlib.sha256(json.dumps([lib, code, cfg, fname, harness.DRIVERS[lib]],
+    key = hashlib.sha256(json.dumps([code, cfg, fname, harness.DRIVER],
                                     sort_keys=True).encode()).hexdigest()[:24]
     meta = os.path.join(CACHE, key + ".json")
     if os.path.exists(meta):
         got = json.load(open(meta))
     else:
         paths = [os.path.join(CACHE, "%s-%d.png" % (key, f)) for f in cfg["shots"]]
-        out, err, rc = harness.run(lib, code, frames=cfg["frames"],
+        out, err, rc = harness.run(code, frames=cfg["frames"],
                                    shots=list(zip(cfg["shots"], paths)), keys=cfg["keys"],
                                    seed=cfg["seed"], probe=cfg["probe"],
                                    probe_at=cfg["probe_at"], fname=fname)
@@ -238,8 +238,7 @@ def finish(title, body):
 
 # ------------------------------------------------------------------ lessons and big ideas
 # Which big ideas (numbered from 1, as on the big ideas page) each chunk of each part
-# teaches, and which ones its build uses. The two libraries have the same chunks in the
-# same order, so one table serves both.
+# teaches, and which ones its build uses.
 CHUNK_IDEAS = {
     1: dict(chunks=[[2], [], [], [1]], build=[1, 2]),
     2: dict(chunks=[[], [2], [3]], build=[1, 2, 3]),
@@ -327,7 +326,7 @@ def render_part(course, part, prev_p, next_p):
     for i, ch in enumerate(part["chunks"]):
         tag = "%s-c%d" % (tagp, i + 1)
         run = ch["run"]
-        got = run_program(lib, ch["code"], run, part["file"])
+        got = run_program(ch["code"], run, part["file"])
         b.append('<section class="chunk" id="c%d"><p class="chunk-no">Chunk %d of %d</p>' % (i + 1, i + 1, len(part["chunks"])))
         b.append('<h2>' + html.escape(ch["title"]) + '</h2>')
         b.append(idea_links(course, CHUNK_IDEAS[n]["chunks"][i]))
@@ -343,7 +342,7 @@ def render_part(course, part, prev_p, next_p):
             b.append('<p class="note">' + ch["note"] + '</p>')
         after = show_run(tag, got, run, course["tick"])
         for extra in ch.get("extra", []):
-            got2 = run_program(lib, extra.get("code", ch["code"]), extra["run"], part["file"])
+            got2 = run_program(extra.get("code", ch["code"]), extra["run"], part["file"])
             after += paras(extra["says"]) + show_run(tag, got2, extra["run"], course["tick"])
         for name, says in ch.get("named_after", []):
             after += '<p class="named"><span class="nm">A name programmers use: ' + name + '.</span> ' + says + '</p>'
@@ -353,7 +352,7 @@ def render_part(course, part, prev_p, next_p):
         lp = ch.get("loop")
         if lp:
             b.append('<div class="idea"><h3>Where is the loop?</h3>' + paras(lp["teach"])
-                     + '<p class="outlabel">Roughly what arcade.run() does</p>' + code_block(lp["code"])
+                     + '<p class="outlabel">What one trip round the loop does</p>' + code_block(lp["code"])
                      + paras(lp["teach2"]) + idea_links(course, [2]) + '</div>')
             for k, q in enumerate(lp["questions"]):
                 b.append(choice("%s-loop%d" % (tag, k + 1), "Loop question %d." % (k + 1), q["q"], q))
@@ -368,7 +367,7 @@ def render_part(course, part, prev_p, next_p):
 
     bd = part["build"]
     final = bd["passes"][-1]["program"]
-    got = run_program(lib, final, bd["run"], part["file"])
+    got = run_program(final, bd["run"], part["file"])
     b.append('<section class="brief" id="build"><p class="chunk-no">Build &middot; %d minutes</p><h2>%s</h2>'
              % (bd["minutes"], html.escape(bd["title"])))
     b.append(idea_links(course, CHUNK_IDEAS[n]["build"]))
@@ -377,7 +376,7 @@ def render_part(course, part, prev_p, next_p):
     first = bd["passes"][0]
     if first.get("start"):
         srun = dict(frames=120, shots=[120], random=True)
-        got0 = run_program(lib, first["start"], srun, part["file"])
+        got0 = run_program(first["start"], srun, part["file"])
         cap = "The starter file after 120 %ss, before you add anything, on one run" % course["tick"]
         b.append(toggle(tagp + "-b-start", "Show what the starter file draws", "Hide the starter window",
                         '<p class="outlabel">' + cap + '</p>' + picture(got0["shots"][0], cap, bd["run"].get("wide", 640))))
@@ -389,7 +388,7 @@ def render_part(course, part, prev_p, next_p):
         if ps.get("name"):
             b.append('<h3>' + html.escape(ps["name"]) + '</h3>' + paras(ps["says"]))
         if ps.get("start"):
-            run_program(lib, ps["start"], dict(frames=30), part["file"])
+            run_program(ps["start"], dict(frames=30), part["file"])
         b.append(build_ladder(ptag, ps["program"], ps["steps"], ps.get("start")))
         if ps is not bd["passes"][-1]:
             prun = dict(bd["run"])
@@ -398,7 +397,7 @@ def render_part(course, part, prev_p, next_p):
             f = prun["shots"][0]
             cap = "After %d %ss%s%s" % (f, course["tick"], " with both arrow keys held" if prun.get("keys") else "",
                                         ", on one run" if prun.get("random") else "")
-            got1 = run_program(lib, ps["program"], prun, part["file"])
+            got1 = run_program(ps["program"], prun, part["file"])
             b.append(toggle(ptag + "-shot", "Show the window after this step", "Hide the window after this step",
                             "".join('<p class="outlabel">' + cap + '</p>' + picture(p, cap, prun.get("wide", 640))
                                     for p in got1["shots"])))
@@ -494,7 +493,6 @@ def render_hub(course):
     b.append('</ul></section>')
     b.append('<section><h2>How each part runs</h2>' + paras(course["how"]) + '</section>')
     b.append('<section><h2>What you need to know already</h2>' + paras(course["prereq"]) + '</section>')
-    b.append(course["other"])
     b.append('</div></main>')
     b.append(footer(course))
     return finish(course["hub_title"] + " | " + course["name"], "".join(b))
@@ -527,7 +525,7 @@ def render_ideas(course, ideas):
         if idea.get("remix_answer"):
             b.append(toggle(tag + "-remix", "Show one answer", "Hide the answer", paras(idea["remix_answer"])))
         if idea.get("program"):
-            got = run_program(lib, idea["program"], idea["run"], "%s_remix.py" % STUDENT)
+            got = run_program(idea["program"], idea["run"], "%s_remix.py" % STUDENT)
             shots = "".join('<p class="outlabel">' + cap + '</p>' + picture(p, cap, idea["run"].get("wide", 640))
                             for p, cap in zip(got["shots"], idea["run"]["captions"]))
             if idea["run"].get("terminal"):
@@ -592,8 +590,8 @@ def wq(sid, label, q, answer, code=None):
             + toggle(sid, "Show the answer", "Hide the answer", '<div class="said">' + answer + '</div>') + '</div>')
 
 
-def run_shots(lib, code, run, fname):
-    got = run_program(lib, code, run, fname)
+def run_shots(code, run, fname):
+    got = run_program(code, run, fname)
     out = "".join('<p class="outlabel">' + cap + '</p>' + picture(p, cap, run.get("wide", 640))
                   for p, cap in zip(got["shots"], run["captions"]))
     if run.get("terminal"):
@@ -686,7 +684,7 @@ def render_own(course, own, fn):
                        '<th>Answer</th></tr>' + ex + '</table></li>')
 
     # part D
-    starter_shots = run_shots(lib, own["starter"], own["starter_run"], own["starter_file"])
+    starter_shots = run_shots(own["starter"], own["starter_run"], own["starter_file"])
     b.append('<section class="brief"><p class="chunk-no">Part D</p><h2>Build it, one step at a time</h2>'
              '<p>Start from the starter file. It has a list of 20 things that are drawn but do not move. '
              'Each step adds one big idea. Run the file after every step, and answer the check before you '
@@ -722,14 +720,14 @@ def render_own(course, own, fn):
         b.append(ask("E", st))
     b.append('<h3>A function of your own</h3>' + paras(fn["own"]))
     b.append(toggle(lib + "-own-tree", "Show one plan, for a tree", "Hide the tree plan",
-                    paras(fn["own_example"]) + code_block(fn["tree_program"].rstrip("\n")) + run_shots(lib, fn["tree_program"], fn["tree_run"], "%s_tree.py" % STUDENT)))
+                    paras(fn["own_example"]) + code_block(fn["tree_program"].rstrip("\n")) + run_shots(fn["tree_program"], fn["tree_run"], "%s_tree.py" % STUDENT)))
     b.append(ask("E", fn["own_check"]))
     b.append('</section>')
 
     # the answer key
-    fish_shots = run_shots(lib, own["fish"], own["fish_run"], "%s_fish.py" % STUDENT)
-    final_shots = run_shots(lib, own["final"], own["final_run"], "%s_idea.py" % STUDENT)
-    garden_shots = run_shots(lib, fn["garden"], fn["garden_run"], "%s_garden.py" % STUDENT)
+    fish_shots = run_shots(own["fish"], own["fish_run"], "%s_fish.py" % STUDENT)
+    final_shots = run_shots(own["final"], own["final_run"], "%s_idea.py" % STUDENT)
+    garden_shots = run_shots(fn["garden"], fn["garden_run"], "%s_garden.py" % STUDENT)
     names = dict(A="Part A, spot the pattern", B="Part B, Fish tank", C="Part C, your plan",
                  D="Part D, the build checks", E="Part E, your own functions")
     extra = dict(
@@ -776,28 +774,32 @@ def build(course, ideas):
                                                parts[i + 1] if i + 1 < len(parts) else None))
     write(course["ideas"] + ".html", render_ideas(course, ideas))
     import own_idea
-    own, fn = own_idea.make(course["lib"]), own_idea.make_funcs(course["lib"])
+    own, fn = own_idea.make(), own_idea.make_funcs()
     write(course["own"] + ".html", render_own(course, own, fn))
-    run_program(course["lib"], own["starter"], dict(frames=30), own["starter_file"])
+    run_program(own["starter"], dict(frames=30), own["starter_file"])
     with open(os.path.join(OUT, own["starter_file"]), "w") as f:
         f.write(own["starter"])
     print("wrote", own["starter_file"])
     for name, code, run in course["files"]:
         if run is not None:
-            run_program(course["lib"], code, run, name)
+            run_program(code, run, name)
         with open(os.path.join(OUT, name), "w") as f:
             f.write(code)
         print("wrote", name)
 
 
+def moved_page(course):
+    """The old homepage address, kept so that a saved link opens the course."""
+    url = link(course["hub"])
+    return page("This course has moved", '<main><div class="wrap"><section><h1>This course now uses pygame</h1>'
+                '<p><a class="btn" href="' + url + '">Go to the course</a></p></section></div></main>',
+                head_extra='<meta http-equiv="refresh" content="0; url=' + url + '">\n')
+
+
 def main():
-    import arcade_parts
-    courses = [(arcade_parts.COURSE, arcade_parts.IDEAS)]
-    if os.path.exists(os.path.join(HERE, "pygame_parts.py")):
-        import pygame_parts
-        courses.append((pygame_parts.COURSE, pygame_parts.IDEAS))
-    for course, ideas in courses:
-        build(course, ideas)
+    from pygame_parts import COURSE, IDEAS
+    build(COURSE, IDEAS)
+    write("arcade_course_hub.html", moved_page(COURSE))
     print("programs run: %d" % len(VERIFY_LOG))
 
 

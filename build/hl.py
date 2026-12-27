@@ -54,7 +54,7 @@ BUILTIN_CLASSES = {
 # like one (followed by a dot, or in an import line) and the code never assigns it.
 # The beginner course imports pygame, random, and math; time is kept for the frame
 # timer pages, which name it in prose.
-MODULES = {"arcade", "pygame", "random", "math", "time"}
+MODULES = {"pygame", "random", "math", "time"}
 SUBMODULES = {
     "display", "time", "event", "draw", "font", "mouse", "key", "image", "mixer",
     "transform", "path", "color",

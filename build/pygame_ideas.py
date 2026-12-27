@@ -1,4 +1,4 @@
-"""The big ideas page for the pygame version: seven patterns, where each appeared, and a remix."""
+"""The big ideas page: seven patterns, where each appeared, and a remix."""
 from stages import stage
 from style import code_block
 import pygame_programs as A

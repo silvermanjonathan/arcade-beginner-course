@@ -387,9 +387,8 @@ P4_BUILD = dict(
                    "each time it changes, so keep the terminal where you can see it.",
                    "When the last ball is lost, the terminal says <code>Game over</code>. From then on, the last gate "
                    "holds the ball above the window, out of sight.",
-                   "Plain variables work here because the frame loop is not inside a function. The arcade version keeps "
-                   "the score in a list, because its update code is a function, and a function cannot change a plain "
-                   "variable made outside it without extra work.",
+                   "Plain variables work here because the frame loop is not inside a function. A function cannot "
+                   "change a plain variable made outside it without extra work.",
                    "Two names programmers use:",
                    "<ul><li>A number that keeps adding up, like the score, is an <b>accumulator</b>.</li>"
                    "<li>A number that goes up or down by 1 each time, like <code>balls</code>, is a <b>counter</b>.</li></ul>"],

@@ -1,9 +1,7 @@
 """The make your own idea page: questions that walk a student from the patterns to a
 program of their own, a starter file built up in six steps, and an answer key.
 
-One module serves both libraries. make(lib) gives the page's content for arcade or
-pygame; the words are the same except where the two libraries differ (where code goes,
-which way y goes, how the score is shown).
+make() gives the content of parts A to D, and make_funcs() gives part E.
 
 Programs here use the tags from stages.py: the starter file is stage 0, and the file
 after step n of the build is stage n.
@@ -12,152 +10,7 @@ import re
 
 from stages import stage
 
-# ------------------------------------------------------------------ programs: arcade
-ARCADE_MINE = '''
-import arcade
-import random
-
-WIDTH = 800
-HEIGHT = 600
-THING_COUNT = 20
-PLAYER_R = 25  #@5
-PLAYER_SPEED = 5  #@5
-
-X = 0
-Y = 1
-SIZE = 2
-SPEED = 3  #@2
-SCORE = 0  #@6
-  #@6
-  #@6
-def distance(ax, ay, bx, by):  #@6
-    return ((ax - bx) ** 2 + (ay - by) ** 2) ** 0.5  #@6
-
-
-def on_update(delta_time):
-    if window.keyboard[arcade.key.LEFT]:  #@5
-        player[X] = player[X] - PLAYER_SPEED  #@5
-    if window.keyboard[arcade.key.RIGHT]:  #@5
-        player[X] = player[X] + PLAYER_SPEED  #@5
-    if window.keyboard[arcade.key.UP]:  #@5
-        player[Y] = player[Y] + PLAYER_SPEED  #@5
-    if window.keyboard[arcade.key.DOWN]:  #@5
-        player[Y] = player[Y] - PLAYER_SPEED  #@5
-  #@5
-    for thing in things:
-        thing[X] = thing[X] + 0  #@0-2
-        thing[X] = thing[X] + thing[SPEED]  #@3
-  #@4
-        if thing[X] > WIDTH:  #@4
-            thing[X] = 0  #@4
-  #@6
-        gap = distance(thing[X], thing[Y], player[X], player[Y])  #@6
-        if gap < PLAYER_R + thing[SIZE]:  #@6
-            game[SCORE] = game[SCORE] + 1  #@6
-            thing[X] = 0  #@6
-
-
-def on_draw():
-    window.clear(arcade.color.DARK_SLATE_GRAY)
-
-    for thing in things:
-        arcade.draw_circle_filled(thing[X], thing[Y], thing[SIZE], arcade.color.ORANGE)
-  #@5
-    arcade.draw_circle_filled(player[X], player[Y], PLAYER_R, arcade.color.WHITE)  #@5
-    arcade.draw_text(f"Score: {game[SCORE]}", 20, HEIGHT - 40, arcade.color.WHITE, 18)  #@6
-
-
-things = []
-for i in range(THING_COUNT):
-    x = random.randint(0, WIDTH)
-    y = random.randint(0, HEIGHT)
-    size = random.randint(10, 30)
-    things.append([x, y, size])  #@0-1
-    speed = random.randint(1, 5)  #@2
-    things.append([x, y, size, speed])  #@2
-
-player = [400, 300]  #@5
-game = [0]  #@6
-  #@5
-window = arcade.open_window(WIDTH, HEIGHT, "My idea")
-window.on_update = on_update
-window.on_draw = on_draw
-arcade.run()
-'''
-
-ARCADE_FISH = '''
-import arcade
-import random
-
-WIDTH = 800
-HEIGHT = 600
-FISH_COUNT = 12
-DIVER_R = 20
-DIVER_SPEED = 5
-
-X = 0
-Y = 1
-SIZE = 2
-SPEED = 3
-HELLOS = 0
-
-
-def distance(ax, ay, bx, by):
-    return ((ax - bx) ** 2 + (ay - by) ** 2) ** 0.5
-
-
-def on_update(delta_time):
-    if window.keyboard[arcade.key.LEFT]:
-        diver[X] = diver[X] - DIVER_SPEED
-    if window.keyboard[arcade.key.RIGHT]:
-        diver[X] = diver[X] + DIVER_SPEED
-    if window.keyboard[arcade.key.UP]:
-        diver[Y] = diver[Y] + DIVER_SPEED
-    if window.keyboard[arcade.key.DOWN]:
-        diver[Y] = diver[Y] - DIVER_SPEED
-
-    for fish in school:
-        fish[X] = fish[X] + fish[SPEED]
-
-        if fish[X] > WIDTH:
-            fish[X] = 0
-
-        gap = distance(fish[X], fish[Y], diver[X], diver[Y])
-        if gap < DIVER_R + fish[SIZE]:
-            game[HELLOS] = game[HELLOS] + 1
-            fish[X] = 0
-
-
-def on_draw():
-    window.clear(arcade.color.OCEAN_BOAT_BLUE)
-
-    for fish in school:
-        tail = fish[X] - 2 * fish[SIZE]
-        arcade.draw_triangle_filled(fish[X], fish[Y], tail, fish[Y] + fish[SIZE], tail, fish[Y] - fish[SIZE], arcade.color.ORANGE)
-        arcade.draw_circle_filled(fish[X], fish[Y], fish[SIZE], arcade.color.ORANGE)
-
-    arcade.draw_circle_filled(diver[X], diver[Y], DIVER_R, arcade.color.YELLOW)
-    arcade.draw_text(f"Hellos: {game[HELLOS]}", 20, HEIGHT - 40, arcade.color.WHITE, 18)
-
-
-school = []
-for i in range(FISH_COUNT):
-    x = random.randint(0, WIDTH)
-    y = random.randint(40, HEIGHT - 40)
-    size = random.randint(10, 25)
-    speed = random.randint(1, 4)
-    school.append([x, y, size, speed])
-
-diver = [400, 300]
-game = [0]
-
-window = arcade.open_window(WIDTH, HEIGHT, "Fish tank")
-window.on_update = on_update
-window.on_draw = on_draw
-arcade.run()
-'''.lstrip("\n")
-
-# ------------------------------------------------------------------ programs: pygame
+# ------------------------------------------------------------------ the programs
 PYGAME_MINE = '''
 import pygame
 import random
@@ -324,23 +177,18 @@ pygame.quit()
 
 
 # ------------------------------------------------------------------ the page's content
-def make(lib):
-    a = lib == "arcade"
-
-    def L(arcade_text, pygame_text):
-        return arcade_text if a else pygame_text
-
-    mine = ARCADE_MINE if a else PYGAME_MINE
-    fish = ARCADE_FISH if a else PYGAME_FISH
-    starter_file = lib + "_my_idea_starter.py"
-    update_place = L("<code>on_update</code>", "the update part of the frame loop, under <code># update</code>")
-    draw_place = L("<code>on_draw</code>", "the draw part of the frame loop, under <code># draw</code>")
-    clear_line = L("<code>window.clear</code>", "<code>screen.fill</code>")
-    every = L("on every update", "in every frame")
-    each = L("on each update", "in each frame")
-    next_one = L("on the next update", "in the next frame")
-    up_sign = L("+", "-")
-    down_sign = L("-", "+")
+def make():
+    mine = PYGAME_MINE
+    fish = PYGAME_FISH
+    starter_file = "pygame_my_idea_starter.py"
+    update_place = "the update part of the frame loop, under <code># update</code>"
+    draw_place = "the draw part of the frame loop, under <code># draw</code>"
+    clear_line = "<code>screen.fill</code>"
+    every = "in every frame"
+    each = "in each frame"
+    next_one = "in the next frame"
+    up_sign = "-"
+    down_sign = "+"
 
     intro = [
         "On this page you plan a program of your own and then build it one step at a time. The questions "
@@ -389,9 +237,8 @@ def make(lib):
         dict(q="You have a line that draws a circle. Where does it go?",
              options=["In the lines near the bottom of the file that run one time",
                       "With the names at the top of the file",
-                      L("In <code>on_update</code>", "In the update part of the frame loop"),
-                      L("In <code>on_draw</code>, after <code>window.clear</code>",
-                        "In the draw part of the frame loop, after <code>screen.fill</code>")],
+                      "In the update part of the frame loop",
+                      "In the draw part of the frame loop, after <code>screen.fill</code>"],
              answer="D",
              why="Big idea 2: a drawing line goes in " + draw_place + ". It has to come after " + clear_line
                  + ", or the clear paints over it."),
@@ -408,12 +255,10 @@ def make(lib):
              why="Big idea 6: two circles touch when the distance between their centres is less than their two radii added together."),
         dict(q="Your player is the small list <code>player = [x, y]</code>. It should move up the window while the up "
                "arrow key is held. What goes in the blank?",
-             code=L("if window.keyboard[arcade.key.UP]:\n    player[Y] = player[Y] ____ PLAYER_SPEED",
-                    "if keys[pygame.K_UP]:\n    player[Y] = player[Y] ____ PLAYER_SPEED"),
+             code="if keys[pygame.K_UP]:\n    player[Y] = player[Y] ____ PLAYER_SPEED",
              options=["<code>+</code>", "<code>-</code>", "<code>*</code>", "<code>=</code>"],
-             answer=L("A", "B"),
-             why=L("In arcade, y is 0 at the bottom of the window and gets bigger going up. So up is +.",
-                   "In pygame, y is 0 at the top of the window and gets bigger going down. So up is -.")),
+             answer="B",
+             why="In pygame, y is 0 at the top of the window and gets bigger going down. So up is -."),
         dict(q="Each fish is the small list <code>[x, y, size, speed]</code>. You give the positions names. "
                "Which name should be 3?",
              options=["<code>X</code>", "<code>Y</code>", "<code>SIZE</code>", "<code>SPEED</code>"],
@@ -432,8 +277,7 @@ def make(lib):
         dict(kind="write", q="What things are in the window? Which kind is there many of, and which is there one of?",
              answer_text="There are many fish, so the fish are a list of small lists called <code>school</code>. There is one "
                  "diver, so the diver is one small list, <code>diver = [x, y]</code>. The hello count goes in "
-                 + L("one more small list, <code>game = [0]</code>, so the functions can change it.",
-                     "a variable, <code>hellos</code>.")),
+                 "a variable, <code>hellos</code>."),
         dict(kind="write", q="What numbers does one fish need? Say them in order and give each position a name.",
              answer_text="An x, a y, a size and a speed: <code>[x, y, size, speed]</code>. The names are <code>X = 0</code>, "
                  "<code>Y = 1</code>, <code>SIZE = 2</code> and <code>SPEED = 3</code>."),
@@ -547,8 +391,7 @@ def make(lib):
         dict(q="Which of these is a line that should go in " + update_place + "?",
              options=["<code>rocks = []</code>",
                       "<code>rock[X] = rock[X] - rock[SPEED]</code>",
-                      L("<code>arcade.draw_circle_filled(rock[X], rock[Y], rock[SIZE], arcade.color.GRAY)</code>",
-                        "<code>pygame.draw.circle(screen, GRAY, (rock[X], rock[Y]), rock[SIZE])</code>"),
+                      "<code>pygame.draw.circle(screen, GRAY, (rock[X], rock[Y]), rock[SIZE])</code>",
                       "<code>ROCK_COUNT = 15</code>"],
              answer="B",
              why="It changes a number " + every + ". A makes the list one time, near the bottom of the file. "
@@ -560,7 +403,7 @@ def make(lib):
         prog = stage(mine, at)
         have = {l.strip() for l in prog.split("\n")}
         for ln in text.strip("\n").split("\n"):
-            assert not ln.strip() or ln.strip() in have, lib + " own idea step %d: not in the program: %s" % (at, ln)
+            assert not ln.strip() or ln.strip() in have, "own idea step %d: not in the program: %s" % (at, ln)
         return text.strip("\n")
 
     steps = [
@@ -625,7 +468,7 @@ def make(lib):
                          stage(mine, 3)),
              says2=["Run it. The things move to the right and leave the window. To move them up or down instead, "
                     "change <code>thing[Y]</code> in place of <code>thing[X]</code>. " +
-                    L("In arcade, + goes up and - goes down.", "In pygame, + goes down and - goes up.")],
+                    "In pygame, + goes down and - goes up."],
              check=dict(q="All your things move at the same speed, but you gave each one its own speed. Which line "
                           "is most likely the problem?",
                         options=["<code>thing[X] = thing[X] + thing[SPEED]</code>",
@@ -677,22 +520,14 @@ def make(lib):
                                  "In the up gate, change <code>" + down_sign + " PLAYER_SPEED</code> to <code>"
                                  + up_sign + " PLAYER_SPEED</code>"],
                         answer="D",
-                        why=L("In arcade, y gets bigger going up, so the up gate adds.",
-                              "In pygame, y gets smaller going up, so the up gate takes away."))),
+                        why="In pygame, y gets smaller going up, so the up gate takes away.")),
         dict(title="Count the touches", stage=6,
-             says=[L("Add a name for the score's position, under <code>SPEED = 3</code>, and the distance function under it:",
-                     "Add the distance function under the names, above <code>pygame.init()</code>:")],
-             code=snippet(L("SCORE = 0\n\n\ndef distance(ax, ay, bx, by):\n    return ((ax - bx) ** 2 + (ay - by) ** 2) ** 0.5",
-                            "def distance(ax, ay, bx, by):\n    return ((ax - bx) ** 2 + (ay - by) ** 2) ** 0.5"), 6),
-             says2=[L("Make the score under the player: <code>game = [0]</code>. Then add this gate in the "
-                      "<code>for</code> loop in <code>on_update</code>, under the edge gate:",
-                      "Make the score under the player: <code>score = 0</code>. Then add this gate in the "
+             says=["Add the distance function under the names, above <code>pygame.init()</code>:"],
+             code=snippet("def distance(ax, ay, bx, by):\n    return ((ax - bx) ** 2 + (ay - by) ** 2) ** 0.5", 6),
+             says2=[("Make the score under the player: <code>score = 0</code>. Then add this gate in the "
                       "<code>for</code> loop in the update part, under the edge gate:"),
                     "<pre-touch>",
-                    L("Last, show the score in <code>on_draw</code>. When you run it, the terminal may show a "
-                      "PerformanceWarning about <code>draw_text</code>. That is a warning, not an error, and the "
-                      "program still runs.", "The score is printed in the terminal each time it goes up."),
-                    L("<pre-score>", "")],
+                    "The score is printed in the terminal each time it goes up."],
              check=dict(q="When the player touches one thing, the score jumps by 20 or 30, not by 1. Why?",
                         options=["<code>PLAYER_R</code> is too small",
                                  "The <code>distance</code> function gives the wrong answer",
@@ -705,17 +540,12 @@ def make(lib):
     ]
     pre = {
         "<pre-player>": snippet("player = [400, 300]", 5),
-        "<pre-keys>": ladder(L(
-            "    if window.keyboard[arcade.key.LEFT]:\n        player[{1}] = player[{1}] {2} PLAYER_SPEED\n"
-            "    if window.keyboard[arcade.key.RIGHT]:\n        player[X] = player[X] {3} PLAYER_SPEED\n"
-            "    if window.keyboard[arcade.key.{4}]:\n        player[{5}] = player[{5}] + PLAYER_SPEED\n"
-            "    if window.keyboard[arcade.key.{6}]:\n        player[Y] = player[Y] {7} PLAYER_SPEED",
-            "    keys = pygame.key.get_pressed()\n"
+        "<pre-keys>": ladder(("    keys = pygame.key.get_pressed()\n"
             "    if keys[pygame.K_LEFT]:\n        player[{1}] = player[{1}] {2} PLAYER_SPEED\n"
             "    if keys[pygame.K_RIGHT]:\n        player[X] = player[X] {3} PLAYER_SPEED\n"
             "    if keys[pygame.K_{4}]:\n        player[{5}] = player[{5}] - PLAYER_SPEED\n"
             "    if keys[pygame.K_{6}]:\n        player[Y] = player[Y] {7} PLAYER_SPEED"),
-            {1: "X", 2: "-", 3: "+", 4: "UP", 5: "Y", 6: "DOWN", 7: L("-", "+")},
+            {1: "X", 2: "-", 3: "+", 4: "UP", 5: "Y", 6: "DOWN", 7: "+"},
             [dict(fills=[1, 2], kind="pick",
                   q="Blanks 1 and 2: the left arrow key moves the player to the left. What goes in them?",
                   options=["<code>X</code> and <code>-</code>", "<code>X</code> and <code>+</code>",
@@ -724,24 +554,19 @@ def make(lib):
              dict(fills=[3], kind="write", q="Blank 3: the right arrow key moves the player to the right. What goes there?",
                   answer_text="<code>+</code>. x gets bigger going right."),
              dict(fills=[4, 5], kind="pick",
-                  q="Blanks 4 and 5: this gate " + L("adds to", "takes away from") + " y. Which key, and which number?",
+                  q="Blanks 4 and 5: this gate takes away from y. Which key, and which number?",
                   options=["<code>DOWN</code> and <code>Y</code>", "<code>UP</code> and <code>X</code>",
                            "<code>UP</code> and <code>Y</code>", "<code>SPACE</code> and <code>Y</code>"],
-                  answer="C", why=L("In arcade, y gets bigger going up, so adding to y is the up key.",
-                                    "In pygame, y gets smaller going up, so taking away from y is the up key.")),
+                  answer="C", why="In pygame, y gets smaller going up, so taking away from y is the up key."),
              dict(fills=[6, 7], kind="write", q="Blanks 6 and 7: the last gate moves the player down. What goes in them?",
-                  answer_text="<code>DOWN</code> and <code>" + L("-", "+") + "</code>. " +
-                              L("In arcade, y gets smaller going down.", "In pygame, y gets bigger going down."))],
+                  answer_text="<code>DOWN</code> and <code>+</code>. " +
+                              "In pygame, y gets bigger going down.")],
             stage(mine, 5)),
-        "<pre-draw-player>": snippet(L(
-            "    arcade.draw_circle_filled(player[X], player[Y], PLAYER_R, arcade.color.WHITE)",
-            "    pygame.draw.circle(screen, WHITE, (player[X], player[Y]), PLAYER_R)"), 5)
-            + L("", "\n\n# and with the colours at the top:\nWHITE = (255, 255, 255)"),
+        "<pre-draw-player>": snippet("    pygame.draw.circle(screen, WHITE, (player[X], player[Y]), PLAYER_R)", 5)
+            + "\n\n# and with the colours at the top:\nWHITE = (255, 255, 255)",
         "<pre-touch>": ladder(
             "        gap = {1}(thing[X], thing[Y], player[X], player[Y])\n"
-            "        if gap {2} PLAYER_R + thing[{3}]:\n" + L(
-                "            game[SCORE] = game[SCORE] {4}\n",
-                "            score = score {4}\n            print(f\"Score: {score}\")\n")
+            "        if gap {2} PLAYER_R + thing[{3}]:\n" + "            score = score {4}\n            print(f\"Score: {score}\")\n"
             + "            thing[X] = {5}",
             {1: "distance", 2: "<", 3: "SIZE", 4: "+ 1", 5: "0"},
             [dict(fills=[1], kind="pick", q="Blank 1 works out how far apart the thing and the player are. What goes there?",
@@ -759,7 +584,6 @@ def make(lib):
                   answer_text="<code>0</code>. If the thing stayed put, it would still be touching " + next_one + ", "
                               "and the score would keep going up.")],
             stage(mine, 6)),
-        "<pre-score>": snippet('    arcade.draw_text(f"Score: {game[SCORE]}", 20, HEIGHT - 40, arcade.color.WHITE, 18)', 6) if a else "",
     }
 
     example_plan = [
@@ -768,7 +592,7 @@ def make(lib):
         ("The things there is only one of", "The jar, <code>jar = [x, y]</code>, and the count of fireflies caught."),
         ("The numbers one of the many things needs", "<code>[x, y, size, glow, change]</code>, named <code>X = 0</code>, "
          "<code>Y = 1</code>, <code>SIZE = 2</code>, <code>GLOW = 3</code>, <code>CHANGE = 4</code>."),
-        ("What changes " + every, "Each firefly's y goes " + L("up (+)", "up (-)") + " a little, and its glow goes up or down by its change. The jar moves while a key is held."),
+        ("What changes " + every, "Each firefly's y goes up (-) a little, and its glow goes up or down by its change. The jar moves while a key is held."),
         ("What happens at an edge", "A firefly that leaves at the top wraps back to the bottom. The glow turns round at its two limits."),
         ("What the player does", "Moves the jar with the left and right arrow keys."),
         ("What happens when two things touch", "A firefly that touches the jar is caught: the count goes up by 1 and the firefly goes back to the bottom."),
@@ -780,68 +604,18 @@ def make(lib):
         plan_checks=plan_checks, steps=steps, pre=pre, example_plan=example_plan,
         starter=stage(mine, 0), starter_file=starter_file, mine=mine, final=stage(mine, 6), fish=fish,
         fish_run=dict(frames=180, shots=[180], random=True, keys=[["LEFT", 1, 30], ["UP", 40, 55]],
-                      terminal=None if a else 4,
-                      captions=["After 180 %s with the arrow keys used, on one run" % L("updates", "frames")]),
+                      terminal=4,
+                      captions=["After 180 frames with the arrow keys used, on one run"]),
         final_run=dict(frames=180, shots=[180], random=True, keys=[["LEFT", 1, 40], ["DOWN", 50, 100]],
-                       terminal=None if a else 4,
-                       captions=["After 180 %s with the arrow keys used, on one run" % L("updates", "frames")]),
+                       terminal=4,
+                       captions=["After 180 frames with the arrow keys used, on one run"]),
         starter_run=dict(frames=30, shots=[30], random=True,
-                         captions=["The starter file after 30 %s, on one run" % L("updates", "frames")]),
+                         captions=["The starter file after 30 frames, on one run"]),
         update_place=update_place, every=every,
     )
 
 
 # ------------------------------------------------------------------ part E: your own functions
-ARCADE_GARDEN = '''
-import arcade
-import random
-
-WIDTH = 800
-HEIGHT = 600
-FLOWER_COUNT = 12
-
-X = 0
-Y = 1
-SIZE = 2
-
-
-def draw_flower(x, y, size):
-    arcade.draw_circle_filled(x + size, y, size, arcade.color.PINK)
-    arcade.draw_circle_filled(x - size, y, size, arcade.color.PINK)
-    arcade.draw_circle_filled(x, y + size, size, arcade.color.PINK)
-    arcade.draw_circle_filled(x, y - size, size, arcade.color.PINK)
-    arcade.draw_circle_filled(x, y, size / 2, arcade.color.YELLOW)
-
-
-def draw_snowman(x, y, size):
-    arcade.draw_circle_filled(x, y, size, arcade.color.WHITE)
-    arcade.draw_circle_filled(x, y + size * 1.4, size * 0.7, arcade.color.WHITE)
-    arcade.draw_circle_filled(x, y + size * 2.4, size * 0.45, arcade.color.WHITE)
-
-
-def on_draw():
-    window.clear(arcade.color.DARK_GREEN)
-
-    for flower in flowers:
-        draw_flower(flower[X], flower[Y], flower[SIZE])
-
-    draw_snowman(150, 150, 40)
-    draw_snowman(400, 120, 30)
-    draw_snowman(650, 150, 50)
-
-
-flowers = []
-for i in range(FLOWER_COUNT):
-    x = random.randint(0, WIDTH)
-    y = random.randint(0, HEIGHT)
-    size = random.randint(8, 20)
-    flowers.append([x, y, size])
-
-window = arcade.open_window(WIDTH, HEIGHT, "Garden")
-window.on_draw = on_draw
-arcade.run()
-'''.lstrip("\n")
-
 PYGAME_GARDEN = '''
 import pygame
 import random
@@ -936,30 +710,6 @@ def ladder(template, fills, items, program, intro=None):
 
 
 # ------------------------------------------------------------------ part E: an example plan, a tree
-ARCADE_TREES = '''
-import arcade
-
-WIDTH = 800
-HEIGHT = 600
-
-
-def draw_tree(x, y, size):
-    arcade.draw_lrbt_rectangle_filled(x - size / 4, x + size / 4, y - size, y + size, arcade.color.BROWN)
-    arcade.draw_circle_filled(x, y + size * 1.8, size, arcade.color.FOREST_GREEN)
-
-
-def on_draw():
-    window.clear(arcade.color.SKY_BLUE)
-    draw_tree(150, 150, 40)
-    draw_tree(400, 200, 60)
-    draw_tree(650, 120, 25)
-
-
-window = arcade.open_window(WIDTH, HEIGHT, "Trees")
-window.on_draw = on_draw
-arcade.run()
-'''.lstrip("\n")
-
 PYGAME_TREES = '''
 import pygame
 
@@ -999,22 +749,10 @@ pygame.quit()
 '''.lstrip("\n")
 
 
-def make_funcs(lib):
-    a = lib == "arcade"
-
-    def L(arcade_text, pygame_text):
-        return arcade_text if a else pygame_text
-
-    garden = ARCADE_GARDEN if a else PYGAME_GARDEN
-    draw_place = L("<code>on_draw</code>", "the draw part of the frame loop, under <code># draw</code>")
-    template = L(
-        "def {1}({2}):\n"
-        "    arcade.draw_circle_filled({3}, y, size, arcade.color.PINK)\n"
-        "    arcade.draw_circle_filled({4}, y, size, arcade.color.PINK)\n"
-        "    arcade.draw_circle_filled(x, {5}, size, arcade.color.PINK)\n"
-        "    arcade.draw_circle_filled(x, {6}, size, arcade.color.PINK)\n"
-        "    arcade.draw_circle_filled(x, y, {7}, arcade.color.YELLOW)",
-        "def {1}({2}):\n"
+def make_funcs():
+    garden = PYGAME_GARDEN
+    draw_place = "the draw part of the frame loop, under <code># draw</code>"
+    template = ("def {1}({2}):\n"
         "    pygame.draw.circle(screen, PINK, ({3}, y), size)\n"
         "    pygame.draw.circle(screen, PINK, ({4}, y), size)\n"
         "    pygame.draw.circle(screen, PINK, (x, {5}), size)\n"
@@ -1071,7 +809,7 @@ def make_funcs(lib):
     after_ladder = [
         dict(kind="pick", q="The function is done. Where does the line <code>draw_flower(200, 150, 20)</code> go?",
              options=["Above the <code>def</code> line", "Inside the function, as its last line",
-                      "In " + draw_place + ", after " + L("<code>window.clear</code>", "<code>screen.fill</code>"),
+                      "In " + draw_place + ", after <code>screen.fill</code>",
                       "At the very end of the file"],
              answer="C",
              why="A call draws, so it goes where every drawing line goes. Above the <code>def</code> line the "
@@ -1092,28 +830,21 @@ def make_funcs(lib):
                  "<code>draw_flower(flower[X], flower[Y], flower[SIZE])</code>."),
     ]
 
-    snow_template = L(
-        "def draw_snowman(x, y, size):\n"
-        "    arcade.draw_circle_filled(x, y, size, arcade.color.WHITE)\n"
-        "    arcade.draw_circle_filled(x, y {1}, size * 0.7, arcade.color.WHITE)\n"
-        "    arcade.draw_circle_filled({2}, y {3}, {4}, arcade.color.{5})",
-        "def draw_snowman(x, y, size):\n"
+    snow_template = ("def draw_snowman(x, y, size):\n"
         "    pygame.draw.circle(screen, WHITE, (x, y), size)\n"
         "    pygame.draw.circle(screen, WHITE, (x, y {1}), size * 0.7)\n"
         "    pygame.draw.circle(screen, {5}, ({2}, y {3}), {4})")
-    snow_fills = {1: L("+ size * 1.4", "- size * 1.4"), 2: "x", 3: L("+ size * 2.4", "- size * 2.4"),
+    snow_fills = {1: "- size * 1.4", 2: "x", 3: "- size * 2.4",
                   4: "size * 0.45", 5: "WHITE"}
     snowman = [
         dict(fills=[1], kind="pick",
              q="A snowman is three white balls, each smaller than the one under it. The first line draws the "
                "bottom ball, centred on (x, y). The middle ball sits above it. What goes in blank 1?",
-             options=[L("<code>+ size * 1.4</code>", "<code>- size * 1.4</code>"),
-                      L("<code>- size * 1.4</code>", "<code>+ size * 1.4</code>"),
+             options=["<code>- size * 1.4</code>",
+                      "<code>+ size * 1.4</code>",
                       "<code>+ 1.4</code>", "<code>* 1.4</code>"],
              answer="A",
-             why=L("In arcade, y gets bigger going up, so above is +. Moving by <code>size * 1.4</code> keeps the "
-                   "snowman the right shape at any size; <code>+ 1.4</code> moves the ball only 1.4 pixels.",
-                   "In pygame, y gets smaller going up, so above is -. Moving by <code>size * 1.4</code> keeps the "
+             why=("In pygame, y gets smaller going up, so above is -. Moving by <code>size * 1.4</code> keeps the "
                    "snowman the right shape at any size; <code>+ 1.4</code> moves the ball only 1.4 pixels.")),
         dict(fills=[2, 3], kind="write",
              q="The last line draws the head. Blanks 2 and 3 are where its centre is: straight above the bottom "
@@ -1127,8 +858,8 @@ def make_funcs(lib):
     call_snowman = [
         dict(kind="write",
              q="What call draws a snowman whose bottom ball has a radius of 40, at x 600 and y "
-               + L("150", "450") + "?",
-             answer_text="<code>draw_snowman(600, " + L("150", "450") + ", 40)</code>, in " + draw_place + "."),
+               + "450" + "?",
+             answer_text="<code>draw_snowman(600, 450, 40)</code>, in " + draw_place + "."),
     ]
 
     own = [
@@ -1139,7 +870,7 @@ def make_funcs(lib):
         'sketch plan for a tree.</li>'
         '<li>Name the function <code>draw_</code> and the thing, with parameters <code>x, y, size</code>.</li>'
         '<li>For each shape, work out where it is from the centre, using <code>size</code>: <code>x + size</code>, '
-        '<code>y ' + L("+", "-") + ' size * 2</code>, and so on. No fixed numbers inside the function.</li>'
+        '<code>y - size * 2</code>, and so on. No fixed numbers inside the function.</li>'
         '<li>Call it three times in ' + draw_place + ' with different numbers. Three things at three places '
         'and sizes means the function works.</li>'
         '<li>Then use it in your own idea from Part D: call it in the <code>for</code> loop in place of the circle.</li>'
@@ -1162,11 +893,11 @@ def make_funcs(lib):
         '<code>x + size / 4</code> across. It is two <code>size</code>s tall, so it runs from one <code>size</code> '
         'below the centre to one <code>size</code> above it.</li>'
         '<li>The leaves are a circle of radius <code>size</code>, straight above the centre, <code>size * 1.8</code> '
-        + L("higher: <code>y + size * 1.8</code>.", "higher: <code>y - size * 1.8</code>, because up is - in pygame.")
+        + "higher: <code>y - size * 1.8</code>, because up is - in pygame."
         + '</li></ul>',
         "The function, and a program that calls it three times:",
     ]
-    tree_program = ARCADE_TREES if a else PYGAME_TREES
+    tree_program = PYGAME_TREES
     tree = "\n".join(tree_program.split("\n")[[i for i, l in enumerate(tree_program.split("\n")) if l.startswith("def draw_tree")][0]:][:3])
     return dict(intro=intro, picture=picture, own_example=own_example, tree=tree, tree_program=tree_program,
                 tree_run=dict(frames=10, shots=[10], captions=["Three calls to draw_tree, at three places and sizes"]),
